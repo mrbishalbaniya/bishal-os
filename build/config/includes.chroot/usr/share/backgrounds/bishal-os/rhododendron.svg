@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080" role="img" aria-label="Rhododendron hills Nepal wallpaper">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1d0f2e"/>
+      <stop offset="55%" stop-color="#5b2a6e"/>
+      <stop offset="100%" stop-color="#e56b8a"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="38%" r="55%">
+      <stop offset="0%" stop-color="#ffb3c6" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#ffb3c6" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="lake" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#5b2a6e"/>
+      <stop offset="100%" stop-color="#1d0f2e"/>
+    </linearGradient>
+  </defs>
+  <rect width="1920" height="1080" fill="url(#sky)"/>
+  <rect width="1920" height="1080" fill="url(#glow)"/>
+  <circle cx="1500" cy="360" r="132" fill="#ffe3ec" fill-opacity="0.16"/>
+  <circle cx="1500" cy="360" r="66" fill="#ffe3ec"/>
+  <polygon points="0,1080 0,720 360,500 720,680 1080,470 1440,670 1920,540 1920,1080" fill="#33184a"/>
+  <polygon points="282,596 360,500 438,596 394,566 360,604 326,566" fill="#ffffff" fill-opacity="0.92"/>
+  <polygon points="642,776 720,680 798,776 754,746 720,784 686,746" fill="#ffffff" fill-opacity="0.92"/>
+  <polygon points="1002,566 1080,470 1158,566 1114,536 1080,574 1046,536" fill="#ffffff" fill-opacity="0.92"/>
+  <polygon points="1362,766 1440,670 1518,766 1474,736 1440,774 1406,736" fill="#ffffff" fill-opacity="0.92"/>
+  <polygon points="1842,636 1920,540 1998,636 1954,606 1920,644 1886,606" fill="#ffffff" fill-opacity="0.92"/>
+  <polygon points="0,1080 0,940 420,780 900,910 1380,770 1920,900 1920,1080" fill="#1d0f2e"/>
+  <circle cx="217" cy="930" r="23" fill="#e5486c" fill-opacity="0.92"/>
+  <circle cx="263" cy="930" r="23" fill="#e5486c" fill-opacity="0.92"/>
+  <circle cx="240" cy="907" r="23" fill="#e5486c" fill-opacity="0.92"/>
+  <circle cx="240" cy="953" r="23" fill="#e5486c" fill-opacity="0.92"/>
+  <circle cx="240" cy="930" r="23" fill="#e5486c" fill-opacity="0.92"/>
+  <circle cx="240" cy="930" r="11" fill="#ffd166"/>
+  <circle cx="330" cy="985" r="30" fill="#e5486c" fill-opacity="0.92"/>
+  <circle cx="390" cy="985" r="30" fill="#e5486c" fill-opacity="0.92"/>
+  <circle cx="360" cy="955" r="30" fill="#e5486c" fill-opacity="0.92"/>
+  <circle cx="360" cy="1015" r="30" fill="#e5486c" fill-opacity="0.92"/>
+  <circle cx="360" cy="985" r="30" fill="#e5486c" fill-opacity="0.92"/>
+  <circle cx="360" cy="985" r="15" fill="#ffd166"/>
+  <circle cx="1533" cy="950" r="27" fill="#e5486c" fill-opacity="0.92"/>
+  <circle cx="1587" cy="950" r="27" fill="#e5486c" fill-opacity="0.92"/>
+  <circle cx="1560" cy="923" r="27" fill="#e5486c" fill-opacity="0.92"/>
+  <circle cx="1560" cy="977" r="27" fill="#e5486c" fill-opacity="0.92"/>
+  <circle cx="1560" cy="950" r="27" fill="#e5486c" fill-opacity="0.92"/>
+  <circle cx="1560" cy="950" r="13" fill="#ffd166"/>
+  <circle cx="1667" cy="1000" r="33" fill="#e5486c" fill-opacity="0.92"/>
+  <circle cx="1733" cy="1000" r="33" fill="#e5486c" fill-opacity="0.92"/>
+  <circle cx="1700" cy="967" r="33" fill="#e5486c" fill-opacity="0.92"/>
+  <circle cx="1700" cy="1033" r="33" fill="#e5486c" fill-opacity="0.92"/>
+  <circle cx="1700" cy="1000" r="33" fill="#e5486c" fill-opacity="0.92"/>
+  <circle cx="1700" cy="1000" r="16" fill="#ffd166"/>
+  <circle cx="619" cy="1010" r="21" fill="#e5486c" fill-opacity="0.92"/>
+  <circle cx="661" cy="1010" r="21" fill="#e5486c" fill-opacity="0.92"/>
+  <circle cx="640" cy="989" r="21" fill="#e5486c" fill-opacity="0.92"/>
+  <circle cx="640" cy="1031" r="21" fill="#e5486c" fill-opacity="0.92"/>
+  <circle cx="640" cy="1010" r="21" fill="#e5486c" fill-opacity="0.92"/>
+  <circle cx="640" cy="1010" r="10" fill="#ffd166"/>
+  <text x="120" y="150" font-family="DejaVu Sans, Arial, sans-serif" font-size="72" font-weight="bold" fill="#ffffff" fill-opacity="0.96">Rhododendron</text>
+  <text x="124" y="205" font-family="DejaVu Sans, Arial, sans-serif" font-size="32" fill="#ffffff" fill-opacity="0.82">National flower &#8226; spring hills</text>
+  <rect x="124" y="232" width="220" height="6" fill="#ffffff" fill-opacity="0.75"/>
+  <text x="1800" y="1028" text-anchor="end" font-family="DejaVu Sans, Arial, sans-serif" font-size="26" fill="#ffffff" fill-opacity="0.72">Bishal OS &#8226; Nepal</text>
+</svg>

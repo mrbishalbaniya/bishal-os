@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080" role="img" aria-label="Lumbini peace pagoda Nepal wallpaper">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#123524"/>
+      <stop offset="55%" stop-color="#2e7d5b"/>
+      <stop offset="100%" stop-color="#f4d58a"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="38%" r="55%">
+      <stop offset="0%" stop-color="#fff0b3" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#fff0b3" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="lake" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#2e7d5b"/>
+      <stop offset="100%" stop-color="#123524"/>
+    </linearGradient>
+  </defs>
+  <rect width="1920" height="1080" fill="url(#sky)"/>
+  <rect width="1920" height="1080" fill="url(#glow)"/>
+  <circle cx="960" cy="520" r="192" fill="#fff3cf" fill-opacity="0.16"/>
+  <circle cx="960" cy="520" r="96" fill="#fff3cf"/>
+  <polygon points="0,1080 0,780 420,680 900,760 1400,670 1920,780 1920,1080" fill="#1d4d38"/>
+  <polygon points="342,776 420,680 498,776 454,746 420,784 386,746" fill="#ffffff" fill-opacity="0"/>
+  <polygon points="1322,766 1400,670 1478,766 1434,736 1400,774 1366,736" fill="#ffffff" fill-opacity="0"/>
+  <path d="M660,900 A300,300 0 0 1 1260,900 Z" fill="#f7f3e8"/>
+  <rect x="620" y="900" width="680" height="42" fill="#e8dfc8"/>
+  <rect x="946" y="548" width="28" height="86" fill="#c9a227"/>
+  <polygon points="960,492 918,556 1002,556" fill="#c9a227"/>
+  <rect x="0" y="942" width="1920" height="138" fill="#143d2a"/>
+  <path d="M242,1008 Q300,948 358,1008 Q300,1032 242,1008 Z" fill="#f2a7bb"/>
+  <path d="M422,1008 Q480,948 538,1008 Q480,1032 422,1008 Z" fill="#f2a7bb"/>
+  <path d="M1382,1008 Q1440,948 1498,1008 Q1440,1032 1382,1008 Z" fill="#f2a7bb"/>
+  <path d="M1582,1008 Q1640,948 1698,1008 Q1640,1032 1582,1008 Z" fill="#f2a7bb"/>
+  <text x="120" y="150" font-family="DejaVu Sans, Arial, sans-serif" font-size="72" font-weight="bold" fill="#ffffff" fill-opacity="0.96">Lumbini</text>
+  <text x="124" y="205" font-family="DejaVu Sans, Arial, sans-serif" font-size="32" fill="#ffffff" fill-opacity="0.82">Birthplace of Buddha &#8226; dawn</text>
+  <rect x="124" y="232" width="220" height="6" fill="#ffffff" fill-opacity="0.75"/>
+  <text x="1800" y="1028" text-anchor="end" font-family="DejaVu Sans, Arial, sans-serif" font-size="26" fill="#ffffff" fill-opacity="0.72">Bishal OS &#8226; Nepal</text>
+</svg>

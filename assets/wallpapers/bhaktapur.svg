@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080" role="img" aria-label="Bhaktapur Durbar Square Nepal wallpaper">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#2b1207"/>
+      <stop offset="55%" stop-color="#8a3b12"/>
+      <stop offset="100%" stop-color="#e8a04c"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="38%" r="55%">
+      <stop offset="0%" stop-color="#ffcf87" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#ffcf87" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="lake" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#8a3b12"/>
+      <stop offset="100%" stop-color="#2b1207"/>
+    </linearGradient>
+  </defs>
+  <rect width="1920" height="1080" fill="url(#sky)"/>
+  <rect width="1920" height="1080" fill="url(#glow)"/>
+  <circle cx="430" cy="420" r="156" fill="#ffe0ae" fill-opacity="0.16"/>
+  <circle cx="430" cy="420" r="78" fill="#ffe0ae"/>
+  <polygon points="0,1080 0,800 500,700 1020,790 1500,690 1920,800 1920,1080" fill="#4a2110"/>
+  <polygon points="422,796 500,700 578,796 534,766 500,804 466,766" fill="#ffffff" fill-opacity="0.18"/>
+  <polygon points="1422,786 1500,690 1578,786 1534,756 1500,794 1466,756" fill="#ffffff" fill-opacity="0.18"/>
+  <rect x="697" y="991" width="527" height="89" fill="#2b1207"/>
+  <polygon points="581,991 960,880 1339,991" fill="#1c0a03"/>
+  <rect x="751" y="809" width="418" height="89" fill="#2b1207"/>
+  <polygon points="635,809 960,698 1285,809" fill="#1c0a03"/>
+  <rect x="805" y="627" width="310" height="89" fill="#2b1207"/>
+  <polygon points="689,627 960,516 1231,627" fill="#1c0a03"/>
+  <rect x="856" y="445" width="209" height="89" fill="#2b1207"/>
+  <polygon points="740,445 960,334 1180,445" fill="#1c0a03"/>
+  <rect x="953" y="244" width="14" height="139" fill="#1c0a03"/>
+  <circle cx="960" cy="225" r="24" fill="#f6c453"/>
+  <rect x="294" y="1034" width="272" height="46" fill="#3a1a0a"/>
+  <polygon points="234,1034 430,977 626,1034" fill="#260f04"/>
+  <rect x="322" y="940" width="216" height="46" fill="#3a1a0a"/>
+  <polygon points="262,940 430,883 598,940" fill="#260f04"/>
+  <rect x="350" y="846" width="160" height="46" fill="#3a1a0a"/>
+  <polygon points="290,846 430,789 570,846" fill="#260f04"/>
+  <rect x="376" y="752" width="108" height="46" fill="#3a1a0a"/>
+  <polygon points="316,752 430,695 544,752" fill="#260f04"/>
+  <rect x="423" y="648" width="14" height="72" fill="#260f04"/>
+  <circle cx="430" cy="639" r="12" fill="#f6c453"/>
+  <rect x="1364" y="1034" width="272" height="46" fill="#3a1a0a"/>
+  <polygon points="1304,1034 1500,977 1696,1034" fill="#260f04"/>
+  <rect x="1392" y="940" width="216" height="46" fill="#3a1a0a"/>
+  <polygon points="1332,940 1500,883 1668,940" fill="#260f04"/>
+  <rect x="1420" y="846" width="160" height="46" fill="#3a1a0a"/>
+  <polygon points="1360,846 1500,789 1640,846" fill="#260f04"/>
+  <rect x="1446" y="752" width="108" height="46" fill="#3a1a0a"/>
+  <polygon points="1386,752 1500,695 1614,752" fill="#260f04"/>
+  <rect x="1493" y="648" width="14" height="72" fill="#260f04"/>
+  <circle cx="1500" cy="639" r="12" fill="#f6c453"/>
+  <path d="M180,330 Q500,420 820,270" stroke="#ffffff" stroke-opacity="0.55" stroke-width="3" fill="none"/>
+  <rect x="180" y="330" width="34" height="44" rx="3" fill="#2b6cb0" fill-opacity="0.92" transform="rotate(-18 180 330)"/>
+  <rect x="217" y="339" width="34" height="44" rx="3" fill="#ffffff" fill-opacity="0.92" transform="rotate(-15 217 339)"/>
+  <rect x="255" y="347" width="34" height="44" rx="3" fill="#c53030" fill-opacity="0.92" transform="rotate(-13 255 347)"/>
+  <rect x="292" y="354" width="34" height="44" rx="3" fill="#2f855a" fill-opacity="0.92" transform="rotate(-11 292 354)"/>
+  <rect x="330" y="359" width="34" height="44" rx="3" fill="#d69e2e" fill-opacity="0.92" transform="rotate(-9 330 359)"/>
+  <rect x="368" y="362" width="34" height="44" rx="3" fill="#2b6cb0" fill-opacity="0.92" transform="rotate(-7 368 362)"/>
+  <rect x="405" y="363" width="34" height="44" rx="3" fill="#ffffff" fill-opacity="0.92" transform="rotate(-5 405 363)"/>
+  <rect x="443" y="363" width="34" height="44" rx="3" fill="#c53030" fill-opacity="0.92" transform="rotate(-3 443 363)"/>
+  <rect x="481" y="361" width="34" height="44" rx="3" fill="#2f855a" fill-opacity="0.92" transform="rotate(-1 481 361)"/>
+  <rect x="518" y="358" width="34" height="44" rx="3" fill="#d69e2e" fill-opacity="0.92" transform="rotate(1 518 358)"/>
+  <rect x="556" y="352" width="34" height="44" rx="3" fill="#2b6cb0" fill-opacity="0.92" transform="rotate(3 556 352)"/>
+  <rect x="594" y="345" width="34" height="44" rx="3" fill="#ffffff" fill-opacity="0.92" transform="rotate(5 594 345)"/>
+  <rect x="631" y="337" width="34" height="44" rx="3" fill="#c53030" fill-opacity="0.92" transform="rotate(7 631 337)"/>
+  <rect x="669" y="327" width="34" height="44" rx="3" fill="#2f855a" fill-opacity="0.92" transform="rotate(9 669 327)"/>
+  <rect x="707" y="315" width="34" height="44" rx="3" fill="#d69e2e" fill-opacity="0.92" transform="rotate(11 707 315)"/>
+  <rect x="744" y="301" width="34" height="44" rx="3" fill="#2b6cb0" fill-opacity="0.92" transform="rotate(13 744 301)"/>
+  <rect x="782" y="286" width="34" height="44" rx="3" fill="#ffffff" fill-opacity="0.92" transform="rotate(15 782 286)"/>
+  <rect x="820" y="270" width="34" height="44" rx="3" fill="#c53030" fill-opacity="0.92" transform="rotate(18 820 270)"/>
+  <text x="120" y="150" font-family="DejaVu Sans, Arial, sans-serif" font-size="72" font-weight="bold" fill="#ffffff" fill-opacity="0.96">Bhaktapur</text>
+  <text x="124" y="205" font-family="DejaVu Sans, Arial, sans-serif" font-size="32" fill="#ffffff" fill-opacity="0.82">Durbar Square &#8226; heritage</text>
+  <rect x="124" y="232" width="220" height="6" fill="#ffffff" fill-opacity="0.75"/>
+  <text x="1800" y="1028" text-anchor="end" font-family="DejaVu Sans, Arial, sans-serif" font-size="26" fill="#ffffff" fill-opacity="0.72">Bishal OS &#8226; Nepal</text>
+</svg>

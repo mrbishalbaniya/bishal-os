@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080" role="img" aria-label="Pashupatinath Kathmandu Nepal wallpaper">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1a1033"/>
+      <stop offset="55%" stop-color="#6b2d5b"/>
+      <stop offset="100%" stop-color="#e8875a"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="38%" r="55%">
+      <stop offset="0%" stop-color="#ffb36b" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#ffb36b" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="lake" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#2b1b4a"/>
+      <stop offset="100%" stop-color="#120a2a"/>
+    </linearGradient>
+  </defs>
+  <rect width="1920" height="1080" fill="url(#sky)"/>
+  <rect width="1920" height="1080" fill="url(#glow)"/>
+  <circle cx="1420" cy="430" r="172" fill="#ffd9a0" fill-opacity="0.16"/>
+  <circle cx="1420" cy="430" r="86" fill="#ffd9a0"/>
+  <polygon points="0,1080 0,760 300,620 620,740 980,600 1320,730 1650,630 1920,750 1920,1080" fill="#2a1a4a"/>
+  <polygon points="222,716 300,620 378,716 334,686 300,724 266,686" fill="#ffffff" fill-opacity="0.35"/>
+  <polygon points="902,696 980,600 1058,696 1014,666 980,704 946,666" fill="#ffffff" fill-opacity="0.35"/>
+  <polygon points="1572,726 1650,630 1728,726 1684,696 1650,734 1616,696" fill="#ffffff" fill-opacity="0.35"/>
+  <rect x="408" y="1008" width="425" height="72" fill="#160b2e"/>
+  <polygon points="314,1008 620,918 926,1008" fill="#0d0620"/>
+  <rect x="452" y="861" width="337" height="72" fill="#160b2e"/>
+  <polygon points="358,861 620,771 882,861" fill="#0d0620"/>
+  <rect x="495" y="714" width="250" height="72" fill="#160b2e"/>
+  <polygon points="402,714 620,624 838,714" fill="#0d0620"/>
+  <rect x="536" y="567" width="168" height="72" fill="#160b2e"/>
+  <polygon points="443,567 620,477 797,567" fill="#0d0620"/>
+  <rect x="613" y="405" width="14" height="112" fill="#0d0620"/>
+  <circle cx="620" cy="390" r="20" fill="#f6c453"/>
+  <rect x="1036" y="1031" width="289" height="49" fill="#1d0f3a"/>
+  <polygon points="972,1031 1180,970 1388,1031" fill="#120826"/>
+  <rect x="1066" y="931" width="229" height="49" fill="#1d0f3a"/>
+  <polygon points="1002,931 1180,870 1358,931" fill="#120826"/>
+  <rect x="1095" y="831" width="170" height="49" fill="#1d0f3a"/>
+  <polygon points="1032,831 1180,770 1328,831" fill="#120826"/>
+  <rect x="1123" y="731" width="114" height="49" fill="#1d0f3a"/>
+  <polygon points="1060,731 1180,670 1300,731" fill="#120826"/>
+  <rect x="1173" y="621" width="14" height="76" fill="#120826"/>
+  <circle cx="1180" cy="611" r="13" fill="#f6c453"/>
+  <rect x="1418" y="1046" width="204" height="34" fill="#241245"/>
+  <polygon points="1373,1046 1520,1003 1667,1046" fill="#180c30"/>
+  <rect x="1439" y="976" width="162" height="34" fill="#241245"/>
+  <polygon points="1394,976 1520,933 1646,976" fill="#180c30"/>
+  <rect x="1460" y="906" width="120" height="34" fill="#241245"/>
+  <polygon points="1415,906 1520,863 1625,906" fill="#180c30"/>
+  <rect x="1480" y="836" width="81" height="34" fill="#241245"/>
+  <polygon points="1435,836 1520,793 1605,836" fill="#180c30"/>
+  <rect x="1513" y="758" width="14" height="54" fill="#180c30"/>
+  <circle cx="1520" cy="751" r="9" fill="#f6c453"/>
+  <path d="M120,300 Q490,390 860,240" stroke="#ffffff" stroke-opacity="0.55" stroke-width="3" fill="none"/>
+  <rect x="120" y="300" width="34" height="44" rx="3" fill="#2b6cb0" fill-opacity="0.92" transform="rotate(-18 120 300)"/>
+  <rect x="163" y="309" width="34" height="44" rx="3" fill="#ffffff" fill-opacity="0.92" transform="rotate(-15 163 309)"/>
+  <rect x="207" y="317" width="34" height="44" rx="3" fill="#c53030" fill-opacity="0.92" transform="rotate(-13 207 317)"/>
+  <rect x="250" y="324" width="34" height="44" rx="3" fill="#2f855a" fill-opacity="0.92" transform="rotate(-11 250 324)"/>
+  <rect x="294" y="329" width="34" height="44" rx="3" fill="#d69e2e" fill-opacity="0.92" transform="rotate(-9 294 329)"/>
+  <rect x="337" y="332" width="34" height="44" rx="3" fill="#2b6cb0" fill-opacity="0.92" transform="rotate(-7 337 332)"/>
+  <rect x="381" y="333" width="34" height="44" rx="3" fill="#ffffff" fill-opacity="0.92" transform="rotate(-5 381 333)"/>
+  <rect x="424" y="333" width="34" height="44" rx="3" fill="#c53030" fill-opacity="0.92" transform="rotate(-3 424 333)"/>
+  <rect x="468" y="331" width="34" height="44" rx="3" fill="#2f855a" fill-opacity="0.92" transform="rotate(-1 468 331)"/>
+  <rect x="511" y="328" width="34" height="44" rx="3" fill="#d69e2e" fill-opacity="0.92" transform="rotate(1 511 328)"/>
+  <rect x="555" y="322" width="34" height="44" rx="3" fill="#2b6cb0" fill-opacity="0.92" transform="rotate(3 555 322)"/>
+  <rect x="598" y="315" width="34" height="44" rx="3" fill="#ffffff" fill-opacity="0.92" transform="rotate(5 598 315)"/>
+  <rect x="642" y="307" width="34" height="44" rx="3" fill="#c53030" fill-opacity="0.92" transform="rotate(7 642 307)"/>
+  <rect x="685" y="297" width="34" height="44" rx="3" fill="#2f855a" fill-opacity="0.92" transform="rotate(9 685 297)"/>
+  <rect x="729" y="285" width="34" height="44" rx="3" fill="#d69e2e" fill-opacity="0.92" transform="rotate(11 729 285)"/>
+  <rect x="772" y="271" width="34" height="44" rx="3" fill="#2b6cb0" fill-opacity="0.92" transform="rotate(13 772 271)"/>
+  <rect x="816" y="256" width="34" height="44" rx="3" fill="#ffffff" fill-opacity="0.92" transform="rotate(15 816 256)"/>
+  <rect x="860" y="240" width="34" height="44" rx="3" fill="#c53030" fill-opacity="0.92" transform="rotate(18 860 240)"/>
+  <text x="120" y="150" font-family="DejaVu Sans, Arial, sans-serif" font-size="72" font-weight="bold" fill="#ffffff" fill-opacity="0.96">Pashupatinath</text>
+  <text x="124" y="205" font-family="DejaVu Sans, Arial, sans-serif" font-size="32" fill="#ffffff" fill-opacity="0.82">Kathmandu Valley &#8226; dusk</text>
+  <rect x="124" y="232" width="220" height="6" fill="#ffffff" fill-opacity="0.75"/>
+  <text x="1800" y="1028" text-anchor="end" font-family="DejaVu Sans, Arial, sans-serif" font-size="26" fill="#ffffff" fill-opacity="0.72">Bishal OS &#8226; Nepal</text>
+</svg>

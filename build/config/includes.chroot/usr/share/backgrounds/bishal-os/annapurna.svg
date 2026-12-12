@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080" role="img" aria-label="Annapurna prayer flags Nepal wallpaper">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#071633"/>
+      <stop offset="55%" stop-color="#17457e"/>
+      <stop offset="100%" stop-color="#7fb2e0"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="38%" r="55%">
+      <stop offset="0%" stop-color="#bcd9ff" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#bcd9ff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="lake" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#17457e"/>
+      <stop offset="100%" stop-color="#071633"/>
+    </linearGradient>
+  </defs>
+  <rect width="1920" height="1080" fill="url(#sky)"/>
+  <rect width="1920" height="1080" fill="url(#glow)"/>
+  <circle cx="1620" cy="250" r="108" fill="#ffffff" fill-opacity="0.16"/>
+  <circle cx="1620" cy="250" r="54" fill="#ffffff"/>
+  <polygon points="0,1080 0,680 280,430 560,620 860,380 1160,610 1460,420 1760,630 1920,560 1920,1080" fill="#10294f"/>
+  <polygon points="-78,776 0,680 78,776 34,746 0,784 -34,746" fill="#ffffff" fill-opacity="0.92"/>
+  <polygon points="202,526 280,430 358,526 314,496 280,534 246,496" fill="#ffffff" fill-opacity="0.92"/>
+  <polygon points="482,716 560,620 638,716 594,686 560,724 526,686" fill="#ffffff" fill-opacity="0.92"/>
+  <polygon points="782,476 860,380 938,476 894,446 860,484 826,446" fill="#ffffff" fill-opacity="0.92"/>
+  <polygon points="1082,706 1160,610 1238,706 1194,676 1160,714 1126,676" fill="#ffffff" fill-opacity="0.92"/>
+  <polygon points="1382,516 1460,420 1538,516 1494,486 1460,524 1426,486" fill="#ffffff" fill-opacity="0.92"/>
+  <polygon points="1682,726 1760,630 1838,726 1794,696 1760,734 1726,696" fill="#ffffff" fill-opacity="0.92"/>
+  <polygon points="1842,656 1920,560 1998,656 1954,626 1920,664 1886,626" fill="#ffffff" fill-opacity="0.92"/>
+  <polygon points="0,1080 0,900 340,720 720,860 1080,700 1440,870 1920,760 1920,1080" fill="#081a36"/>
+  <polygon points="1002,796 1080,700 1158,796 1114,766 1080,804 1046,766" fill="#ffffff" fill-opacity="0.55"/>
+  <path d="M60,520 Q520,640 980,430" stroke="#ffffff" stroke-opacity="0.55" stroke-width="3" fill="none"/>
+  <rect x="60" y="520" width="34" height="44" rx="3" fill="#2b6cb0" fill-opacity="0.92" transform="rotate(-18 60 520)"/>
+  <rect x="114" y="532" width="34" height="44" rx="3" fill="#ffffff" fill-opacity="0.92" transform="rotate(-15 114 532)"/>
+  <rect x="168" y="543" width="34" height="44" rx="3" fill="#c53030" fill-opacity="0.92" transform="rotate(-13 168 543)"/>
+  <rect x="222" y="552" width="34" height="44" rx="3" fill="#2f855a" fill-opacity="0.92" transform="rotate(-11 222 552)"/>
+  <rect x="276" y="558" width="34" height="44" rx="3" fill="#d69e2e" fill-opacity="0.92" transform="rotate(-9 276 558)"/>
+  <rect x="330" y="562" width="34" height="44" rx="3" fill="#2b6cb0" fill-opacity="0.92" transform="rotate(-7 330 562)"/>
+  <rect x="384" y="563" width="34" height="44" rx="3" fill="#ffffff" fill-opacity="0.92" transform="rotate(-5 384 563)"/>
+  <rect x="438" y="562" width="34" height="44" rx="3" fill="#c53030" fill-opacity="0.92" transform="rotate(-3 438 562)"/>
+  <rect x="492" y="559" width="34" height="44" rx="3" fill="#2f855a" fill-opacity="0.92" transform="rotate(-1 492 559)"/>
+  <rect x="547" y="554" width="34" height="44" rx="3" fill="#d69e2e" fill-opacity="0.92" transform="rotate(1 547 554)"/>
+  <rect x="601" y="546" width="34" height="44" rx="3" fill="#2b6cb0" fill-opacity="0.92" transform="rotate(3 601 546)"/>
+  <rect x="655" y="537" width="34" height="44" rx="3" fill="#ffffff" fill-opacity="0.92" transform="rotate(5 655 537)"/>
+  <rect x="709" y="524" width="34" height="44" rx="3" fill="#c53030" fill-opacity="0.92" transform="rotate(7 709 524)"/>
+  <rect x="763" y="510" width="34" height="44" rx="3" fill="#2f855a" fill-opacity="0.92" transform="rotate(9 763 510)"/>
+  <rect x="817" y="493" width="34" height="44" rx="3" fill="#d69e2e" fill-opacity="0.92" transform="rotate(11 817 493)"/>
+  <rect x="871" y="474" width="34" height="44" rx="3" fill="#2b6cb0" fill-opacity="0.92" transform="rotate(13 871 474)"/>
+  <rect x="925" y="453" width="34" height="44" rx="3" fill="#ffffff" fill-opacity="0.92" transform="rotate(15 925 453)"/>
+  <rect x="980" y="430" width="34" height="44" rx="3" fill="#c53030" fill-opacity="0.92" transform="rotate(18 980 430)"/>
+  <path d="M940,430 Q1410,660 1880,540" stroke="#ffffff" stroke-opacity="0.55" stroke-width="3" fill="none"/>
+  <rect x="940" y="430" width="34" height="44" rx="3" fill="#2b6cb0" fill-opacity="0.92" transform="rotate(-18 940 430)"/>
+  <rect x="995" y="455" width="34" height="44" rx="3" fill="#ffffff" fill-opacity="0.92" transform="rotate(-15 995 455)"/>
+  <rect x="1050" y="479" width="34" height="44" rx="3" fill="#c53030" fill-opacity="0.92" transform="rotate(-13 1050 479)"/>
+  <rect x="1105" y="500" width="34" height="44" rx="3" fill="#2f855a" fill-opacity="0.92" transform="rotate(-11 1105 500)"/>
+  <rect x="1161" y="518" width="34" height="44" rx="3" fill="#d69e2e" fill-opacity="0.92" transform="rotate(-9 1161 518)"/>
+  <rect x="1216" y="535" width="34" height="44" rx="3" fill="#2b6cb0" fill-opacity="0.92" transform="rotate(-7 1216 535)"/>
+  <rect x="1271" y="548" width="34" height="44" rx="3" fill="#ffffff" fill-opacity="0.92" transform="rotate(-5 1271 548)"/>
+  <rect x="1327" y="560" width="34" height="44" rx="3" fill="#c53030" fill-opacity="0.92" transform="rotate(-3 1327 560)"/>
+  <rect x="1382" y="568" width="34" height="44" rx="3" fill="#2f855a" fill-opacity="0.92" transform="rotate(-1 1382 568)"/>
+  <rect x="1437" y="575" width="34" height="44" rx="3" fill="#d69e2e" fill-opacity="0.92" transform="rotate(1 1437 575)"/>
+  <rect x="1492" y="579" width="34" height="44" rx="3" fill="#2b6cb0" fill-opacity="0.92" transform="rotate(3 1492 579)"/>
+  <rect x="1548" y="581" width="34" height="44" rx="3" fill="#ffffff" fill-opacity="0.92" transform="rotate(5 1548 581)"/>
+  <rect x="1603" y="580" width="34" height="44" rx="3" fill="#c53030" fill-opacity="0.92" transform="rotate(7 1603 580)"/>
+  <rect x="1658" y="577" width="34" height="44" rx="3" fill="#2f855a" fill-opacity="0.92" transform="rotate(9 1658 577)"/>
+  <rect x="1714" y="571" width="34" height="44" rx="3" fill="#d69e2e" fill-opacity="0.92" transform="rotate(11 1714 571)"/>
+  <rect x="1769" y="563" width="34" height="44" rx="3" fill="#2b6cb0" fill-opacity="0.92" transform="rotate(13 1769 563)"/>
+  <rect x="1824" y="552" width="34" height="44" rx="3" fill="#ffffff" fill-opacity="0.92" transform="rotate(15 1824 552)"/>
+  <rect x="1880" y="540" width="34" height="44" rx="3" fill="#c53030" fill-opacity="0.92" transform="rotate(18 1880 540)"/>
+  <text x="120" y="150" font-family="DejaVu Sans, Arial, sans-serif" font-size="72" font-weight="bold" fill="#ffffff" fill-opacity="0.96">Annapurna</text>
+  <text x="124" y="205" font-family="DejaVu Sans, Arial, sans-serif" font-size="32" fill="#ffffff" fill-opacity="0.82">Annapurna Range &#8226; prayer flags</text>
+  <rect x="124" y="232" width="220" height="6" fill="#ffffff" fill-opacity="0.75"/>
+  <text x="1800" y="1028" text-anchor="end" font-family="DejaVu Sans, Arial, sans-serif" font-size="26" fill="#ffffff" fill-opacity="0.72">Bishal OS &#8226; Nepal</text>
+</svg>

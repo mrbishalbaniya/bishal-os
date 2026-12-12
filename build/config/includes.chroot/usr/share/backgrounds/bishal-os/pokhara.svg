@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080" role="img" aria-label="Pokhara Phewa Lake Machhapuchhre Nepal wallpaper">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0b2a4a"/>
+      <stop offset="55%" stop-color="#2e6ea6"/>
+      <stop offset="100%" stop-color="#f2c48d"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="38%" r="55%">
+      <stop offset="0%" stop-color="#ffe3b3" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#ffe3b3" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="lake" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#2e6ea6"/>
+      <stop offset="100%" stop-color="#0b2a4a"/>
+    </linearGradient>
+  </defs>
+  <rect width="1920" height="1080" fill="url(#sky)"/>
+  <rect width="1920" height="1080" fill="url(#glow)"/>
+  <circle cx="960" cy="470" r="144" fill="#fff0d6" fill-opacity="0.16"/>
+  <circle cx="960" cy="470" r="72" fill="#fff0d6"/>
+  <polygon points="0,1080 0,700 360,520 700,660 960,330 1220,660 1560,520 1920,700 1920,1080" fill="#173d63"/>
+  <polygon points="-78,796 0,700 78,796 34,766 0,804 -34,766" fill="#ffffff" fill-opacity="0.92"/>
+  <polygon points="282,616 360,520 438,616 394,586 360,624 326,586" fill="#ffffff" fill-opacity="0.92"/>
+  <polygon points="622,756 700,660 778,756 734,726 700,764 666,726" fill="#ffffff" fill-opacity="0.92"/>
+  <polygon points="882,426 960,330 1038,426 994,396 960,434 926,396" fill="#ffffff" fill-opacity="0.92"/>
+  <polygon points="1142,756 1220,660 1298,756 1254,726 1220,764 1186,726" fill="#ffffff" fill-opacity="0.92"/>
+  <polygon points="1482,616 1560,520 1638,616 1594,586 1560,624 1526,586" fill="#ffffff" fill-opacity="0.92"/>
+  <polygon points="1842,796 1920,700 1998,796 1954,766 1920,804 1886,766" fill="#ffffff" fill-opacity="0.92"/>
+  <rect x="0" y="760" width="1920" height="320" fill="url(#lake)"/>
+  <polygon points="0,1080 0,820 360,900 700,845 960,1010 1220,845 1560,900 1920,820 1920,1080" fill="#bcd9f2"/>
+  <polygon points="760,930 1160,930 1060,975 860,975" fill="#0a1f38"/>
+  <rect x="948" y="868" width="10" height="66" fill="#0a1f38"/>
+  <polygon points="958,868 958,928 1035,928" fill="#ffffff" fill-opacity="0.88"/>
+  <text x="120" y="150" font-family="DejaVu Sans, Arial, sans-serif" font-size="72" font-weight="bold" fill="#ffffff" fill-opacity="0.96">Pokhara</text>
+  <text x="124" y="205" font-family="DejaVu Sans, Arial, sans-serif" font-size="32" fill="#ffffff" fill-opacity="0.82">Phewa Lake &#8226; Machhapuchhre</text>
+  <rect x="124" y="232" width="220" height="6" fill="#ffffff" fill-opacity="0.75"/>
+  <text x="1800" y="1028" text-anchor="end" font-family="DejaVu Sans, Arial, sans-serif" font-size="26" fill="#ffffff" fill-opacity="0.72">Bishal OS &#8226; Nepal</text>
+</svg>
