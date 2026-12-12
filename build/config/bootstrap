@@ -45,8 +45,8 @@ LB_PARENT_MIRROR_CHROOT="http://deb.debian.org/debian"
 LB_PARENT_MIRROR_CHROOT_SECURITY="http://deb.debian.org/debian-security"
 
 # $LB_PARENT_MIRROR_CHROOT_VOLATILE: set volatile parent mirror to fetch packages from
-# (Default: http://archive.ubuntu.com/ubuntu/)
-LB_PARENT_MIRROR_CHROOT_VOLATILE="http://archive.ubuntu.com/ubuntu/"
+# (Default: http://deb.debian.org/debian)
+LB_PARENT_MIRROR_CHROOT_VOLATILE="http://deb.debian.org/debian"
 
 # $LB_PARENT_MIRROR_CHROOT_BACKPORTS: set backports parent mirror to fetch packages from
 # (Default: none)
@@ -61,8 +61,8 @@ LB_PARENT_MIRROR_BINARY="http://deb.debian.org/debian"
 LB_PARENT_MIRROR_BINARY_SECURITY="http://deb.debian.org/debian-security"
 
 # $LB_PARENT_MIRROR_BINARY_VOLATILE: set volatile parent mirror which ends up in the image
-# (Default: http://archive.ubuntu.com/ubuntu/)
-LB_PARENT_MIRROR_BINARY_VOLATILE="http://archive.ubuntu.com/ubuntu/"
+# (Default: http://deb.debian.org/debian)
+LB_PARENT_MIRROR_BINARY_VOLATILE="http://deb.debian.org/debian"
 
 # $LB_PARENT_MIRROR_BINARY_BACKPORTS: set backports parent mirror which ends up in the image
 # (Default: none)
@@ -85,8 +85,8 @@ LB_MIRROR_CHROOT="http://deb.debian.org/debian"
 LB_MIRROR_CHROOT_SECURITY="http://deb.debian.org/debian-security"
 
 # $LB_MIRROR_CHROOT_VOLATILE: set volatile mirror to fetch packages from
-# (Default: http://archive.ubuntu.com/ubuntu/)
-LB_MIRROR_CHROOT_VOLATILE="http://archive.ubuntu.com/ubuntu/"
+# (Default: http://deb.debian.org/debian)
+LB_MIRROR_CHROOT_VOLATILE="http://deb.debian.org/debian"
 
 # $LB_MIRROR_CHROOT_BACKPORTS: set backports mirror to fetch packages from
 # (Default: none)
@@ -101,8 +101,8 @@ LB_MIRROR_BINARY="http://deb.debian.org/debian"
 LB_MIRROR_BINARY_SECURITY="http://deb.debian.org/debian-security"
 
 # $LB_MIRROR_BINARY_VOLATILE: set volatile mirror which ends up in the image
-# (Default: http://archive.ubuntu.com/ubuntu/)
-LB_MIRROR_BINARY_VOLATILE="http://archive.ubuntu.com/ubuntu/"
+# (Default: http://deb.debian.org/debian)
+LB_MIRROR_BINARY_VOLATILE="http://deb.debian.org/debian"
 
 # $LB_MIRROR_BINARY_BACKPORTS: set backports mirror which ends up in the image
 # (Default: none)

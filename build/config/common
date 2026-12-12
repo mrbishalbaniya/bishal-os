@@ -13,7 +13,7 @@ LB_APT_FTP_PROXY=""
 
 # $LB_APT_HTTP_PROXY: set apt/aptitude http proxy
 # (Default: autodetected or empty)
-LB_APT_HTTP_PROXY="http://hatch-egress-proxy:3128"
+LB_APT_HTTP_PROXY=""
 
 # $LB_APT_PIPELINE: set apt/aptitude pipeline depth
 # (Default: )
@@ -73,7 +73,7 @@ LB_INITRAMFS_COMPRESSION=""
 
 # $LB_INITSYSTEM: set init system
 # (Default: sysvinit)
-LB_INITSYSTEM="sysvinit"
+LB_INITSYSTEM="systemd"
 
 # $LB_FDISK: set fdisk program
 # (Default: autodetected)
