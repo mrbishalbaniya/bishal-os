@@ -1,0 +1,67 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Validate config, scripts and docs
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Required files exist
+        run: |
+          set -e
+          for f in README.md docs/INSTALL-GUIDE.md docs/BUILD_REPORT.md build/config/hooks/9999-bishal-branding.chroot build/config/package-lists/bishal-os.list.chroot build/config/includes.chroot/etc/hostname scripts/make_wallpaper.py scripts/fix_packages.py; do
+            test -f "$f" || { echo "Missing required file: $f"; exit 1; }
+            echo "ok: $f"
+          done
+      - name: Branding sanity checks
+        run: |
+          set -e
+          grep -q 'PRETTY_NAME="Bishal OS 1.0 (Sagarmatha)"' build/config/hooks/9999-bishal-branding.chroot
+          grep -q 'ID=bishalos' build/config/hooks/9999-bishal-branding.chroot
+          test "$(cat build/config/includes.chroot/etc/hostname)" = "bishal-os"
+          echo "branding checks passed"
+      - name: Package list sanity checks
+        run: |
+          set -e
+          list=build/config/package-lists/bishal-os.list.chroot
+          test -s "$list"
+          for pkg in xfce4 lightdm firefox-esr libreoffice vlc gimp; do
+            grep -qx "$pkg" "$list" || { echo "Package missing from list: $pkg"; exit 1; }
+          done
+          echo "package list checks passed"
+      - name: Shell syntax and ShellCheck
+        run: |
+          sh -n build/config/hooks/9999-bishal-branding.chroot
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq shellcheck
+          shellcheck -s sh --severity=error build/config/hooks/9999-bishal-branding.chroot
+      - name: Python syntax check
+        run: python3 -m py_compile scripts/make_wallpaper.py scripts/fix_packages.py
+      - name: Wallpaper generation test
+        run: |
+          python3 -m pip install --quiet Pillow
+          python3 scripts/make_wallpaper.py /tmp/bishal-os.jpg
+          python3 -c "from PIL import Image; img=Image.open('/tmp/bishal-os.jpg'); assert img.size==(1920,1080), img.size; print('wallpaper ok', img.size)"
+      - name: No large or built files committed
+        run: |
+          set -e
+          if find . -path ./.git -prune -o -type f \( -name '*.iso' -o -name '*.qcow2' -o -name '*.squashfs' \) -print | grep -q .; then
+            echo "Built images must not be committed to Git"; exit 1
+          fi
+          echo "repo size checks passed"
