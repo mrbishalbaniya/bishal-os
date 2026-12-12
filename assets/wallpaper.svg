@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080" role="img" aria-label="Bishal OS 1.0 Sagarmatha wallpaper">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0a0e22"/>
+      <stop offset="55%" stop-color="#1b2150"/>
+      <stop offset="100%" stop-color="#2b2f6e"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="62%" cy="42%" r="55%">
+      <stop offset="0%" stop-color="#5a6cff" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#5a6cff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1920" height="1080" fill="url(#sky)"/>
+  <rect width="1920" height="1080" fill="url(#glow)"/>
+  <polygon points="0,1080 0,820 260,560 470,760 700,500 940,780 1180,540 1420,800 1640,600 1920,840 1920,1080" fill="#080c1c"/>
+  <polygon points="190,650 260,560 330,650 285,625 260,660 235,625" fill="#e1e8f5"/>
+  <polygon points="620,590 700,500 780,590 735,562 700,600 665,562" fill="#e1e8f5"/>
+  <polygon points="1105,625 1180,540 1255,625 1212,600 1180,635 1148,600" fill="#e1e8f5"/>
+  <polygon points="1570,680 1640,600 1710,680 1670,655 1640,688 1610,655" fill="#e1e8f5"/>
+  <text x="120" y="255" font-family="DejaVu Sans, Arial, sans-serif" font-size="150" font-weight="bold" fill="#f5f7ff">Bishal OS</text>
+  <text x="126" y="345" font-family="DejaVu Sans, Arial, sans-serif" font-size="46" fill="#96beff">Sagarmatha &#8226; 1.0</text>
+  <text x="126" y="410" font-family="DejaVu Sans, Arial, sans-serif" font-size="30" fill="#aab4cd">Debian 12 &#8226; XFCE &#8226; Built for VirtualBox</text>
+  <rect x="120" y="445" width="300" height="8" fill="#5a8cff"/>
+</svg>
