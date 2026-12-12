@@ -29,8 +29,8 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y live-build xorriso squashfs-tools debootstrap syslinux-utils isolinux python3-pil genisoimage
-          - name: Patch live-build for Bookworm Contents index
-            run: sudo sh scripts/patch-live-build.sh
+        - name: Patch live-build for Bookworm Contents index
+          run: sudo sh scripts/patch-live-build.sh
         - name: Configure live-build
         run: |
           mkdir -p build-work && cd build-work
