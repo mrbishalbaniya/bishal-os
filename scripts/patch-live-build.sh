@@ -21,7 +21,7 @@ if [ -f "$DI" ]; then
   sed -i 's/linux-image-2\.6/linux-image/g' "$DI"
   sed -i 's/\blilo\b//g' "$DI"
   # grub-legacy has no candidate in Bookworm (run #16); grub-pc replaces it
-  sed -i 's/\bgrub-legacy\b/grub-pc/g' "$DI"
+  sed -i -E 's/grub-legacy([^a-zA-Z0-9-]|$)/grub-pc\1/g' "$DI"
   grep -n "linux-image" "$DI" || true
 fi
 
