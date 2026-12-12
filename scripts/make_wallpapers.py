@@ -35,9 +35,9 @@ def header(title):
 
 
 def footer(name, sub):
-    return f'''  <text x="120" y="150" font-family="DejaVu Sans, Arial, sans-serif" font-size="72" font-weight="bold" fill="#ffffff" fill-opacity="0.96">{name}</text>
-  <text x="124" y="205" font-family="DejaVu Sans, Arial, sans-serif" font-size="32" fill="#ffffff" fill-opacity="0.82">{sub}</text>
-  <rect x="124" y="232" width="220" height="6" fill="#ffffff" fill-opacity="0.75"/>
+    return f'''  <text x="1800" y="150" text-anchor="end" font-family="DejaVu Sans, Arial, sans-serif" font-size="72" font-weight="bold" fill="#ffffff" fill-opacity="0.96">{name}</text>
+  <text x="1800" y="205" text-anchor="end" font-family="DejaVu Sans, Arial, sans-serif" font-size="32" fill="#ffffff" fill-opacity="0.82">{sub}</text>
+  <rect x="1580" y="232" width="220" height="6" fill="#ffffff" fill-opacity="0.75"/>
   <text x="1800" y="1028" text-anchor="end" font-family="DejaVu Sans, Arial, sans-serif" font-size="26" fill="#ffffff" fill-opacity="0.72">Bishal OS &#8226; Nepal</text>
 </svg>
 '''

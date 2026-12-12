@@ -38,10 +38,11 @@ try:
     f_tiny = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 30)
 except Exception:
     f_big = f_small = f_tiny = ImageFont.load_default()
-d.text((120, 120), "Bishal OS", font=f_big, fill=(245, 247, 255, 255))
-d.text((126, 300), "Sagarmatha  •  1.0", font=f_small, fill=(150, 190, 255, 255))
-d.text((126, 380), "Debian 12  •  XFCE  •  Built for VirtualBox", font=f_tiny, fill=(170, 180, 205, 255))
-d.rectangle([120, 470, 420, 478], fill=(90, 140, 255, 255))
+# Title block on the right: XFCE desktop icons sit on the left.
+d.text((1800, 120), "Bishal OS", font=f_big, fill=(245, 247, 255, 255), anchor="ra")
+d.text((1800, 300), "Sagarmatha  •  1.0", font=f_small, fill=(150, 190, 255, 255), anchor="ra")
+d.text((1800, 380), "Debian 12  •  XFCE  •  Built for VirtualBox", font=f_tiny, fill=(170, 180, 205, 255), anchor="ra")
+d.rectangle([1500, 470, 1800, 478], fill=(90, 140, 255, 255))
 import os
 import sys
 

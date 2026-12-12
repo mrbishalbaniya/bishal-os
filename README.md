@@ -180,6 +180,17 @@ and the XFCE desktop renders with the Bishal OS wallpaper.
 - Desktop icons sit over the left side of the wallpaper text.
 - No proprietary drivers beyond Debian's firmware packages.
 
+## Engineering docs and editions
+
+- **Editions:** [docs/EDITIONS.md](docs/EDITIONS.md) — Core (lightweight)
+  vs DevSec (development + security tools); select with
+  `scripts/select-edition.sh core|devsec`.
+- **Engineering audit:** [docs/engineering/](docs/engineering/) —
+  architecture, audit, bug tracker, performance, security, ISO
+  optimization, UI/UX, changelog, testing, daily maintenance, roadmap.
+- **ISO smoke test:** `scripts/smoke-test-iso.sh <iso>` checks ISO
+  structure and checksum (boot/install still need a VM test).
+
 ## Author
 
 **Bishal Baniya** — Kathmandu, Nepal

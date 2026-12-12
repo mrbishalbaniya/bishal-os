@@ -30,8 +30,8 @@
   <path d="M422,1008 Q480,948 538,1008 Q480,1032 422,1008 Z" fill="#f2a7bb"/>
   <path d="M1382,1008 Q1440,948 1498,1008 Q1440,1032 1382,1008 Z" fill="#f2a7bb"/>
   <path d="M1582,1008 Q1640,948 1698,1008 Q1640,1032 1582,1008 Z" fill="#f2a7bb"/>
-  <text x="120" y="150" font-family="DejaVu Sans, Arial, sans-serif" font-size="72" font-weight="bold" fill="#ffffff" fill-opacity="0.96">Lumbini</text>
-  <text x="124" y="205" font-family="DejaVu Sans, Arial, sans-serif" font-size="32" fill="#ffffff" fill-opacity="0.82">Birthplace of Buddha &#8226; dawn</text>
-  <rect x="124" y="232" width="220" height="6" fill="#ffffff" fill-opacity="0.75"/>
+  <text x="1800" y="150" text-anchor="end" font-family="DejaVu Sans, Arial, sans-serif" font-size="72" font-weight="bold" fill="#ffffff" fill-opacity="0.96">Lumbini</text>
+  <text x="1800" y="205" text-anchor="end" font-family="DejaVu Sans, Arial, sans-serif" font-size="32" fill="#ffffff" fill-opacity="0.82">Birthplace of Buddha &#8226; dawn</text>
+  <rect x="1580" y="232" width="220" height="6" fill="#ffffff" fill-opacity="0.75"/>
   <text x="1800" y="1028" text-anchor="end" font-family="DejaVu Sans, Arial, sans-serif" font-size="26" fill="#ffffff" fill-opacity="0.72">Bishal OS &#8226; Nepal</text>
 </svg>

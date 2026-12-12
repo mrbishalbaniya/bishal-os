@@ -1,0 +1,28 @@
+# Bishal OS — Changelog
+
+## Unreleased — Phase 1 (2026-12-13)
+
+- Engineering audit docs added under `docs/engineering/` (11 docs).
+- Boot menu branding: `build/config/includes.binary/isolinux/`
+  (menu/live/install) using exact kernel/append lines from the
+  verified 1.0 ISO; title "Bishal OS 1.0 (Sagarmatha)".
+  Fixed, unverified in a build.
+- Wallpaper title block moved right in `scripts/make_wallpaper.py`
+  and `scripts/make_wallpapers.py`; SVGs regenerated and copied to
+  the image backgrounds folder. Generation verified.
+- `LB_HDD_LABEL` corrected `UBUNTU` → `BISHALOS`.
+- Core/DevSec editions split: `docs/EDITIONS.md`,
+  `scripts/select-edition.sh` (tested in a temp copy; repo left in
+  devsec state).
+- ISO smoke test: `scripts/smoke-test-iso.sh` (passes structure
+  checks on the 1.0 ISO; does not verify boot/install).
+- README links to engineering docs and editions.
+
+## 1.0 "Sagarmatha" (2026-12-07)
+
+- Debian 12 Bookworm, XFCE, LightDM auto-login, live user `bishal`.
+- ISO 2.2 GB, SHA-256
+  `a2aceacfd8b08d7fa1b34680a8725cdafc85daffb903017d150e5e3a510861f3`.
+- QEMU BIOS boot verified; installer and VirtualBox unverified.
+- Premium Nepal wallpapers, DevSec package lists (109 dev + 89
+  security), CI/CD workflows added 2026-12-12/13.

@@ -71,8 +71,8 @@
   <rect x="772" y="271" width="34" height="44" rx="3" fill="#2b6cb0" fill-opacity="0.92" transform="rotate(13 772 271)"/>
   <rect x="816" y="256" width="34" height="44" rx="3" fill="#ffffff" fill-opacity="0.92" transform="rotate(15 816 256)"/>
   <rect x="860" y="240" width="34" height="44" rx="3" fill="#c53030" fill-opacity="0.92" transform="rotate(18 860 240)"/>
-  <text x="120" y="150" font-family="DejaVu Sans, Arial, sans-serif" font-size="72" font-weight="bold" fill="#ffffff" fill-opacity="0.96">Pashupatinath</text>
-  <text x="124" y="205" font-family="DejaVu Sans, Arial, sans-serif" font-size="32" fill="#ffffff" fill-opacity="0.82">Kathmandu Valley &#8226; dusk</text>
-  <rect x="124" y="232" width="220" height="6" fill="#ffffff" fill-opacity="0.75"/>
+  <text x="1800" y="150" text-anchor="end" font-family="DejaVu Sans, Arial, sans-serif" font-size="72" font-weight="bold" fill="#ffffff" fill-opacity="0.96">Pashupatinath</text>
+  <text x="1800" y="205" text-anchor="end" font-family="DejaVu Sans, Arial, sans-serif" font-size="32" fill="#ffffff" fill-opacity="0.82">Kathmandu Valley &#8226; dusk</text>
+  <rect x="1580" y="232" width="220" height="6" fill="#ffffff" fill-opacity="0.75"/>
   <text x="1800" y="1028" text-anchor="end" font-family="DejaVu Sans, Arial, sans-serif" font-size="26" fill="#ffffff" fill-opacity="0.72">Bishal OS &#8226; Nepal</text>
 </svg>
