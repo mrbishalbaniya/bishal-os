@@ -1,0 +1,11 @@
+Bishal OS 1.0 (Sagarmatha)
+===========================
+A Debian 12 (Bookworm) based live + installable Linux with the XFCE desktop,
+built for VirtualBox.
+
+Live login:  user "bishal" / password "bishal"  (sudo enabled)
+Hostname:    bishal-os
+Installer:   double-click "Install Bishal OS" on the desktop, or pick
+             "Install" / "Graphical install" from the boot menu.
+
+Wallpaper:   /usr/share/backgrounds/bishal-os.jpg

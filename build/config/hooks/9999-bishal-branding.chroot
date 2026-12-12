@@ -1,0 +1,120 @@
+#!/bin/sh
+# Bishal OS 1.0 branding hook - runs inside the chroot after packages install
+set -e
+echo "Bishal OS branding hook running..."
+
+# --- OS identity ---
+cat > /etc/os-release <<'EOS'
+NAME="Bishal OS"
+PRETTY_NAME="Bishal OS 1.0 (Sagarmatha)"
+ID=bishalos
+ID_LIKE=debian
+VERSION="1.0 (Sagarmatha)"
+VERSION_ID="1.0"
+VERSION_CODENAME=sagarmatha
+HOME_URL="https://bishal-os.local/"
+SUPPORT_URL="https://bishal-os.local/"
+BUG_REPORT_URL="https://bishal-os.local/"
+EOS
+cat > /etc/lsb-release <<'EOS'
+DISTRIB_ID=BishalOS
+DISTRIB_RELEASE=1.0
+DISTRIB_CODENAME=sagarmatha
+DISTRIB_DESCRIPTION="Bishal OS 1.0 (Sagarmatha)"
+EOS
+printf 'Bishal OS 1.0 (Sagarmatha) \\n \\l\n\n' > /etc/issue
+printf 'Bishal OS 1.0 (Sagarmatha) \\n \\l\n\n' > /etc/issue.net
+
+# --- Hostname ---
+echo "bishal-os" > /etc/hostname
+if ! grep -q bishal-os /etc/hosts; then
+  printf '127.0.1.1\tbishal-os\n' >> /etc/hosts
+fi
+
+# --- Live user bishal ---
+if ! id bishal >/dev/null 2>&1; then
+  useradd -m -s /bin/bash -G sudo,cdrom,plugdev,netdev bishal
+fi
+echo "bishal:bishal" | chpasswd
+mkdir -p /home/bishal/Desktop
+
+# --- LightDM auto-login ---
+mkdir -p /etc/lightdm
+cat > /etc/lightdm/lightdm.conf <<'EOS'
+[Seat:*]
+autologin-user=bishal
+autologin-user-timeout=0
+autologin-session=xfce
+user-session=xfce
+greeter-session=lightdm-gtk-greeter
+EOS
+if [ -d /etc/lightdm ]; then
+  cat > /etc/lightdm/lightdm-gtk-greeter.conf <<'EOS'
+[greeter]
+background=/usr/share/backgrounds/bishal-os.jpg
+theme-name=Greybird
+icon-theme-name=elementary-xfce
+EOS
+fi
+
+# --- XFCE default wallpaper (system default for new users) ---
+mkdir -p /etc/xdg/xfce4/xfconf/xfce-perchannel-xml
+cat > /etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-desktop.xml <<'EOS'
+<?xml version="1.0" encoding="UTF-8"?>
+<channel name="xfce4-desktop" version="1.0">
+  <property name="backdrop" type="empty">
+    <property name="screen0" type="empty">
+      <property name="monitor0" type="empty">
+        <property name="workspace0" type="empty">
+          <property name="color-style" type="int" value="0"/>
+          <property name="image-style" type="int" value="5"/>
+          <property name="last-image" type="string" value="/usr/share/backgrounds/bishal-os.jpg"/>
+        </property>
+      </property>
+      <property name="monitor1" type="empty">
+        <property name="workspace0" type="empty">
+          <property name="color-style" type="int" value="0"/>
+          <property name="image-style" type="int" value="5"/>
+          <property name="last-image" type="string" value="/usr/share/backgrounds/bishal-os.jpg"/>
+        </property>
+      </property>
+    </property>
+  </property>
+</channel>
+EOS
+
+# --- Installer desktop launcher ---
+LAUNCHER=""
+if command -v debian-installer-launcher >/dev/null 2>&1; then
+  LAUNCHER="debian-installer-launcher"
+elif [ -x /usr/bin/live-installer ]; then
+  LAUNCHER="live-installer"
+fi
+if [ -n "$LAUNCHER" ]; then
+  cat > /usr/share/applications/install-bishal-os.desktop <<EOS
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Install Bishal OS
+Comment=Install Bishal OS 1.0 (Sagarmatha) to your hard disk
+Exec=$LAUNCHER
+Icon=system-installer
+Terminal=false
+Categories=System;
+EOS
+  cp /usr/share/applications/install-bishal-os.desktop "/home/bishal/Desktop/Install Bishal OS.desktop"
+  mkdir -p /etc/skel/Desktop
+  cp /usr/share/applications/install-bishal-os.desktop "/etc/skel/Desktop/Install Bishal OS.desktop"
+  chmod +x "/home/bishal/Desktop/Install Bishal OS.desktop" "/etc/skel/Desktop/Install Bishal OS.desktop"
+fi
+
+# --- Welcome note on the live desktop ---
+cat > /home/bishal/Desktop/WELCOME.txt <<'EOS'
+Welcome to Bishal OS 1.0 (Sagarmatha)!
+Live login: bishal / bishal (sudo enabled)
+To install: double-click "Install Bishal OS" on this desktop,
+or reboot and choose Install from the boot menu.
+EOS
+
+chown -R bishal:bishal /home/bishal
+echo "Bishal OS branding hook done."

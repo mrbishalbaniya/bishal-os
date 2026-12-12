@@ -1,0 +1,30 @@
+# Built images and virtual disks — too large for Git
+*.iso
+*.qcow2
+*.img
+*.squashfs
+filesystem.squashfs*
+
+# live-build working trees
+build/cache/
+build/chroot/
+build/binary/
+build/.build/
+cache/
+cache-home/
+binary-home/
+chroot/
+sq-root/
+sq-root2/
+install-work/
+host-tools/
+
+# Package caches and downloads
+*.deb
+*.udeb
+bookworm-main-Packages.gz
+
+# Logs and local state
+*.log
+.muse-github-snapshot-sync.json
+.muse-github-snapshot-sync.json.tmp-*

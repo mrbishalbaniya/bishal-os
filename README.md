@@ -1,0 +1,103 @@
+# Bishal OS 1.0 — Sagarmatha
+
+A Debian-based Linux distribution built to install in VirtualBox.
+Light, fast, and branded end to end as **Bishal OS**.
+
+![Status](https://img.shields.io/badge/status-1.0-blue) ![Base](https://img.shields.io/badge/base-Debian%2012%20Bookworm-red) ![Desktop](https://img.shields.io/badge/desktop-XFCE-lightgrey)
+
+## What it is
+
+- **Base:** Debian 12 (Bookworm), amd64, kernel 6.1
+- **Desktop:** XFCE 4.18 + LightDM with auto-login
+- **Live user:** `bishal` / `bishal` (sudo enabled)
+- **Hostname:** `bishal-os`
+- **Apps:** Firefox ESR, LibreOffice, VLC, GIMP, Thunar, Mousepad, NetworkManager, htop, neofetch, git, vim
+- **Installer:** Debian Installer — choose **Install** or **Graphical install** from the boot menu, or double-click **Install Bishal OS** on the live desktop
+- **ISO:** `bishal-os-1.0-amd64.iso` — 2.2 GB
+  - SHA-256: `a2aceacfd8b08d7fa1b34680a8725cdafc85daffb903017d150e5e3a510861f3`
+
+> The ISO itself is **not** in this repository. At 2.2 GB it exceeds
+> GitHub's file-size limits for Git. This repo contains everything
+> needed to rebuild it: the live-build configuration, branding hook,
+> package list, scripts, and documentation.
+
+## Install in VirtualBox
+
+1. VirtualBox → **New** → Name `Bishal OS 1.0`, Type **Linux**, Version **Debian (64-bit)**
+2. Memory **4096 MB**, Processors **2 CPU**
+3. Hard disk: **VDI**, dynamically allocated, **20 GB**
+4. Settings → System → leave **Enable EFI unchecked** (this ISO boots with BIOS, the VirtualBox default)
+5. Settings → Storage → attach `bishal-os-1.0-amd64.iso` as the optical drive
+6. **Start** → pick **Live** to try it, or **Install** / **Graphical install** to install
+7. After installing, remove the ISO from the virtual optical drive and reboot
+
+Full guide: [docs/INSTALL-GUIDE.md](docs/INSTALL-GUIDE.md)
+
+## Repository layout
+
+```
+build/config/                 live-build configuration
+  hooks/9999-bishal-branding.chroot   branding: os-release, user, LightDM, wallpaper, installer launcher
+  package-lists/bishal-os.list.chroot desktop + app packages
+  includes.chroot/            hostname, hosts, /usr/share/bishal-os/README
+scripts/
+  make_wallpaper.py           generates the 1920x1080 Bishal OS wallpaper
+  fix_packages.py             repair script used during the 1.0 build (see build report)
+docs/
+  INSTALL-GUIDE.md            VirtualBox install guide
+  BUILD_REPORT.md             full build history, verification, and honest limits
+```
+
+## Build it yourself
+
+On a Debian/Ubuntu host with root:
+
+```bash
+sudo apt update
+sudo apt install -y live-build xorriso squashfs-tools debootstrap python3-pil
+
+mkdir bishal-os-build && cd bishal-os-build
+lb config \
+  --distribution bookworm \
+  --archive-areas "main contrib non-free non-free-firmware" \
+  --debian-installer live \
+  --debian-installer-gui true \
+  --bootappend-live "boot=live components quiet splash" \
+  --iso-volume "Bishal_OS_1.0" \
+  --firmware-chroot true
+
+# copy this repo's config over the generated one
+cp -r /path/to/bishal-os/build/config/* config/
+
+# generate the wallpaper into the image
+python3 /path/to/bishal-os/scripts/make_wallpaper.py
+mkdir -p config/includes.chroot/usr/share/backgrounds
+cp bishal-os.jpg config/includes.chroot/usr/share/backgrounds/
+
+sudo lb build
+```
+
+This produces a bootable hybrid ISO. See
+[docs/BUILD_REPORT.md](docs/BUILD_REPORT.md) for the exact issues hit
+during the 1.0 build and how they were fixed — including the
+`live-config-sysvinit` package cascade that removes the desktop stack,
+and the missing `ldlinux.c32` boot files.
+
+## Verified
+
+Boot-tested in QEMU (BIOS): boot menu renders with Live / Install /
+Graphical install, the kernel boots, LightDM auto-logs in as `bishal`,
+and the XFCE desktop renders with the Bishal OS wallpaper.
+`neofetch` reports `OS: Bishal OS 1.0 (Sagarmatha) x86_64`.
+
+## Honest limits
+
+- **BIOS only — no UEFI boot.** Keep EFI off in VirtualBox (the default).
+- The boot menu still carries Debian branding; Bishal OS branding is on
+  the desktop, wallpaper, and system identity (`/etc/os-release`).
+- Desktop icons sit over the left side of the wallpaper text.
+- No proprietary drivers beyond Debian's firmware packages.
+
+## Author
+
+**Bishal Baniya** — Kathmandu, Nepal
