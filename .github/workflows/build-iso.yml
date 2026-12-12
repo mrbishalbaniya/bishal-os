@@ -1,5 +1,8 @@
 name: Build ISO
 
+# Manual builds and tagged releases only — a full live-build is heavy
+# (downloads ~1-2 GB of Debian packages), so it does not run on every push.
+# The fast checks live in ci.yml.
 on:
   workflow_dispatch:
   push:
@@ -21,41 +24,60 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+
       - name: Free up disk space
         run: |
           sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL || true
           df -h /
+
       - name: Install build tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y live-build xorriso squashfs-tools debootstrap syslinux-utils isolinux python3-pil genisoimage
-       - name: Patch live-build for Bookworm Contents index
+          sudo apt-get install -y \
+            live-build xorriso squashfs-tools debootstrap \
+            syslinux-utils isolinux python3-pil genisoimage
+
+      - name: Patch live-build for Bookworm Contents index
         run: sudo sh scripts/patch-live-build.sh
-       - name: Configure live-build
+
+      - name: Configure live-build
         run: |
           mkdir -p build-work && cd build-work
-          lb config --distribution bookworm --archive-areas "main contrib non-free non-free-firmware" --debian-installer live --debian-installer-gui true --bootappend-live "boot=live components quiet splash" --iso-volume "Bishal_OS_1.0" --firmware-chroot true
+          lb config \
+            --distribution bookworm \
+            --archive-areas "main contrib non-free non-free-firmware" \
+            --debian-installer live \
+            --debian-installer-gui true \
+            --bootappend-live "boot=live components quiet splash" \
+            --iso-volume "Bishal_OS_1.0" \
+            --firmware-chroot true
           cp -r ../build/config/* config/
+
       - name: Generate wallpaper into the image
         run: |
           mkdir -p build-work/config/includes.chroot/usr/share/backgrounds
-          python3 scripts/make_wallpaper.py build-work/config/includes.chroot/usr/share/backgrounds/bishal-os.jpg
+          python3 scripts/make_wallpaper.py \
+            build-work/config/includes.chroot/usr/share/backgrounds/bishal-os.jpg
           ls -lh build-work/config/includes.chroot/usr/share/backgrounds/
+
       - name: Build ISO
         working-directory: build-work
         run: |
           set -o pipefail
           sudo lb build 2>&1 | tee ../build.log
           ls -lh *.iso
+
       - name: Verify and checksum ISO
         run: |
           set -e
           iso="$(ls build-work/*.iso | head -n 1)"
           test -n "$iso"
           file "$iso"
+          file "$iso" | grep -qi "ISO 9660" || { echo "Not an ISO 9660 image"; exit 1; }
           cp "$iso" bishal-os-1.0-amd64.iso
           sha256sum bishal-os-1.0-amd64.iso | tee SHA256SUMS
           ls -lh bishal-os-1.0-amd64.iso SHA256SUMS
+
       - name: Upload ISO artifact
         uses: actions/upload-artifact@v4
         with:
@@ -65,6 +87,7 @@ jobs:
             SHA256SUMS
           retention-days: 7
           if-no-files-found: error
+
       - name: Upload build log
         if: always()
         uses: actions/upload-artifact@v4
@@ -73,13 +96,19 @@ jobs:
           path: build.log
           retention-days: 7
           if-no-files-found: ignore
+
+      # The ISO is ~2.2 GB, over GitHub's 2 GiB per-file release asset
+      # limit, so tagged releases attach the checksum and point to the
+      # workflow artifact for the ISO itself.
       - name: Create GitHub Release (tags only)
         if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
           name: Bishal OS ${{ github.ref_name }}
           body: |
-            Bishal OS ${{ github.ref_name }} - Debian 12 (Bookworm), XFCE desktop, built for VirtualBox (BIOS, EFI off).
-            The ISO (~2.2 GB) exceeds GitHub release asset limits, so download it from the Build ISO workflow run artifact for this tag and verify against SHA256SUMS.
-            Live login: bishal / bishal
+            Bishal OS ${{ github.ref_name }} — Debian 12 (Bookworm), XFCE desktop, built for VirtualBox (BIOS, EFI off).
+
+            The ISO (~2.2 GB) exceeds GitHub's release asset size limit, so download it from the **Build ISO** workflow run artifact for this tag. Verify it against the attached `SHA256SUMS`.
+
+            Live login: `bishal` / `bishal`
           files: SHA256SUMS
