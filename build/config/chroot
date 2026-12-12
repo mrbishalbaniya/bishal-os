@@ -34,7 +34,7 @@ LB_LINUX_PACKAGES="linux-image"
 
 # $LB_SECURITY: enable security updates
 # (Default: true)
-LB_SECURITY="true"
+LB_SECURITY="false"
 
 # $LB_VOLATILE: enable volatile updates
 # (Default: false)
