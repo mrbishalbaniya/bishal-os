@@ -116,5 +116,36 @@ To install: double-click "Install Bishal OS" on this desktop,
 or reboot and choose Install from the boot menu.
 EOS
 
+# --- Security defaults: firewall (Phase 2) ---
+# Configure via config files (deterministic in a chroot build);
+# `ufw enable` itself needs netfilter and is NOT run at build time.
+# ENABLED=yes makes ufw apply these policies at boot.
+if [ -f /etc/ufw/ufw.conf ]; then
+  sed -i 's/^ENABLED=.*/ENABLED=yes/' /etc/ufw/ufw.conf
+  grep -q '^ENABLED=yes' /etc/ufw/ufw.conf || echo 'ENABLED=yes' >> /etc/ufw/ufw.conf
+fi
+if [ -f /etc/default/ufw ]; then
+  sed -i 's/^DEFAULT_INPUT_POLICY=.*/DEFAULT_INPUT_POLICY="DROP"/' /etc/default/ufw
+  sed -i 's/^DEFAULT_OUTPUT_POLICY=.*/DEFAULT_OUTPUT_POLICY="ACCEPT"/' /etc/default/ufw
+  sed -i 's/^DEFAULT_FORWARD_POLICY=.*/DEFAULT_FORWARD_POLICY="DROP"/' /etc/default/ufw
+fi
+ufw default deny incoming >/dev/null 2>&1 || true
+ufw default allow outgoing >/dev/null 2>&1 || true
+
+# --- Automatic security updates (Phase 2) ---
+# Periodic + security-only origin config ships in
+# includes.chroot/etc/apt/apt.conf.d/{20auto-upgrades,52bishal-*}.
+systemctl enable unattended-upgrades.service >/dev/null 2>&1 || true
+
+# --- First-boot hardening service (Phase 2) ---
+# Removes live auto-login + locks the known live password on the
+# first boot of an INSTALLED system; no-op in live sessions.
+chmod +x /usr/local/sbin/bishal-firstboot || true
+systemctl enable bishal-firstboot.service >/dev/null 2>&1 || {
+  mkdir -p /etc/systemd/system/multi-user.target.wants
+  ln -sf /etc/systemd/system/bishal-firstboot.service \
+    /etc/systemd/system/multi-user.target.wants/bishal-firstboot.service
+}
+
 chown -R bishal:bishal /home/bishal
 echo "Bishal OS branding hook done."

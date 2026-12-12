@@ -12,13 +12,18 @@ phases need approval before high-risk changes.
 - ISO smoke-test script. ✅ passes on 1.0 ISO structure
 - Next: cloud ISO build succeeds; QEMU boot screenshot of new menu.
 
-## Phase 2 — Boot, install, security basics
+## Phase 2 — Boot, install, security basics (config done 2026-12-13)
 
-- UEFI + Secure Boot path (GRUB), keep BIOS working.
-- Installer end-to-end test in QEMU + VirtualBox; installed boot.
-- Installed-system credentials: no known password/auto-login carryover.
-- Firewall default policy; unattended security updates.
-- Signed release checksums.
+- UEFI preparation: signed EFI GRUB/shim packages shipped; ISO
+  still BIOS-only, enablement pending builder upgrade + OVMF test
+  (see UEFI.md). BIOS path unchanged.
+- Installer end-to-end test: running elsewhere, NOT verified here.
+- Installed-system credentials: `bishal-firstboot` removes
+  auto-login + locks known live password on first installed boot.
+  Fixed, unverified.
+- Firewall (ufw deny-in/allow-out) + unattended security-only
+  updates configured. Fixed, unverified.
+- Signed release checksums: still open.
 
 ## Phase 3 — Performance from measurements
 

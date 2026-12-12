@@ -72,8 +72,13 @@ The boot menu (isolinux) offers:
 
 ## 3. First boot after install
 
-- The system boots to LightDM and auto-logs in as the user you created
-  (or `bishal` if you kept it).
+- The system boots to LightDM. From the next ISO, a first-boot
+  hardening service removes the live auto-login and locks the
+  well-known live password (`bishal`) on the installed system, so
+  log in as the user you created during installation. To reuse the
+  `bishal` account, run `sudo passwd bishal` and set a new password.
+  Automatic security updates (Debian security archive only) and a
+  deny-incoming firewall are enabled by default.
 - First things to do:
   - `sudo apt update && sudo apt upgrade` to pull the latest Debian 12
     security updates (needs internet).

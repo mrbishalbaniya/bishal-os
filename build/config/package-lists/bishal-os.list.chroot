@@ -28,3 +28,5 @@ zip
 unzip
 aspell
 aspell-en
+ufw
+unattended-upgrades

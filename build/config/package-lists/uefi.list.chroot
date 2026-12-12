@@ -1,0 +1,9 @@
+# UEFI / Secure Boot preparation (Phase 2)
+# Packages verified present in Debian 12 Bookworm main.
+# NOTE: live-build 3.0~a57 cannot emit a UEFI-bootable ISO (see
+# docs/engineering/UEFI.md) - these packages alone do NOT make the
+# ISO UEFI-bootable yet. They are shipped so the installed system
+# has the EFI GRUB/shim available once the builder is upgraded.
+grub-efi-amd64-bin
+grub-efi-amd64-signed
+shim-signed

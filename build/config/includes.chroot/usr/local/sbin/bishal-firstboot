@@ -1,0 +1,49 @@
+#!/bin/sh
+# Bishal OS first-boot hardening.
+# Runs once on an INSTALLED system (never in a live session):
+#  - removes LightDM auto-login for the live user
+#  - locks the well-known live password ("bishal")
+# The account created by the Debian Installer is not touched.
+# Recovery: log in as the installer-created user (or root via
+# recovery mode) and run: sudo passwd bishal
+set -eu
+
+MARKER=/var/lib/bishal-os/firstboot-done
+# Test hooks: allow overriding paths/cmdline in a sandbox.
+ROOT=${BISHAL_FIRSTBOOT_ROOT:-}
+CMDLINE_FILE=${BISHAL_FIRSTBOOT_CMDLINE:-/proc/cmdline}
+
+# Live session? Do nothing, and do not write the marker, so an
+# installed copy of this system still hardens on its first boot.
+if grep -qw 'boot=live' "$CMDLINE_FILE" 2>/dev/null; then
+    exit 0
+fi
+
+# Already done?
+if [ -e "$ROOT$MARKER" ]; then
+    exit 0
+fi
+
+# 1. Remove LightDM auto-login (keep the rest of the config).
+LIGHTDM_CONF="$ROOT/etc/lightdm/lightdm.conf"
+if [ -f "$LIGHTDM_CONF" ]; then
+    sed -i '/^autologin-user=/d; /^autologin-user-timeout=/d' "$LIGHTDM_CONF"
+fi
+
+# 2. Lock the well-known live password. passwd -l only locks the
+#    password field; the installer-created user is unaffected.
+#    In test mode (ROOT set) there is no real account to lock.
+if [ -z "$ROOT" ]; then
+    if id bishal >/dev/null 2>&1; then
+        passwd -l bishal || true
+    fi
+fi
+
+# 3. Mark done and disable this service.
+mkdir -p "$ROOT/var/lib/bishal-os"
+: > "$ROOT$MARKER"
+if [ -z "$ROOT" ]; then
+    systemctl disable bishal-firstboot.service >/dev/null 2>&1 || true
+fi
+
+exit 0

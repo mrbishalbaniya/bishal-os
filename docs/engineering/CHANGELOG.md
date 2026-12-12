@@ -1,5 +1,20 @@
 # Bishal OS — Changelog
 
+## Unreleased — Phase 2 (2026-12-13)
+
+- Security defaults: `ufw` + `unattended-upgrades` in core list
+  (names verified in Bookworm main); ufw deny-incoming/
+  allow-outgoing via config files in branding hook; automatic
+  updates restricted to `bookworm-security`, no auto-reboot.
+- First-boot hardening: `bishal-firstboot` service removes live
+  auto-login and locks the known live password on first boot of an
+  installed system; no-op in live sessions. Logic tested in a
+  sandbox; not yet verified in a built/installed system.
+- UEFI preparation: `uefi.list.chroot` (grub-efi-amd64-bin,
+  grub-efi-amd64-signed, shim-signed — verified in Bookworm) and
+  `docs/engineering/UEFI.md`. ISO remains BIOS-only; live-build
+  3.0~a57 cannot emit a UEFI ISO (see BUILD_REPORT.md).
+
 ## Unreleased — Phase 1 (2026-12-13)
 
 - Engineering audit docs added under `docs/engineering/` (11 docs).

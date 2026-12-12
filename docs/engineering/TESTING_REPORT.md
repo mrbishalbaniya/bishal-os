@@ -12,8 +12,10 @@ Date: 2026-12-13.
 | Wallpaper generation | `make_wallpaper.py`, `make_wallpapers.py` | JPG 1920×1080 verified; 7 SVGs parse as XML |
 | Edition selector | `scripts/select-edition.sh` in temp copy | core/devsec/idempotent/bad-arg tested |
 | Boot (live) | QEMU BIOS | Verified for 1.0 (menu, kernel, LightDM, XFCE) |
-| Boot (UEFI) | — | Not supported yet |
-| Installer end-to-end | QEMU/VirtualBox disk install | NOT DONE |
+| Boot (UEFI) | — | Not supported yet; Phase 2 packages + UEFI.md only |
+| First-boot hardening | `bishal-firstboot` in sandbox (stub cmdline/root) | Live cmdline = no-op; installed cmdline removes autologin + writes marker; second run no-op |
+| Firewall / auto-updates | Config review only | NOT verified in a running system |
+| Installer end-to-end | QEMU/VirtualBox disk install | Running elsewhere; not verified in Phase 2 config work |
 | Installed-system boot | — | NOT DONE |
 | Real VirtualBox / hardware | — | NOT DONE |
 | Cloud ISO build | GitHub Actions Build ISO | Not yet completed successfully |
