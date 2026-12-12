@@ -42,5 +42,10 @@ d.text((120, 120), "Bishal OS", font=f_big, fill=(245, 247, 255, 255))
 d.text((126, 300), "Sagarmatha  •  1.0", font=f_small, fill=(150, 190, 255, 255))
 d.text((126, 380), "Debian 12  •  XFCE  •  Built for VirtualBox", font=f_tiny, fill=(170, 180, 205, 255))
 d.rectangle([120, 470, 420, 478], fill=(90, 140, 255, 255))
-img.save("/home/hatch/workspace/bishal-os/build/wallpaper-src.jpg", quality=92)
-print("wallpaper written")
+import os
+import sys
+
+out = sys.argv[1] if len(sys.argv) > 1 else "bishal-os.jpg"
+os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
+img.save(out, quality=92)
+print(f"wallpaper written to {out}")

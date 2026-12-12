@@ -3,7 +3,7 @@
 A Debian-based Linux distribution built to install in VirtualBox.
 Light, fast, and branded end to end as **Bishal OS**.
 
-![Status](https://img.shields.io/badge/status-1.0-blue) ![Base](https://img.shields.io/badge/base-Debian%2012%20Bookworm-red) ![Desktop](https://img.shields.io/badge/desktop-XFCE-lightgrey)
+![CI](https://github.com/mrbishalbaniya/bishal-os/actions/workflows/ci.yml/badge.svg) ![Status](https://img.shields.io/badge/status-1.0-blue) ![Base](https://img.shields.io/badge/base-Debian%2012%20Bookworm-red) ![Desktop](https://img.shields.io/badge/desktop-XFCE-lightgrey)
 
 ## What it is
 
