@@ -11,3 +11,28 @@ for f in /usr/lib/live/build/lb_chroot_linux-image /usr/lib/live/build/*; do
   fi
 done
 grep -R "Contents-" /usr/lib/live/build/ || true
+
+# Debian Installer stage: old live-build requires lilo and
+# linux-image-2.6-<arch>, neither exists in Bookworm (found in
+# Build ISO run #15, after lb_binary_debian-installer).
+DI=/usr/lib/live/build/lb_binary_debian-installer
+if [ -f "$DI" ]; then
+  echo "Patching $DI for Bookworm d-i packages"
+  sed -i 's/linux-image-2\.6/linux-image/g' "$DI"
+  sed -i 's/\blilo\b//g' "$DI"
+  grep -n "linux-image" "$DI" || true
+fi
+
+# isolinux loader modules: syslinux 6 needs ldlinux.c32 etc. in the
+# ISO, old template ships only isolinux.bin + vesamenu.c32.
+for tpl in /usr/share/live/build/templates/isolinux /usr/lib/live/build/templates/isolinux; do
+  if [ -d "$tpl" ]; then
+    for mod in ldlinux.c32 libcom32.c32 libutil.c32; do
+      src="$(find /usr/lib -name "$mod" 2>/dev/null | head -n 1)"
+      if [ -n "$src" ] && [ ! -f "$tpl/$mod" ]; then
+        echo "Copying $mod into $tpl"
+        cp "$src" "$tpl/$mod" || true
+      fi
+    done
+  fi
+done
