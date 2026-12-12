@@ -1,0 +1,109 @@
+# Bishal OS DevSec edition - security tools (Kali/Parrot-style)
+# Every name verified in Debian 12 Bookworm Packages indexes:
+# main, plus nikto from contrib. Kali/Parrot apt repositories are
+# deliberately NOT added - mixing them into Debian breaks the system.
+
+# Network discovery and analysis
+nmap
+ndiff
+masscan
+tcpdump
+tshark
+wireshark
+netcat-openbsd
+socat
+hping3
+arp-scan
+netdiscover
+fping
+traceroute
+mtr-tiny
+iperf3
+onesixtyone
+ike-scan
+thc-ipv6
+ipv6toolkit
+
+# Web application testing
+sqlmap
+nikto
+dirb
+dirsearch
+gobuster
+ffuf
+wfuzz
+patator
+whatweb
+wafw00f
+arjun
+sslscan
+testssl.sh
+mitmproxy
+bettercap
+
+# Password attacks
+john
+hashcat
+hydra
+medusa
+crunch
+cewl
+
+# Wireless
+aircrack-ng
+reaver
+bully
+pixiewps
+wifite
+
+# Exploitation, MITM and enumeration helpers
+ettercap-text-only
+dsniff
+dmitry
+fierce
+dnsrecon
+dnsenum
+sublist3r
+smbclient
+ldap-utils
+dnsutils
+whois
+python3-scapy
+python3-impacket
+python3-pwntools
+checksec
+patchelf
+
+# Forensics and reverse engineering
+binwalk
+foremost
+sleuthkit
+autopsy
+libimage-exiftool-perl
+steghide
+outguess
+testdisk
+dcfldd
+guymager
+
+# Privacy and tunnelling
+tor
+proxychains4
+macchanger
+
+# Defence, auditing and hardening
+chkrootkit
+rkhunter
+clamav
+lynis
+fail2ban
+auditd
+aide
+tripwire
+tiger
+debsecan
+logwatch
+psad
+knockd
+bandit
+recon-ng

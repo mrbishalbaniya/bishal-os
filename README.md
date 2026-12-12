@@ -29,6 +29,7 @@ Boot menu, live desktop and neofetch captures are described in
 - **Live user:** `bishal` / `bishal` (sudo enabled)
 - **Hostname:** `bishal-os`
 - **Apps:** Firefox ESR, LibreOffice, VLC, GIMP, Thunar, Mousepad, NetworkManager, htop, neofetch, git, vim
+- **DevSec edition (next ISO):** 109 development packages + 89 Kali/Parrot-style security packages, all verified in Debian Bookworm — see below
 - **Installer:** Debian Installer — choose **Install** or **Graphical install** from the boot menu, or double-click **Install Bishal OS** on the live desktop
 - **ISO:** `bishal-os-1.0-amd64.iso` — 2.2 GB
   - SHA-256: `a2aceacfd8b08d7fa1b34680a8725cdafc85daffb903017d150e5e3a510861f3`
@@ -36,7 +37,40 @@ Boot menu, live desktop and neofetch captures are described in
 > The ISO itself is **not** in this repository. At 2.2 GB it exceeds
 > GitHub's file-size limits for Git. This repo contains everything
 > needed to rebuild it: the live-build configuration, branding hook,
-> package list, scripts, and documentation.
+> package lists, scripts, and documentation.
+
+## Development & security tools
+
+The next ISO build is a **DevSec edition** like Kali/Parrot, while
+staying pure Debian. Full categorized list: [docs/TOOLS.md](docs/TOOLS.md).
+
+- **Development (109 packages):** `build-essential`, GCC/G++, Clang/LLVM,
+  CMake, GDB, Python 3 + pip/venv/Jupyter, Node.js + npm, OpenJDK 17,
+  Go, Rust/Cargo, PHP, Ruby, Docker + Compose, PostgreSQL, MariaDB,
+  Redis, Ansible, Kubernetes client, AWS/Azure CLIs, Geany, Code::Blocks,
+  Qt Creator, Neovim, tmux, zsh, ripgrep, and more
+  (`build/config/package-lists/dev-tools.list.chroot`)
+- **Security (89 packages):** Nmap, Masscan, Wireshark/TShark, tcpdump,
+  SQLMap, Nikto, Dirb/Dirsearch, Gobuster, FFUF, WhatWeb, John, Hashcat,
+  Hydra, Medusa, Aircrack-ng, Reaver, Wifite, Ettercap, DSniff,
+  Bettercap, MitMProxy, Scapy/Impacket/Pwntools, Binwalk, Sleuth Kit,
+  Autopsy, ExifTool, Tor, Proxychains, Macchanger, ClamAV, Lynis,
+  Fail2ban, and more
+  (`build/config/package-lists/security-tools.list.chroot`)
+
+Every name was verified against the Debian 12 Bookworm package indexes
+before being added. **Kali/Parrot apt repositories are not added** —
+mixing them into Debian breaks the system, as Kali's own documentation
+warns — so Kali-only tools such as Metasploit Framework and Burp Suite
+are excluded and documented in [docs/TOOLS.md](docs/TOOLS.md).
+
+Size warning: the added packages are about 451 MB of downloads and
+2.7 GB installed before dependencies, so the DevSec ISO will grow well
+beyond the current 2.2 GB (roughly 3.5–4.5 GB estimated) and take
+longer to build. Use at least a 30 GB virtual disk. These tools are in
+the build configuration for the **next** ISO; the existing 1.0 ISO
+does not contain them. Use security tools only on systems you own or
+have permission to test.
 
 ## Install in VirtualBox
 
@@ -60,7 +94,9 @@ assets/
   wallpaper.svg               Bishal OS wallpaper (shown above)
 build/config/                 live-build configuration
   hooks/9999-bishal-branding.chroot   branding: os-release, user, LightDM, wallpaper, installer launcher
-  package-lists/bishal-os.list.chroot desktop + app packages
+  package-lists/bishal-os.list.chroot      core desktop + app packages
+  package-lists/dev-tools.list.chroot      109 development packages (DevSec edition)
+  package-lists/security-tools.list.chroot 89 security packages (DevSec edition)
   includes.chroot/            hostname, hosts, /usr/share/bishal-os/README
 scripts/
   make_wallpaper.py           generates the 1920x1080 Bishal OS wallpaper
@@ -70,6 +106,7 @@ docs/
   INSTALL-GUIDE.md            VirtualBox install guide
   BUILD_REPORT.md             full build history, verification, and honest limits
   SCREENSHOTS.md              boot menu / desktop / neofetch captures described
+  TOOLS.md                    full DevSec tool list, excluded tools and why
 SHA256SUMS                    checksum of bishal-os-1.0-amd64.iso
 ```
 
