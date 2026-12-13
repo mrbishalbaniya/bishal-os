@@ -20,6 +20,10 @@ if [ -f "$DI" ]; then
   echo "Patching $DI for Bookworm d-i packages"
   sed -i 's/linux-image-2\.6/linux-image/g' "$DI"
   sed -i 's/\blilo\b//g' "$DI"
+  # "grub" transitional package depends on grub-legacy, which
+  # conflicts with grub-pc (runs #16-#20). grub-pc alone is enough.
+  sed -i 's/ grub / /g; s/ grub"/"/g' "$DI"
+  grep -n "DI_REQ_PACKAGES=" "$DI" || true
   grep -n "linux-image" "$DI" || true
 fi
 # grub-legacy conflicts with grub-pc/grub2-common (runs #16/#17).
