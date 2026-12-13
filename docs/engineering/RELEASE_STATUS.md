@@ -13,7 +13,10 @@ an unverified installation. No specialist silently overrides another.
   SHA-256 a2aceacfd8b08d7fa1b34680a8725cdafc85daffb903017d150e5e3a510861f3
   (hand-patched build; installer fails BUG-002 — do not release)
 - Cloud Build ISO: run #16 FAILED (grub-legacy, 28m46s);
-  fix pushed d0b42b1, sed correction edef0ef; next run in progress at update time.
+  run #17 (commit d0b42b1) FAILED 40m09s exit 100, no ISO artifact,
+  only build-log 279,704 bytes sha256:07dfccdd...c313.
+  Exact fatal lines pending GitHub sign-in to view logs.
+  Sed correction edef0ef pushed after run #17 started.
   No cloud ISO artifact has ever been produced (BUG-001 OPEN).
 
 ## Gates
