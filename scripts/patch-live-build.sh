@@ -58,6 +58,7 @@ s = s.replace("mv binary/live/vmlinuz-* binary/live/vmlinuz",
               "mkdir -p binary/live; ls binary/live/vmlinuz-* >/dev/null 2>&1 || cp chroot/boot/vmlinuz-* binary/live/; cp $(ls binary/live/vmlinuz-* | sort | tail -n 1) binary/live/vmlinuz")
 s = s.replace("mv binary/live/initrd.img-* binary/live/initrd.img",
               "ls binary/live/initrd.img-* >/dev/null 2>&1 || cp chroot/boot/initrd.img-* binary/live/; cp $(ls binary/live/initrd.img-* | sort | tail -n 1) binary/live/initrd.img")
+s = s.replace("sort -u)", "sort -u | tail -n 1)")
 open(p, "w").write(s)
 PYEOF
   grep -n "mkdir -p binary/live" "$SYS" || true
