@@ -20,10 +20,20 @@ if [ -f "$DI" ]; then
   echo "Patching $DI for Bookworm d-i packages"
   sed -i 's/linux-image-2\.6/linux-image/g' "$DI"
   sed -i 's/\blilo\b//g' "$DI"
-  # grub-legacy has no candidate in Bookworm (run #16); grub-pc replaces it
-  sed -i -E 's/grub-legacy([^a-zA-Z0-9-]|$)/grub-pc\1/g' "$DI"
   grep -n "linux-image" "$DI" || true
 fi
+# grub-legacy conflicts with grub-pc/grub2-common (runs #16/#17).
+# It is requested from more than the d-i script, so patch every
+# live-build script/template; grub-pc replaces it. Keep grub-legacy-ec2.
+for f in /usr/lib/live/build/* /usr/share/live/build/*/*; do
+  [ -f "$f" ] || continue
+  if grep -q 'grub-legacy' "$f"; then
+    echo "Patching grub-legacy in $f"
+    sed -i -E 's/grub-legacy([^a-zA-Z0-9-]|$)/grub-pc\1/g' "$f"
+  fi
+done
+echo "Remaining grub-legacy references:"
+grep -R "grub-legacy" /usr/lib/live/build/ /usr/share/live/build/ 2>/dev/null || true
 
 # isolinux loader modules: syslinux 6 needs ldlinux.c32 etc. in the
 # ISO, old template ships only isolinux.bin + vesamenu.c32.
