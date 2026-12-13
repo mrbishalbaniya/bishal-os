@@ -1,0 +1,3 @@
+Package: grub-legacy lilo
+Pin: version *
+Pin-Priority: -1
