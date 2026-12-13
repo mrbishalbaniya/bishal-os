@@ -77,6 +77,11 @@ for tpl in /usr/share/live/build/bootloaders/isolinux; do
         cp -L "$src" "$tpl/$mod.tmp" && mv "$tpl/$mod.tmp" "$tpl/$mod"
       fi
     done
+    # gfxboot hack expects bootlogo cpio archive (run #27)
+    if [ ! -e "$tpl/bootlogo" ]; then
+      (cd "$tpl" && echo isolinux.cfg | cpio --quiet -o > bootlogo) || touch "$tpl/bootlogo"
+      echo "Created bootlogo in $tpl"
+    fi
     ls -l "$tpl"
   fi
 done
