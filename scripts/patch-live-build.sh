@@ -61,6 +61,9 @@ s = s.replace("mv binary/live/initrd.img-* binary/live/initrd.img",
 s = s.replace("sort -u)", "sort -u | tail -n 1)")
 s = s.replace("rsvg --format png --height 480 --width 640 splash.svg splash.png",
               "rsvg-convert -f png -h 480 -w 640 -o splash.png splash.svg")
+# Ubuntu gfxboot bootlogo hack: Debian theme has no bootlogo (run #27)
+s = s.replace('(cd "$tmpdir" && cpio -i) < ${_TARGET}/bootlogo',
+              'if [ -e ${_TARGET}/bootlogo ]; then (cd "$tmpdir" && cpio -i) < ${_TARGET}/bootlogo; fi')
 open(p, "w").write(s)
 PYEOF
   grep -n "mkdir -p binary/live" "$SYS" || true

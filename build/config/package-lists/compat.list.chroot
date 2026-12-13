@@ -1,0 +1,15 @@
+# Universal app compatibility (owner request 2026-12-14)
+# Windows apps via Wine
+wine
+wine64
+winetricks
+# Virtual machines for other OSes
+qemu-system-x86
+qemu-utils
+virt-manager
+libvirt-daemon-system
+# Android development/emulation tools (Waydroid not in Debian; needs Wayland)
+adb
+fastboot
+# Cross-platform app formats
+flatpak
