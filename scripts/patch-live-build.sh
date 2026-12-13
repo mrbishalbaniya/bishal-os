@@ -50,7 +50,17 @@ fi
 # (run #22: mv target binary/live/vmlinuz missing).
 SYS=/usr/lib/live/build/lb_binary_syslinux
 if [ -f "$SYS" ]; then
-  sed -i 's|mv binary/live/vmlinuz-\*|mkdir -p binary/live; ls binary/live/vmlinuz-* >/dev/null 2>\&1 || cp chroot/boot/vmlinuz-* binary/live/; ls binary/live/initrd.img-* >/dev/null 2>\&1 || cp chroot/boot/initrd.img-* binary/live/; mv binary/live/vmlinuz-*|g' "$SYS"
+  python3 - "$SYS" <<'PYEOF'
+import sys
+p = sys.argv[1]
+s = open(p).read()
+old = "mv binary/live/vmlinuz-*"
+new = ("mkdir -p binary/live; "
+       "ls binary/live/vmlinuz-* >/dev/null 2>&1 || cp chroot/boot/vmlinuz-* binary/live/; "
+       "ls binary/live/initrd.img-* >/dev/null 2>&1 || cp chroot/boot/initrd.img-* binary/live/; "
+       "mv binary/live/vmlinuz-*")
+open(p, "w").write(s.replace(old, new))
+PYEOF
   grep -n "mkdir -p binary/live" "$SYS" || true
 fi
 # isolinux.bin/vesamenu.c32 are symlinks to old /usr/lib/syslinux/
