@@ -25,15 +25,22 @@ fi
 # grub-legacy conflicts with grub-pc/grub2-common (runs #16/#17).
 # It is requested from more than the d-i script, so patch every
 # live-build script/template; grub-pc replaces it. Keep grub-legacy-ec2.
-for f in /usr/lib/live/build/* /usr/share/live/build/*/*; do
-  [ -f "$f" ] || continue
-  if grep -q 'grub-legacy' "$f"; then
+for d in /usr/lib/live /usr/share/live; do
+  [ -d "$d" ] || continue
+  grep -R -l 'grub-legacy' "$d" 2>/dev/null | while read -r f; do
     echo "Patching grub-legacy in $f"
     sed -i -E 's/grub-legacy([^a-zA-Z0-9-]|$)/grub-pc\1/g' "$f"
-  fi
+  done
 done
 echo "Remaining grub-legacy references:"
-grep -R "grub-legacy" /usr/lib/live/build/ /usr/share/live/build/ 2>/dev/null || true
+grep -R "grub-legacy" /usr/lib/live/ /usr/share/live/ 2>/dev/null || true
+# Belt and braces: forbid apt from selecting grub-legacy at all in
+# the build environment (it conflicts with grub-pc/grub2-common).
+if [ -d /etc/apt/preferences.d ]; then
+  printf 'Package: grub-legacy\nPin: version *\nPin-Priority: -1\n' \
+    > /etc/apt/preferences.d/bishal-no-grub-legacy
+  echo "Wrote apt pin forbidding grub-legacy"
+fi
 
 # isolinux loader modules: syslinux 6 needs ldlinux.c32 etc. in the
 # ISO, old template ships only isolinux.bin + vesamenu.c32.
