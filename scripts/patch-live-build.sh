@@ -46,8 +46,21 @@ if [ -d /etc/apt/preferences.d ]; then
   echo "Wrote apt pin forbidding grub-legacy"
 fi
 
-# isolinux loader modules: syslinux 6 needs ldlinux.c32 etc. in the
-# ISO, old template ships only isolinux.bin + vesamenu.c32.
+# isolinux.bin/vesamenu.c32 are symlinks to old /usr/lib/syslinux/
+# paths; cp -aL inside the chroot cannot resolve them (run #21).
+# Replace with real files from modern locations, plus modules.
+for tpl in /usr/share/live/build/bootloaders/isolinux; do
+  if [ -d "$tpl" ]; then
+    for mod in isolinux.bin vesamenu.c32 ldlinux.c32 libcom32.c32 libutil.c32; do
+      src="$(find /usr/lib -name "$mod" 2>/dev/null | head -n 1)"
+      if [ -n "$src" ]; then
+        echo "Installing real $mod from $src into $tpl"
+        cp -L "$src" "$tpl/$mod.tmp" && mv "$tpl/$mod.tmp" "$tpl/$mod"
+      fi
+    done
+    ls -l "$tpl"
+  fi
+done
 for tpl in /usr/share/live/build/templates/isolinux /usr/lib/live/build/templates/isolinux; do
   if [ -d "$tpl" ]; then
     for mod in ldlinux.c32 libcom32.c32 libutil.c32; do
