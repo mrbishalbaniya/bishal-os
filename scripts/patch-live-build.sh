@@ -99,3 +99,7 @@ for tpl in /usr/share/live/build/templates/isolinux /usr/lib/live/build/template
     done
   fi
 done
+# run #28: lb_binary_disk expects bookworm udeb include file
+mkdir -p /usr/share/live/build/data/debian-cd/bookworm
+touch /usr/share/live/build/data/debian-cd/bookworm/amd64_netinst_udeb_include
+echo "Created amd64_netinst_udeb_include"
