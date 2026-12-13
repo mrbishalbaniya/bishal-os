@@ -59,6 +59,8 @@ s = s.replace("mv binary/live/vmlinuz-* binary/live/vmlinuz",
 s = s.replace("mv binary/live/initrd.img-* binary/live/initrd.img",
               "ls binary/live/initrd.img-* >/dev/null 2>&1 || cp chroot/boot/initrd.img-* binary/live/; cp $(ls binary/live/initrd.img-* | sort | tail -n 1) binary/live/initrd.img")
 s = s.replace("sort -u)", "sort -u | tail -n 1)")
+s = s.replace("rsvg --format png --height 480 --width 640 splash.svg splash.png",
+              "rsvg-convert -f png -h 480 -w 640 -o splash.png splash.svg")
 open(p, "w").write(s)
 PYEOF
   grep -n "mkdir -p binary/live" "$SYS" || true
