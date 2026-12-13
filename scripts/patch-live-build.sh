@@ -54,12 +54,11 @@ if [ -f "$SYS" ]; then
 import sys
 p = sys.argv[1]
 s = open(p).read()
-old = "mv binary/live/vmlinuz-*"
-new = ("mkdir -p binary/live; "
-       "ls binary/live/vmlinuz-* >/dev/null 2>&1 || cp chroot/boot/vmlinuz-* binary/live/; "
-       "ls binary/live/initrd.img-* >/dev/null 2>&1 || cp chroot/boot/initrd.img-* binary/live/; "
-       "mv binary/live/vmlinuz-*")
-open(p, "w").write(s.replace(old, new))
+s = s.replace("mv binary/live/vmlinuz-* binary/live/vmlinuz",
+              "mkdir -p binary/live; ls binary/live/vmlinuz-* >/dev/null 2>&1 || cp chroot/boot/vmlinuz-* binary/live/; cp $(ls binary/live/vmlinuz-* | sort | tail -n 1) binary/live/vmlinuz")
+s = s.replace("mv binary/live/initrd.img-* binary/live/initrd.img",
+              "ls binary/live/initrd.img-* >/dev/null 2>&1 || cp chroot/boot/initrd.img-* binary/live/; cp $(ls binary/live/initrd.img-* | sort | tail -n 1) binary/live/initrd.img")
+open(p, "w").write(s)
 PYEOF
   grep -n "mkdir -p binary/live" "$SYS" || true
 fi
