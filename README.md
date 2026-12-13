@@ -5,7 +5,7 @@ Light, fast, and branded end to end as **Bishal OS**.
 
 ![CI](https://github.com/mrbishalbaniya/bishal-os/actions/workflows/ci.yml/badge.svg) ![Build ISO](https://github.com/mrbishalbaniya/bishal-os/actions/workflows/build-iso.yml/badge.svg) ![Status](https://img.shields.io/badge/status-1.0-blue) ![Base](https://img.shields.io/badge/base-Debian%2012%20Bookworm-red) ![Desktop](https://img.shields.io/badge/desktop-XFCE-lightgrey)
 
-![Bishal OS 1.0 Sagarmatha wallpaper](assets/wallpaper.svg)
+![Bishal OS Sagarmatha 3D wallpaper](assets/wallpapers/sagarmatha-3d.jpg)
 
 ## Premium Nepal wallpapers
 
@@ -20,11 +20,11 @@ Everest Milky Way, Rara Lake, Boudhanath, Chitwan.
 
 | Pashupatinath | Pokhara |
 |---|---|
-| ![Pashupatinath wallpaper](assets/wallpapers/pashupatinath.svg) | ![Pokhara wallpaper](assets/wallpapers/pokhara.svg) |
+| ![Pashupatinath wallpaper](assets/wallpapers/pashupatinath-3d.jpg) | ![Pokhara wallpaper](assets/wallpapers/pokhara-3d.jpg) |
 | **Annapurna** | **Lumbini** |
-| ![Annapurna wallpaper](assets/wallpapers/annapurna.svg) | ![Lumbini wallpaper](assets/wallpapers/lumbini.svg) |
+| ![Annapurna wallpaper](assets/wallpapers/annapurna-rhododendron-3d.jpg) | ![Lumbini wallpaper](assets/wallpapers/lumbini-3d.jpg) |
 | **Bhaktapur** | **Rhododendron** |
-| ![Bhaktapur wallpaper](assets/wallpapers/bhaktapur.svg) | ![Rhododendron wallpaper](assets/wallpapers/rhododendron.svg) |
+| ![Bhaktapur wallpaper](assets/wallpapers/bhaktapur-3d.jpg) | ![Rhododendron wallpaper](assets/wallpapers/everest-milkyway-3d.jpg) |
 
 The default Sagarmatha wallpaper above is
 [`assets/wallpaper.svg`](assets/wallpaper.svg); regenerate the whole set with:
