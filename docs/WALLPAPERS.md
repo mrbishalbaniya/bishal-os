@@ -31,3 +31,12 @@ the desktop -> **Desktop Settings**.
 python3 scripts/make_wallpapers.py assets/wallpapers
 python3 scripts/make_wallpaper.py bishal-os.jpg   # default 1920x1080 JPG
 ```
+
+## 3D-art wallpapers (2026-12-14)
+
+12 photorealistic 3D 1920x1080 JPGs in
+`build/config/includes.chroot/usr/share/backgrounds/bishal-os/`:
+sagarmatha-3d, pokhara-3d, pashupatinath-3d, bhaktapur-3d, lumbini-3d,
+annapurna-rhododendron-3d, kathmandu-night-3d, himalaya-abstract-3d,
+everest-milkyway-3d, rara-lake-3d, boudhanath-3d, chitwan-3d.
+Binary JPGs are local build assets (connector pushes text only).

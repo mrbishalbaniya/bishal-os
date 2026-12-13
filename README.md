@@ -9,9 +9,14 @@ Light, fast, and branded end to end as **Bishal OS**.
 
 ## Premium Nepal wallpapers
 
-Seven original 1920×1080 vector wallpapers ship with Bishal OS in
+Seven original 1920×1080 vector wallpapers plus **12 stunning 3D-art
+1920×1080 wallpapers** ship with Bishal OS in
 `/usr/share/backgrounds/bishal-os/` — pick one in XFCE **Settings →
 Desktop → Background**. Full list: [docs/WALLPAPERS.md](docs/WALLPAPERS.md).
+
+3D set: Sagarmatha Dawn, Pokhara, Pashupatinath, Bhaktapur, Lumbini,
+Annapurna-Rhododendron, Kathmandu Night, Himalaya Abstract,
+Everest Milky Way, Rara Lake, Boudhanath, Chitwan.
 
 | Pashupatinath | Pokhara |
 |---|---|
