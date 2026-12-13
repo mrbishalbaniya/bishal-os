@@ -46,6 +46,13 @@ if [ -d /etc/apt/preferences.d ]; then
   echo "Wrote apt pin forbidding grub-legacy"
 fi
 
+# binary/live may not exist when syslinux stage renames kernel
+# (run #22: mv target binary/live/vmlinuz missing).
+SYS=/usr/lib/live/build/lb_binary_syslinux
+if [ -f "$SYS" ]; then
+  sed -i 's|mv binary/live/vmlinuz-\*|mkdir -p binary/live; ls binary/live/vmlinuz-* >/dev/null 2>\&1 || cp chroot/boot/vmlinuz-* binary/live/; ls binary/live/initrd.img-* >/dev/null 2>\&1 || cp chroot/boot/initrd.img-* binary/live/; mv binary/live/vmlinuz-*|g' "$SYS"
+  grep -n "mkdir -p binary/live" "$SYS" || true
+fi
 # isolinux.bin/vesamenu.c32 are symlinks to old /usr/lib/syslinux/
 # paths; cp -aL inside the chroot cannot resolve them (run #21).
 # Replace with real files from modern locations, plus modules.
