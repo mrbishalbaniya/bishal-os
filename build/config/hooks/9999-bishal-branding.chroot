@@ -149,3 +149,11 @@ systemctl enable bishal-firstboot.service >/dev/null 2>&1 || {
 
 chown -R bishal:bishal /home/bishal
 echo "Bishal OS branding hook done."
+
+# --- Strip build-time apt lists (BUG-002 hygiene) ---
+# Stale deb.debian.org lists shipped in the live filesystem confuse
+# the installer's apt state in /target; a live image should carry
+# no package lists (apt update regenerates them on first use).
+rm -f /var/lib/apt/lists/*_Packages /var/lib/apt/lists/*_Release \
+      /var/lib/apt/lists/*_InRelease /var/lib/apt/lists/*_Sources \
+      /var/lib/apt/lists/*_Translation-* 2>/dev/null || true

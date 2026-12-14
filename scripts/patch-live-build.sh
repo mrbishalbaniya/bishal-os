@@ -71,14 +71,37 @@ fi
 # isolinux.bin/vesamenu.c32 are symlinks to old /usr/lib/syslinux/
 # paths; cp -aL inside the chroot cannot resolve them (run #21).
 # Replace with real files from modern locations, plus modules.
+# BUG (run #30 boot test): `find /usr/lib -name vesamenu.c32 | head -1`
+# picked the EFI64 modules (/usr/lib/syslinux/modules/efi64/*.c32,
+# ELF 64-bit) for vesamenu/libcom32/libutil; BIOS isolinux cannot
+# load them ("Failed to load COM32 file vesamenu.c32", no boot menu).
+# Use explicit BIOS paths and verify ELF class, failing the build
+# loudly instead of shipping a broken menu.
+syslinux_bios_src() {
+  case "$1" in
+    isolinux.bin) echo /usr/lib/ISOLINUX/isolinux.bin ;;
+    *) echo "/usr/lib/syslinux/modules/bios/$1" ;;
+  esac
+}
+check_elf32() {
+  # $1 = file; COM32 modules for BIOS isolinux must be ELF 32-bit
+  magic=$(od -An -tx1 -N5 "$1" | tr -d ' \n')
+  [ "$magic" = "7f454c4601" ]
+}
 for tpl in /usr/share/live/build/bootloaders/isolinux; do
   if [ -d "$tpl" ]; then
     for mod in isolinux.bin vesamenu.c32 ldlinux.c32 libcom32.c32 libutil.c32; do
-      src="$(find /usr/lib -name "$mod" 2>/dev/null | head -n 1)"
-      if [ -n "$src" ]; then
-        echo "Installing real $mod from $src into $tpl"
-        cp -L "$src" "$tpl/$mod.tmp" && mv "$tpl/$mod.tmp" "$tpl/$mod"
+      src="$(syslinux_bios_src "$mod")"
+      if [ ! -f "$src" ]; then
+        echo "ERROR: BIOS syslinux file $src not found on build host" >&2
+        exit 1
       fi
+      if [ "$mod" != "isolinux.bin" ] && ! check_elf32 "$src"; then
+        echo "ERROR: $src is not a 32-bit COM32 module" >&2
+        exit 1
+      fi
+      echo "Installing real $mod from $src into $tpl"
+      cp -L "$src" "$tpl/$mod.tmp" && mv "$tpl/$mod.tmp" "$tpl/$mod"
     done
     # gfxboot hack expects bootlogo cpio archive (run #27)
     if [ ! -e "$tpl/bootlogo" ]; then
@@ -91,8 +114,8 @@ done
 for tpl in /usr/share/live/build/templates/isolinux /usr/lib/live/build/templates/isolinux; do
   if [ -d "$tpl" ]; then
     for mod in ldlinux.c32 libcom32.c32 libutil.c32; do
-      src="$(find /usr/lib -name "$mod" 2>/dev/null | head -n 1)"
-      if [ -n "$src" ] && [ ! -f "$tpl/$mod" ]; then
+      src="$(syslinux_bios_src "$mod")"
+      if [ -f "$src" ] && [ ! -f "$tpl/$mod" ]; then
         echo "Copying $mod into $tpl"
         cp "$src" "$tpl/$mod" || true
       fi

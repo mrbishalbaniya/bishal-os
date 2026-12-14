@@ -30,3 +30,8 @@ aspell
 aspell-en
 ufw
 unattended-upgrades
+# BUG-002 fix (run #30 install test): grub-pc must already be in the
+# live filesystem. The installer's apt-install of grub-pc from the
+# ISO pool failed in /target, leaving no boot loader. Pre-installed,
+# apt-install is a no-op and grub-installer proceeds to grub-install.
+grub-pc
