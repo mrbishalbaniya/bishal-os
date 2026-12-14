@@ -103,3 +103,15 @@ done
 mkdir -p /usr/share/live/build/data/debian-cd/bookworm
 touch /usr/share/live/build/data/debian-cd/bookworm/amd64_netinst_udeb_include
 echo "Created amd64_netinst_udeb_include"
+# run #29: ISO written, then "binary.sh: 5: isohybrid: not found".
+# binary.sh runs INSIDE the Bookworm chroot (LB_BUILD_WITH_CHROOT=true),
+# so installing syslinux-utils on the host does nothing. Old live-build
+# checks/installs the wrong package name for the chroot: it queues
+# "syslinux", which does not provide /usr/bin/isohybrid; the tool lives
+# in "syslinux-utils". Fix the package name so Install_package puts
+# syslinux-utils into the chroot for the binary stage.
+ISO=/usr/lib/live/build/lb_binary_iso
+if [ -f "$ISO" ]; then
+  sed -i 's|Check_package chroot/usr/bin/isohybrid syslinux$|Check_package chroot/usr/bin/isohybrid syslinux-utils|' "$ISO"
+  grep -n "Check_package" "$ISO" || true
+fi
