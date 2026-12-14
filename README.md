@@ -1,7 +1,11 @@
 # Bishal OS 1.0 — Sagarmatha
 
-A Debian-based Linux distribution built to install in VirtualBox.
-Light, fast, and branded end to end as **Bishal OS**.
+**From Kathmandu, for everyone.** Bishal OS is a light, fast, beautiful
+Linux distribution built on Debian 12 — made to feel premium on modest
+hardware, run apps from every world, and adapt smartly to your machine.
+
+> Sagarmatha means Everest in Nepali. This OS is built with the same
+> ambition: climb high, stay grounded, prove every step.
 
 ![CI](https://github.com/mrbishalbaniya/bishal-os/actions/workflows/ci.yml/badge.svg) ![Build ISO](https://github.com/mrbishalbaniya/bishal-os/actions/workflows/build-iso.yml/badge.svg) ![Status](https://img.shields.io/badge/status-1.0-blue) ![Base](https://img.shields.io/badge/base-Debian%2012%20Bookworm-red) ![Desktop](https://img.shields.io/badge/desktop-XFCE-lightgrey)
 
@@ -42,6 +46,23 @@ python3 scripts/make_wallpaper.py bishal-os.jpg
 Boot menu, live desktop and neofetch captures are described in
 [docs/SCREENSHOTS.md](docs/SCREENSHOTS.md).
 
+## Why Bishal OS?
+
+- **Universal apps** — Linux + Flatpak, Windows via Wine, other OSes via
+  QEMU/virt-manager, Android tools (adb/fastboot)
+- **AI smart adaptation** — detects your hardware and picks a profile:
+  low-end, balanced, high-performance, power-saving. Local-first, no telemetry
+- **DevSec ready** — 109 dev + 89 security tools, pure Debian, no Kali repos
+- **Nepal in every pixel** — 12 stunning 3D wallpapers + 7 vector originals
+- **Honest engineering** — every claim verified, every limit documented in
+  [docs/engineering/RELEASE_STATUS.md](docs/engineering/RELEASE_STATUS.md)
+
+## Status
+
+Build ISO #30 passed (2026-12-14) after 14 failed runs. Clean-install
+test in progress. Verdict stays **NOT READY** until install + boot +
+security gates pass with evidence — we don't ship promises, we ship proof.
+
 ## What it is
 
 - **Base:** Debian 12 (Bookworm), amd64, kernel 6.1
@@ -51,8 +72,8 @@ Boot menu, live desktop and neofetch captures are described in
 - **Apps:** Firefox ESR, LibreOffice, VLC, GIMP, Thunar, Mousepad, NetworkManager, htop, neofetch, git, vim
 - **DevSec edition (next ISO):** 109 development packages + 89 Kali/Parrot-style security packages, all verified in Debian Bookworm — see below
 - **Installer:** Debian Installer — choose **Install** or **Graphical install** from the boot menu, or double-click **Install Bishal OS** on the live desktop
-- **ISO:** `bishal-os-1.0-amd64.iso` — 2.2 GB
-  - SHA-256: `a2aceacfd8b08d7fa1b34680a8725cdafc85daffb903017d150e5e3a510861f3`
+- **ISO:** `bishal-os-1.0-amd64.iso` — latest cloud build 4.58 GB (DevSec + compat)
+  - Original 1.0 ISO SHA-256: `a2aceacfd8b08d7fa1b34680a8725cdafc85daffb903017d150e5e3a510861f3`
 
 > The ISO itself is **not** in this repository. At 2.2 GB it exceeds
 > GitHub's file-size limits for Git. This repo contains everything
