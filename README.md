@@ -7,6 +7,11 @@ Light, fast, and branded end to end as **Bishal OS**.
 
 ![Bishal OS Sagarmatha 3D wallpaper](assets/wallpapers/sagarmatha-3d.jpg)
 
+
+## Download ISO
+
+Latest successful build: [Build ISO #30 artifact](https://github.com/mrbishalbaniya/bishal-os/actions/runs/49205992114#artifacts) — sign in to GitHub, download `bishal-os-1.0-amd64-iso` (4.58 GB, expires 2026-12-21). ISO exceeds GitHub Releases 2 GiB asset limit, so it is hosted as an Actions artifact.
+
 ## Premium Nepal wallpapers
 
 Seven original 1920×1080 vector wallpapers plus **12 stunning 3D-art
