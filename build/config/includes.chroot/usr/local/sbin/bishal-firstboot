@@ -2,16 +2,31 @@
 # Bishal OS first-boot hardening.
 # Runs once on an INSTALLED system (never in a live session):
 #  - removes LightDM auto-login for the live user
-#  - locks the well-known live password ("bishal")
-# The account created by the Debian Installer is not touched.
-# Recovery: log in as the installer-created user (or root via
-# recovery mode) and run: sudo passwd bishal
+#  - neutralises the well-known live account/password ("bishal")
+#    WITHOUT locking out the user created by the Debian Installer.
+#
+# Why not just `passwd -l bishal`? The live user and the installer
+# user can be the same account: the branding hook creates "bishal"
+# in the live filesystem, that filesystem is copied to the target,
+# and if the installer user is also named "bishal" there is only
+# one account. Locking it locks out the owner (run #31 install
+# test: correct password rejected at greeter and TTY, root locked
+# too, no recovery login). So:
+#  - If another regular user exists, "bishal" is the leftover live
+#    account: lock it.
+#  - If "bishal" is the only regular user, it is the installer
+#    account: never lock it. If its password is still the known
+#    live default, expire it so it must be changed at first login.
 set -eu
 
 MARKER=/var/lib/bishal-os/firstboot-done
-# Test hooks: allow overriding paths/cmdline in a sandbox.
+# Test hooks: allow overriding paths/cmdline/commands in a sandbox.
 ROOT=${BISHAL_FIRSTBOOT_ROOT:-}
 CMDLINE_FILE=${BISHAL_FIRSTBOOT_CMDLINE:-/proc/cmdline}
+PASSWD_FILE=${BISHAL_FIRSTBOOT_PASSWD:-$ROOT/etc/passwd}
+SHADOW_FILE=${BISHAL_FIRSTBOOT_SHADOW:-$ROOT/etc/shadow}
+LOCK_CMD=${BISHAL_FIRSTBOOT_LOCK_CMD:-passwd -l}
+EXPIRE_CMD=${BISHAL_FIRSTBOOT_EXPIRE_CMD:-chage -d 0}
 
 # Live session? Do nothing, and do not write the marker, so an
 # installed copy of this system still hardens on its first boot.
@@ -30,12 +45,34 @@ if [ -f "$LIGHTDM_CONF" ]; then
     sed -i '/^autologin-user=/d; /^autologin-user-timeout=/d' "$LIGHTDM_CONF"
 fi
 
-# 2. Lock the well-known live password. passwd -l only locks the
-#    password field; the installer-created user is unaffected.
-#    In test mode (ROOT set) there is no real account to lock.
-if [ -z "$ROOT" ]; then
-    if id bishal >/dev/null 2>&1; then
-        passwd -l bishal || true
+# 2. Neutralise the live account without locking out the owner.
+#    Regular users: UID 1000-59999 with a login shell.
+regular_users=$(awk -F: '$3 >= 1000 && $3 < 60000 && \
+    $7 !~ /(nologin|false)$/ {print $1}' "$PASSWD_FILE" 2>/dev/null || true)
+other_users=$(printf '%s\n' "$regular_users" | grep -vx bishal || true)
+
+if printf '%s\n' "$regular_users" | grep -qx bishal; then
+    if [ -n "$other_users" ]; then
+        # Installer created a different user; "bishal" is the
+        # leftover live account with a known sudo password.
+        # shellcheck disable=SC2086
+        $LOCK_CMD bishal || true
+    else
+        # "bishal" is the installer account. Never lock it; if
+        # the password is still the known live default, force a
+        # change at first login instead.
+        hash=$(awk -F: '$1 == "bishal" {print $2}' "$SHADOW_FILE" 2>/dev/null || true)
+        case "$hash" in
+            ''|'!'*|'*'*) : ;;  # no usable password; nothing to expire
+            *)
+                if command -v perl >/dev/null 2>&1 && \
+                   HASH="$hash" perl -e \
+                     'exit(crypt("bishal", $ENV{HASH}) eq $ENV{HASH} ? 0 : 1)'; then
+                    # shellcheck disable=SC2086
+                    $EXPIRE_CMD bishal || true
+                fi
+                ;;
+        esac
     fi
 fi
 
