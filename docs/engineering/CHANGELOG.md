@@ -1,5 +1,23 @@
 # Bishal OS — Changelog
 
+## Unreleased — Full Pack / Light editions (2026-12-16)
+
+- Owner decision: two versions, Full Pack and Light. Fixed the
+  edition switch, which left the compat list (Wine/QEMU/Flatpak)
+  enabled in the old "core" mode, so it was never light.
+- LibreOffice, LibreOffice GTK integration and GIMP moved from the
+  core list to a new `desktop-apps.list.chroot` (core 32 -> 29).
+  Full Pack package set unchanged: 240 unique packages, no
+  duplicates, verified against the previous lists.
+- `scripts/select-edition.sh` now takes `full|light` (`core` kept as
+  a legacy middle edition, `devsec` as an alias for `full`).
+  Tested in a temporary copy: all transitions, idempotent repeat
+  runs, bad argument rejected. Repository left in `full` state.
+- `docs/EDITIONS.md` rewritten with the measured run #32 Full Pack
+  size (4.52 GB); Light size is a target (~1.2-1.5 GB), not yet
+  built, measured, or install-tested. Explicit driver/firmware
+  packages are the next separate change.
+
 ## Unreleased — Phase 2 (2026-12-13)
 
 - Security defaults: `ufw` + `unattended-upgrades` in core list

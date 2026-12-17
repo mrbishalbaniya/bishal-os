@@ -1,28 +1,41 @@
-# Bishal OS editions — Core vs DevSec
+# Bishal OS editions — Full Pack vs Light
 
-Date: 2026-12-13. One image cannot be both lightweight and carry a full
-development + security toolset, so Bishal OS is split into two editions
-that share the same base, desktop, branding and installer.
+Updated: 2026-12-16. Owner decision: keep two versions — one **Full
+Pack** and one **Light**. Both share the same Debian 12 base, XFCE
+desktop, branding and installer; they differ only in package lists.
 
-| | Core | DevSec |
+| | Light | Full Pack |
 |---|---|---|
-| Package lists | `bishal-os` (29) | `bishal-os` (29) + `dev-tools` (109) + `security-tools` (89) |
-| Desktop/apps | XFCE, Firefox ESR, LibreOffice, VLC, GIMP | Same, plus compilers, languages, databases, Kali/Parrot-style security tools (see [TOOLS.md](TOOLS.md)) |
-| ISO size | 2.2 GB (1.0, measured; SHA-256 `a2aceacfd8b08d7fa1b34680a8725cdafc85daffb903017d150e5e3a510861f3`) | Estimated 3.5–4.5 GB — **not yet measured**, no DevSec ISO has been built successfully yet |
-| Virtual disk | 20 GB recommended | 30 GB+ recommended |
-| Use when | Everyday desktop, VirtualBox trial, low disk/RAM | Development work, security learning/practice in a VM |
+| Package lists | `bishal-os` core (29) only | core (29) + `desktop-apps` (3) + `dev-tools` (109) + `security-tools` (89) + `compat` (10) |
+| Desktop/apps | XFCE, Firefox ESR, VLC, NetworkManager, installer, ufw | Same, plus LibreOffice, GIMP, compilers, languages, databases, Kali/Parrot-style security tools (see [TOOLS.md](TOOLS.md)), and Wine/QEMU/Flatpak compatibility |
+| ISO size | Target ~1.2–1.5 GB — **not yet built or measured** | **4.52 GB measured** (run #32, 4,518,973,387 bytes; clean install + login + desktop proven 2026-12-16) |
+| Virtual disk | 15 GB recommended | 30 GB+ recommended |
+| Use when | Everyday desktop, low disk/RAM, slow connection | Development work, security learning/practice in a VM |
+
+Light drops the three heaviest desktop packages (LibreOffice,
+LibreOffice GTK integration, GIMP — now in `desktop-apps.list.chroot`)
+and the whole compat layer (Wine/QEMU/virt-manager/Flatpak). Firmware
+is **not** trimmed for size in either edition.
 
 ## Selecting an edition before building
 
 ```bash
-scripts/select-edition.sh core     # disable dev/security lists
-scripts/select-edition.sh devsec   # enable all lists (current default)
+scripts/select-edition.sh full     # enable all lists (repository default)
+scripts/select-edition.sh light    # core only, smallest ISO
+scripts/select-edition.sh core     # legacy: core + LibreOffice/GIMP
+scripts/select-edition.sh devsec   # legacy alias for full
 ```
 
-The script renames `dev-tools.list.chroot` / `security-tools.list.chroot`
-to `.list.chroot.disabled` (and back). It is idempotent. The repository
-is left in **devsec** state by default, matching the current build.
+The script renames list files to `.list.chroot.disabled` (and back).
+It is idempotent and was tested in a temporary copy (light/core/full/
+devsec transitions, repeat runs, bad argument). The repository is
+left in **full** state by default. The full package set is unchanged
+by the split: 240 unique packages before and after, no duplicates.
 
-Honest limits: neither edition has UEFI/Secure Boot yet (BIOS only), and
-the installer has not been verified end-to-end. See
-[engineering/BUG_TRACKER.md](engineering/BUG_TRACKER.md).
+Honest limits: Light has not been built, measured, or install-tested
+yet — the size above is a target, not a result. Neither edition has
+UEFI/Secure Boot yet (BIOS only), which is the biggest blocker for
+"works on most PCs"; explicit firmware/driver packages and the UEFI
+builder are the next steps, in that order. See
+[engineering/BUG_TRACKER.md](engineering/BUG_TRACKER.md) and
+[engineering/RELEASE_STATUS.md](engineering/RELEASE_STATUS.md).

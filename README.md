@@ -146,12 +146,12 @@ One image cannot be both lightweight and carry a full development and
 security toolset, so Bishal OS is built in two editions from the same
 base. Details live in [docs/EDITIONS.md](docs/EDITIONS.md).
 
-| | Core | DevSec |
+| | Light | Full Pack |
 |---|---|---|
-| Package lists | Core (31) | Core + development (109) + security (89) + compatibility (10) |
+| Package lists | Core (29) only | Core (29) + desktop apps (3) + development (109) + security (89) + compatibility (10) |
 | Intended use | Everyday desktop, first trial, low disk or RAM | Development work, security learning in a VM |
-| ISO size | 2.19 GiB measured (original 1.0) | 4.58 GB measured (run #30, with compatibility packages) |
-| Virtual disk | 20 GB recommended | 30 GB or more recommended |
+| ISO size | Target ~1.2–1.5 GB, not yet built or measured | 4.52 GB measured (run #32) |
+| Virtual disk | 15 GB recommended | 30 GB or more recommended |
 
 The development list covers compilers and build tools, Python, Node.js,
 OpenJDK 17, Go, Rust, PHP, Ruby, Docker, PostgreSQL, MariaDB, Redis,
@@ -174,14 +174,14 @@ permission to test.
 Choose an edition before building:
 
 ```bash
-scripts/select-edition.sh core     # disable the dev/security lists
-scripts/select-edition.sh devsec   # enable all lists (repository default)
+scripts/select-edition.sh light    # core only, smallest ISO
+scripts/select-edition.sh full     # enable all lists (repository default)
 ```
 
 The script renames the list files to `.list.chroot.disabled` and back;
 it is idempotent and was tested in a temporary copy. Note that the
 cloud workflow does not currently select an edition, so cloud builds
-are DevSec by default — recorded as a known issue in the audits.
+are Full Pack by default — recorded as a known issue in the audits.
 
 ## Universal applications
 
@@ -359,11 +359,11 @@ build/config/             live-build configuration (the OS definition)
   hooks/                  Branding and first-boot hooks
   includes.chroot/        Files installed into the live filesystem
   includes.binary/        Boot menu configuration for the ISO
-  package-lists/          Core, dev, security, compat and UEFI lists
+  package-lists/          Core, desktop-apps, dev, security, compat, UEFI lists
 docs/
   INSTALL-GUIDE.md        VirtualBox installation walkthrough
   BUILD_REPORT.md         Build history, verification and honest limits
-  EDITIONS.md             Core vs DevSec
+  EDITIONS.md             Full Pack vs Light
   TOOLS.md                Categorised tool list and exclusions
   WALLPAPERS.md           Wallpaper catalogue
   SCREENSHOTS.md          Test-session captures described
@@ -371,7 +371,7 @@ docs/
 helpers/                  QEMU automation helpers for boot testing
 scripts/
   patch-live-build.sh     Bookworm compatibility patches for live-build
-  select-edition.sh       Switch Core / DevSec package lists
+  select-edition.sh       Switch Full Pack / Light package lists
   smoke-test-iso.sh       ISO structure and checksum smoke test
   adapt-profile.sh        Read-only hardware profile recommendation
   hardware-diagnostics.sh Read-only hardware report
@@ -429,9 +429,9 @@ ls -lh *.iso
 sha256sum *.iso
 ```
 
-To build the Core edition instead, run `scripts/select-edition.sh
-core` from the repository root before copying the configuration, and
-restore `devsec` afterwards if you want the default state back.
+To build the Light edition instead, run `scripts/select-edition.sh
+light` from the repository root before copying the configuration, and
+restore `full` afterwards if you want the default state back.
 
 Expect the build to be sensitive to the `live-build` version on your
 host; that sensitivity is the project's best-documented problem.
@@ -527,8 +527,7 @@ service failure was observed in the repaired install with the cause
 unconfirmed; X11 provides no per-application isolation. The full
 audit, with 26 findings by severity, is
 [docs/engineering/SECURITY-AUDIT-2026-12-13.md](docs/engineering/SECURITY-AUDIT-2026-12-13.md).
-There is no `SECURITY.md` or disclosure policy yet — that is a
-documentation gap, listed below.
+Reporting and disclosure policy: [`SECURITY.md`](SECURITY.md).
 
 ## Troubleshooting
 
@@ -579,8 +578,8 @@ performance, hardware, and only then polish:
    AppArmor root cause, harden the smoke test so it cannot pass by
    skipping checks.
 4. **Release engineering.** Gated tagged releases, signed checksums,
-   a permanent ISO host or torrent, `LICENSE`, `SECURITY.md` and
-   `CONTRIBUTING.md`.
+   a permanent ISO host or torrent. (`LICENSE`, `SECURITY.md` and
+   `CONTRIBUTING.md` were added 2026-12-16.)
 5. **Performance from measurements.** Boot time, idle RAM/CPU, app
    startup and initrd size baselines first; optimise only what the
    numbers indict.
@@ -619,14 +618,11 @@ the engineering docs are the contribution guide.
 
 ## License
 
-**No license file exists in this repository yet.** That is a real
-gap: without one, the default copyright position applies and reuse
-rights are unclear. Bishal OS is built from Debian, whose packages
-carry their own free-software licenses, but the project's own
-configuration, scripts, artwork and documentation need an explicit
-license chosen by the author. Until that decision is made and a
-`LICENSE` file is added, please ask before reusing project material
-beyond evaluating it.
+The project's own configuration, scripts, artwork and documentation
+are released under the **MIT License** — see [`LICENSE`](LICENSE).
+Bishal OS is built from Debian; the Debian packages included in built
+images carry their own free-software licenses, which continue to
+apply to those packages.
 
 ## Author
 

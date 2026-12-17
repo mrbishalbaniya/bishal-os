@@ -1,23 +1,32 @@
 #!/bin/sh
-# Select Bishal OS edition by enabling/disabling package lists.
-# Usage: scripts/select-edition.sh core|devsec
-#   core   - only bishal-os.list.chroot (29 core packages)
-#   devsec - core + dev-tools (109) + security-tools (89)
+# Select a Bishal OS edition by enabling/disabling package lists.
+# Usage: scripts/select-edition.sh full|light|core|devsec
+#   full   - core (29) + desktop-apps (3) + dev-tools (109)
+#            + security-tools (89) + compat (10). Repository default;
+#            this is the shape measured at 4.52 GB in run #32.
+#   light  - core (29) only. No LibreOffice/GIMP, no dev/security
+#            tools, no Wine/QEMU/Flatpak compat layer.
+#            Target ~1.2-1.5 GB; not yet built or measured.
+#   core   - legacy middle edition: core + desktop-apps only.
+#   devsec - legacy alias for full.
 # Idempotent: safe to run repeatedly. Run from anywhere; paths are
 # resolved relative to this script's repository root.
 set -eu
 
 usage() {
-    echo "Usage: $0 core|devsec" >&2
-    echo "  core   - lightweight desktop only" >&2
-    echo "  devsec - core + development + security tools" >&2
+    echo "Usage: $0 full|light|core|devsec" >&2
+    echo "  full   - everything (repository default)" >&2
+    echo "  light  - core desktop only, smallest ISO" >&2
+    echo "  core   - legacy: core + LibreOffice/GIMP" >&2
+    echo "  devsec - legacy alias for full" >&2
     exit 2
 }
 
 [ $# -eq 1 ] || usage
-edition="$1"
-case "$edition" in
-    core|devsec) ;;
+case "$1" in
+    full|devsec) edition=full ;;
+    light) edition=light ;;
+    core) edition=core ;;
     *) usage ;;
 esac
 
@@ -25,10 +34,19 @@ repo_root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 lists="$repo_root/build/config/package-lists"
 [ -d "$lists" ] || { echo "ERROR: $lists not found" >&2; exit 1; }
 
-for name in dev-tools security-tools; do
+# want_enabled NAME -> success if NAME belongs in the selected edition.
+want_enabled() {
+    case "$edition:$1" in
+        full:*) return 0 ;;
+        core:desktop-apps) return 0 ;;
+        *) return 1 ;;
+    esac
+}
+
+for name in desktop-apps dev-tools security-tools compat; do
     enabled="$lists/$name.list.chroot"
     disabled="$lists/$name.list.chroot.disabled"
-    if [ "$edition" = "devsec" ]; then
+    if want_enabled "$name"; then
         if [ -f "$disabled" ] && [ ! -f "$enabled" ]; then
             mv "$disabled" "$enabled"
             echo "enabled  $name"
