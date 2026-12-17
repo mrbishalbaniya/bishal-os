@@ -1,0 +1,30 @@
+# Bishal OS hardware support - drivers/firmware for most PCs/laptops.
+# Included in BOTH Full Pack and Light (never trimmed for size).
+# Every name verified 2026-12-17 against Debian 12 Bookworm indexes:
+# firmware/microcode in non-free-firmware, the rest in main.
+# Explicit list so coverage no longer rests only on
+# LB_FIRMWARE_CHROOT. UEFI remains unsupported (BIOS only) and no
+# physical hardware has been tested yet - this is not a guarantee
+# that every device works.
+
+# Firmware: Wi-Fi, Ethernet, GPU, audio DSP, misc devices
+firmware-linux
+firmware-linux-nonfree
+firmware-misc-nonfree
+firmware-realtek
+firmware-iwlwifi
+firmware-atheros
+firmware-brcm80211
+firmware-amd-graphics
+firmware-sof-signed
+
+# CPU microcode
+intel-microcode
+amd64-microcode
+
+# Bluetooth, battery/power, thermals
+bluez
+blueman
+upower
+thermald
+power-profiles-daemon

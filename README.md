@@ -148,7 +148,7 @@ base. Details live in [docs/EDITIONS.md](docs/EDITIONS.md).
 
 | | Light | Full Pack |
 |---|---|---|
-| Package lists | Core (29) only | Core (29) + desktop apps (3) + development (109) + security (89) + compatibility (10) |
+| Package lists | Core (29) + hardware (16) | Core (29) + hardware (16) + desktop apps (3) + development (109) + security (89) + compatibility (10) |
 | Intended use | Everyday desktop, first trial, low disk or RAM | Development work, security learning in a VM |
 | ISO size | Target ~1.2–1.5 GB, not yet built or measured | 4.52 GB measured (run #32) |
 | Virtual disk | 15 GB recommended | 30 GB or more recommended |
@@ -171,10 +171,19 @@ such as Metasploit Framework and Burp Suite are excluded rather than
 forced in. Use the security tools only on systems you own or have
 permission to test.
 
+Both editions include the same explicit hardware list
+(`hardware.list.chroot`, 16 packages verified against Bookworm):
+Wi-Fi/Ethernet/GPU/audio firmware, Intel/AMD microcode, Bluetooth
+(`bluez`/`blueman`), battery and power profiles (`upower`,
+`power-profiles-daemon`) and thermal management (`thermald`).
+Drivers are never trimmed for size. This improves coverage on most
+PCs/laptops but is not a guarantee for every device, and no physical
+hardware has been tested yet.
+
 Choose an edition before building:
 
 ```bash
-scripts/select-edition.sh light    # core only, smallest ISO
+scripts/select-edition.sh light    # core + hardware, smallest ISO
 scripts/select-edition.sh full     # enable all lists (repository default)
 ```
 
@@ -359,7 +368,7 @@ build/config/             live-build configuration (the OS definition)
   hooks/                  Branding and first-boot hooks
   includes.chroot/        Files installed into the live filesystem
   includes.binary/        Boot menu configuration for the ISO
-  package-lists/          Core, desktop-apps, dev, security, compat, UEFI lists
+  package-lists/          Core, hardware, desktop-apps, dev, security, compat, UEFI lists
 docs/
   INSTALL-GUIDE.md        VirtualBox installation walkthrough
   BUILD_REPORT.md         Build history, verification and honest limits

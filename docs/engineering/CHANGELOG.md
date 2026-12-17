@@ -1,5 +1,22 @@
 # Bishal OS — Changelog
 
+## Unreleased — Hardware/driver list (2026-12-17)
+
+- New `build/config/package-lists/hardware.list.chroot` (16 packages)
+  included in **both** Full Pack and Light: firmware-linux,
+  firmware-linux-nonfree, firmware-misc-nonfree, firmware-realtek,
+  firmware-iwlwifi, firmware-atheros, firmware-brcm80211,
+  firmware-amd-graphics, firmware-sof-signed, intel-microcode,
+  amd64-microcode, bluez, blueman, upower, thermald,
+  power-profiles-daemon. Every name verified 2026-12-17 against the
+  Debian 12 Bookworm Packages indexes (firmware/microcode in
+  non-free-firmware, the rest in main).
+- `scripts/select-edition.sh` always enables `hardware`, including
+  Light and legacy core. Declared totals: Full Pack 256 unique,
+  Light 45 unique, no duplicates across lists.
+- Not yet built, measured, install-tested, or tested on physical
+  hardware. UEFI remains the biggest most-PCs blocker.
+
 ## Unreleased — Full Pack / Light editions (2026-12-16)
 
 - Owner decision: two versions, Full Pack and Light. Fixed the

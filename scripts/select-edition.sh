@@ -1,13 +1,15 @@
 #!/bin/sh
 # Select a Bishal OS edition by enabling/disabling package lists.
 # Usage: scripts/select-edition.sh full|light|core|devsec
-#   full   - core (29) + desktop-apps (3) + dev-tools (109)
-#            + security-tools (89) + compat (10). Repository default;
+#   full   - core (29) + hardware (16) + desktop-apps (3)
+#            + dev-tools (109) + security-tools (89) + compat (10).
+#            Repository default;
 #            this is the shape measured at 4.52 GB in run #32.
-#   light  - core (29) only. No LibreOffice/GIMP, no dev/security
+#   light  - core (29) + hardware (16) only. Drivers/firmware are
+#            kept in every edition. No LibreOffice/GIMP, no dev/security
 #            tools, no Wine/QEMU/Flatpak compat layer.
 #            Target ~1.2-1.5 GB; not yet built or measured.
-#   core   - legacy middle edition: core + desktop-apps only.
+#   core   - legacy middle edition: core + hardware + desktop-apps.
 #   devsec - legacy alias for full.
 # Idempotent: safe to run repeatedly. Run from anywhere; paths are
 # resolved relative to this script's repository root.
@@ -37,13 +39,14 @@ lists="$repo_root/build/config/package-lists"
 # want_enabled NAME -> success if NAME belongs in the selected edition.
 want_enabled() {
     case "$edition:$1" in
+        *:hardware) return 0 ;;
         full:*) return 0 ;;
         core:desktop-apps) return 0 ;;
         *) return 1 ;;
     esac
 }
 
-for name in desktop-apps dev-tools security-tools compat; do
+for name in hardware desktop-apps dev-tools security-tools compat; do
     enabled="$lists/$name.list.chroot"
     disabled="$lists/$name.list.chroot.disabled"
     if want_enabled "$name"; then
