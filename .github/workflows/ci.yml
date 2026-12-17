@@ -41,8 +41,13 @@ jobs:
           set -e
           list=build/config/package-lists/bishal-os.list.chroot
           test -s "$list"
-          for pkg in xfce4 lightdm firefox-esr libreoffice vlc gimp; do
+          for pkg in xfce4 lightdm firefox-esr vlc; do
             grep -qx "$pkg" "$list" || { echo "Package missing from list: $pkg"; exit 1; }
+          done
+          apps=build/config/package-lists/desktop-apps.list.chroot
+          test -s "$apps"
+          for pkg in libreoffice libreoffice-gtk3 gimp; do
+            grep -qx "$pkg" "$apps" || { echo "Package missing from list: $pkg"; exit 1; }
           done
           echo "package list checks passed"
       - name: Shell syntax and ShellCheck
