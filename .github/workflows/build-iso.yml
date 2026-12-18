@@ -52,7 +52,7 @@ jobs:
       - name: Select edition
         env:
           EDITION: ${{ inputs.edition || 'full' }}
-        run: scripts/select-edition.sh "$EDITION"
+        run: sh scripts/select-edition.sh "$EDITION"
 
       - name: Configure live-build
         run: |
