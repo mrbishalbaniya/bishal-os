@@ -5,6 +5,15 @@ name: Build ISO
 # The fast checks live in ci.yml.
 on:
   workflow_dispatch:
+    inputs:
+      edition:
+        description: "Edition to build"
+        type: choice
+        required: true
+        default: full
+        options:
+          - full
+          - light
   push:
     tags:
       - "v*"
@@ -40,6 +49,11 @@ jobs:
       - name: Patch live-build for Bookworm Contents index
         run: sudo sh scripts/patch-live-build.sh
 
+      - name: Select edition
+        env:
+          EDITION: ${{ inputs.edition || 'full' }}
+        run: scripts/select-edition.sh "$EDITION"
+
       - name: Configure live-build
         run: |
           mkdir -p build-work && cd build-work
@@ -68,22 +82,31 @@ jobs:
           ls -lh *.iso
 
       - name: Verify and checksum ISO
+        env:
+          EDITION: ${{ inputs.edition || 'full' }}
         run: |
           set -e
           iso="$(ls build-work/*.iso | head -n 1)"
           test -n "$iso"
           file "$iso"
           file "$iso" | grep -qi "ISO 9660" || { echo "Not an ISO 9660 image"; exit 1; }
-          cp "$iso" bishal-os-1.0-amd64.iso
-          sha256sum bishal-os-1.0-amd64.iso | tee SHA256SUMS
-          ls -lh bishal-os-1.0-amd64.iso SHA256SUMS
+          suffix=""
+          if [ "$EDITION" = "light" ]; then
+            suffix="-light"
+          fi
+          iso_name="bishal-os-1.0${suffix}-amd64.iso"
+          cp "$iso" "$iso_name"
+          sha256sum "$iso_name" | tee SHA256SUMS
+          ls -lh "$iso_name" SHA256SUMS
+          echo "ISO_NAME=$iso_name" >> "$GITHUB_ENV"
+          echo "ARTIFACT_NAME=bishal-os-1.0${suffix}-amd64-iso" >> "$GITHUB_ENV"
 
       - name: Upload ISO artifact
         uses: actions/upload-artifact@v4
         with:
-          name: bishal-os-1.0-amd64-iso
+          name: ${{ env.ARTIFACT_NAME }}
           path: |
-            bishal-os-1.0-amd64.iso
+            ${{ env.ISO_NAME }}
             SHA256SUMS
           retention-days: 7
           if-no-files-found: error
