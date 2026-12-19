@@ -1,6 +1,6 @@
 # Bishal OS editions — Full Pack vs Light
 
-Updated: 2026-12-17. Owner decision: keep two versions — one **Full
+Updated: 2026-12-19. Owner decision: keep two versions — one **Full
 Pack** and one **Light**. Both share the same Debian 12 base, XFCE
 desktop, branding and installer; they differ only in package lists.
 
@@ -8,7 +8,7 @@ desktop, branding and installer; they differ only in package lists.
 |---|---|---|
 | Package lists | `bishal-os` core (29) + `hardware` (16) | core (29) + `hardware` (16) + `desktop-apps` (3) + `dev-tools` (109) + `security-tools` (89) + `compat` (10) |
 | Desktop/apps | XFCE, Firefox ESR, VLC, NetworkManager, installer, ufw | Same, plus LibreOffice, GIMP, compilers, languages, databases, Kali/Parrot-style security tools (see [TOOLS.md](TOOLS.md)), and Wine/QEMU/Flatpak compatibility |
-| ISO size | Target ~1.2–1.5 GB — **not yet built or measured** | **4.52 GB measured** (run #32, 4,518,973,387 bytes; clean install + login + desktop proven 2026-12-16) |
+| ISO size | **1.56 GB measured** (run #35, 1,562,378,240 bytes; clean install + login + desktop proven 2026-12-18) | **4.60 GB measured** (run #33, 4,599,054,336 bytes; clean install + login + desktop proven 2026-12-17) |
 | Virtual disk | 15 GB recommended | 30 GB+ recommended |
 | Use when | Everyday desktop, low disk/RAM, slow connection | Development work, security learning/practice in a VM |
 
@@ -23,7 +23,8 @@ firmware (`firmware-linux`, `firmware-linux-nonfree`,
 `firmware-atheros`, `firmware-brcm80211`, `firmware-amd-graphics`,
 `firmware-sof-signed`), Intel/AMD microcode, and Bluetooth/power/
 thermal support (`bluez`, `blueman`, `upower`, `thermald`,
-`power-profiles-daemon`). Not yet built or hardware-tested; some
+`power-profiles-daemon`). Both editions are built and clean-install-
+proven in QEMU/BIOS, but neither is hardware-tested yet; some
 Broadcom/Realtek/NVIDIA devices may still need extra drivers.
 
 ## Selecting an edition before building

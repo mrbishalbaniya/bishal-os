@@ -70,15 +70,18 @@ What has actually happened so far:
   verified cloud ISO artifact: 4.58 GB, DevSec + compatibility
   packages included. Gate 1 (a successful, verified build) is the
   first gate to fall.
-- A clean-install test of that ISO — fresh virtual disk, offline, no
-  manual repair, twice — is still pending. Until it passes, plus
-  disk-only boot and security runtime checks, the NOT READY verdict
-  stands.
+- Clean-install tests then passed with zero manual repair: Full Pack
+  run #32 on 2026-12-16 (Gate 1) and run #33 on 2026-12-17, and the
+  first Light edition build, run #35, on 2026-12-18 — each one
+  uninterrupted install on a fresh virtual disk, disk-only boot,
+  login with forced password change, XFCE desktop. UEFI, VirtualBox,
+  physical hardware and security runtime checks are still unproven,
+  so the NOT READY verdict stands.
 
 | Gate | Requirement | State |
 |---|---|---|
-| 1. Build | Successful cloud build, verified artifact | Passed (run #30) |
-| 2. Clean installation | Fresh offline install ×2, no repair, disk-only boot | Pending |
+| 1. Build | Successful cloud build, verified artifact | Passed (Full run #33, Light run #35) |
+| 2. Clean installation | Fresh offline install ×2, no repair, disk-only boot | Passed (Full ×2 runs #32/#33, Light ×1 run #35) |
 | 3. Security | Runtime evidence: credentials, firewall, updates, AppArmor | Unproven |
 | 4. Critical fixes | Retire unsafe build script, first-boot hardening, edition selection | Identified |
 | 5. Performance | Measured baselines before optimisation | Queued |
@@ -93,16 +96,23 @@ None of these are hidden; each is tracked in
 
 ## Download the ISO
 
-The latest successful build is available as a GitHub Actions artifact:
+The latest successful builds are available as GitHub Actions
+artifacts (sign in to GitHub, scroll to the artifacts at the bottom
+of the run page):
 
-**[Download Build ISO #30 artifact](https://github.com/mrbishalbaniya/bishal-os/actions/runs/49205992114#artifacts)**
+- **Light** — **[Download Build ISO #35 artifact](https://github.com/mrbishalbaniya/bishal-os/actions/runs/50348420554#artifacts)**,
+  `bishal-os-1.0-light-amd64-iso`, ISO 1,562,378,240 bytes (1.56 GB),
+  SHA-256 `98c39f05eb4e71be0059d5c0f38f1fdb0ac217d5c29b7256626bb84bf95ad9b2`.
+  The artifact **expires on 2026-12-25**.
+- **Full Pack** — **[Download Build ISO #33 artifact](https://github.com/mrbishalbaniya/bishal-os/actions/runs/49991270715#artifacts)**,
+  `bishal-os-1.0-amd64-iso`, ISO 4,599,054,336 bytes (4.60 GB),
+  SHA-256 `b17aa38e7b8d7f8af77d7e5451c3f878ef2c2c3abc75d3e5b3c90e23d1b5fdaf`.
 
-Sign in to GitHub, scroll to the artifacts at the bottom of the run
-page, and download `bishal-os-1.0-amd64-iso` (4.58 GB). The artifact
-**expires on 2026-12-21**. It lives there rather than under Releases
-because GitHub release assets are capped at 2 GiB per file, and this
-ISO is more than twice that. The artifact includes `SHA256SUMS`;
-verify your download before booting it:
+Artifacts live there rather than under Releases because GitHub
+release assets are capped at 2 GiB per file and the Full ISO is more
+than twice that; artifacts also expire seven days after the build,
+so check the run page if a link has lapsed. Each artifact includes
+`SHA256SUMS`; verify your download before booting it:
 
 ```bash
 sha256sum -c SHA256SUMS
@@ -150,7 +160,7 @@ base. Details live in [docs/EDITIONS.md](docs/EDITIONS.md).
 |---|---|---|
 | Package lists | Core (29) + hardware (16) | Core (29) + hardware (16) + desktop apps (3) + development (109) + security (89) + compatibility (10) |
 | Intended use | Everyday desktop, first trial, low disk or RAM | Development work, security learning in a VM |
-| ISO size | Target ~1.2–1.5 GB, not yet built or measured | 4.52 GB measured (run #32) |
+| ISO size | 1.56 GB measured (run #35), clean-install proven | 4.60 GB measured (run #33), clean-install proven |
 | Virtual disk | 15 GB recommended | 30 GB or more recommended |
 
 The development list covers compilers and build tools, Python, Node.js,
@@ -305,9 +315,10 @@ bootloader. After installation, remove the ISO from the virtual
 optical drive and reboot from disk.
 
 Be aware of the current state before you install anywhere that
-matters: the clean-install gate for the run #30 ISO is still pending,
-the original 1.0 image needed manual repair at the GRUB step, and
-only BIOS + MBR + ext4 + swap has ever been exercised. GPT, LVM,
+matters: clean installs are proven only in QEMU/BIOS (Full runs
+#32/#33, Light run #35), the original 1.0 image needed manual repair
+at the GRUB step, and only BIOS + MBR + ext4 + swap has ever been
+exercised. GPT, LVM,
 LUKS encryption and separate home partitions are unverified. Install
 in a virtual machine, keep backups, and read
 [docs/engineering/BOOT-INSTALLER-AUDIT-2026-12-13.md](docs/engineering/BOOT-INSTALLER-AUDIT-2026-12-13.md)
@@ -545,9 +556,10 @@ Reporting and disclosure policy: [`SECURITY.md`](SECURITY.md).
 today; with EFI on, the firmware will not find a bootloader.
 
 **The download link does not work.** Actions artifacts require a
-GitHub sign-in and expire seven days after the build. If the run #30
-artifact has expired (after 2026-12-21), trigger a fresh **Build ISO**
-run from the Actions tab or build locally.
+GitHub sign-in and expire seven days after the build (the Light
+run #35 artifact expires 2026-12-25). If it has expired, trigger a
+fresh **Build ISO** run from the Actions tab — pick the `light` or
+`full` edition — or build locally.
 
 **Installation fails at the GRUB step.** You are likely using the
 original hand-patched 1.0 ISO, whose package state breaks the

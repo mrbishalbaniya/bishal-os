@@ -1,20 +1,26 @@
 # Bishal OS — Release Status (single source of truth)
 
-Last updated: 2026-12-16 (Asia/Kathmandu)
-Verdict: **NOT READY — Gate 1 passed; UEFI, VirtualBox, physical
-hardware, security proof and publication are still unproven.**
+Last updated: 2026-12-19 (Asia/Kathmandu)
+Verdict: **NOT READY — Gate 1 passed and both editions (Full Pack
+runs #32/#33, Light run #35) are clean-install-proven in QEMU/BIOS;
+UEFI, VirtualBox, physical hardware, security proof and publication
+are still unproven.**
 Rule: never close a bug because code changed; close only after reproducing
 the original failure and demonstrating corrected behaviour. Never optimize
 an unverified installation. No specialist silently overrides another.
 
 ## Current build
 - Repository: https://github.com/mrbishalbaniya/bishal-os (main)
-- Latest verified ISO: cloud Build ISO run #32 (commit `3385f84`),
-  artifact `bishal-os-1.0-amd64-iso`, 4,518,973,387 bytes,
-  downloadable from the signed-in Actions run until 2026-12-22.
-  Run: https://github.com/mrbishalbaniya/bishal-os/actions/runs/49445082988
-  (The ISO exceeds GitHub's 2 GiB release-asset limit, so there is no
-  public direct download link yet — see Publication gate.)
+- Latest verified ISOs: Light run #35 (head `8f31f48`), artifact
+  `bishal-os-1.0-light-amd64-iso`, ISO 1,562,378,240 bytes,
+  downloadable from the signed-in Actions run until 2026-12-25 —
+  https://github.com/mrbishalbaniya/bishal-os/actions/runs/50348420554
+  and Full Pack run #33, ISO 4,599,054,336 bytes —
+  https://github.com/mrbishalbaniya/bishal-os/actions/runs/49991270715
+  (Actions artifacts expire seven days after the build and need a
+  GitHub sign-in; the Full ISO also exceeds GitHub's 2 GiB
+  release-asset limit, so there is no public direct download link
+  yet — see Publication gate.)
 - The old hand-patched local ISO (2.19 GiB, installer fails BUG-002)
   is superseded. Do not release it.
 
@@ -53,7 +59,7 @@ an unverified installation. No specialist silently overrides another.
 ## Gates
 | Gate | Work | Exit requirement | Status |
 |---|---|---|---|
-| 1 Build + clean install | Cloud build, BUG-001/BUG-002, firstboot lockout | Successful build; one uninterrupted clean install + disk boot + login + desktop, no repair | **PASS** (run #32, 2026-12-16). A second clean install is still owed before release |
+| 1 Build + clean install | Cloud build, BUG-001/BUG-002, firstboot lockout | Successful build; one uninterrupted clean install + disk boot + login + desktop, no repair | **PASS** (run #32, 2026-12-16; second Full install run #33, 2026-12-17; first Light install run #35, 2026-12-18) |
 | 2 Security verification | SEC-001 | Reproducible evidence live credential neutralized | PARTIAL: forced password change proven on run #32 install; full security proof still open |
 | 3 Hardware | UEFI, VirtualBox, physical PCs | Boot + install proven on each | NOT STARTED — BIOS/QEMU only so far |
 | 4 Critical fixes | fix_packages.py retire, edition selection, AppArmor root cause | Code review + regression pass | IDENTIFIED |
@@ -99,3 +105,68 @@ UEFI builder work. No performance/visual work before Gates 2–4.
 
 ## Update 2026-12-16
 Gate 1 PASSED: run #32 ISO, one uninterrupted clean install, zero manual repair, disk-only boot, login as bishal, forced password change, XFCE desktop. Overall verdict still NOT READY: UEFI, VirtualBox, physical hardware, security proof, second install, publication pending. Editions decision: Full Pack + Light; drivers for most PCs queued.
+
+## Update 2026-12-17
+- Full/Light edition switch pushed as `b61202d`; CI package-check fix
+  pushed via GitHub web UI as `bdfc5b9`; CI #74 passed (16s).
+- Driver/firmware list pushed as `adb5fb8`: 16 packages in
+  `hardware.list.chroot`, enabled in both editions, verified in
+  Debian 12 Bookworm; CI #75 passed.
+- **Run #33** (Full Pack + drivers) PASSED: 46m30s, artifact
+  `bishal-os-1.0-amd64-iso`, ISO 4,599,054,336 bytes,
+  SHA-256 `b17aa38e7b8d7f8af77d7e5451c3f878ef2c2c3abc75d3e5b3c90e23d1b5fdaf`.
+  Run: https://github.com/mrbishalbaniya/bishal-os/actions/runs/49991270715
+- **Second clean install PASSED 2026-12-17**: run #33 ISO, fresh
+  20 GB QEMU BIOS disk, uninterrupted, zero manual repair, GRUB to
+  /dev/vda, installation complete 17:05 UTC, disk-only boot, login
+  with forced password change, XFCE desktop 17:18 UTC. This closes
+  the "second clean install owed" item from Gate 1. Attempt 1 was
+  killed by a host runtime restart at ~38% copy (host fault, not
+  an ISO defect) and was retried on a fresh disk.
+- Overall verdict still **NOT READY**: UEFI, VirtualBox, physical
+  hardware, full security proof, and permanent publication remain
+  unproven. Light edition is implemented (45 declared packages:
+  29 core + 16 hardware) but no Light ISO had been built yet (superseded
+  2026-12-18, run #35 below); the
+  Build ISO workflow still needs an `edition` dispatch input
+  (workflow files cannot be pushed through the connector, so this
+  goes through the signed-in GitHub web UI) before a Light build
+  can be dispatched without flipping the repository state.
+- Known installer-firmware gap: `LB_FIRMWARE_BINARY="false"`, so
+  firmware is in the installed/live filesystem via the hardware
+  list but is not offered to debian-installer itself. On real
+  laptops that need Wi-Fi firmware during installation this can
+  still block network setup in the installer; changing it needs
+  its own build + install test, not a silent flip.
+
+## Update 2026-12-18/19 — Light edition proven
+- Light workflow `edition` input (full|light, default full) applied
+  via the GitHub web UI as `8327d6c`. Run #34 (edition=light)
+  failed fast: `Permission denied` running `scripts/select-edition.sh`
+  (not executable in the checkout). Fixed via the web UI as `8f31f48`
+  (run it with `sh scripts/select-edition.sh`); no guess rerun — the
+  fatal log line named the cause.
+- **Run #35** (edition=light, head `8f31f48`) PASSED 2026-12-18:
+  artifact `bishal-os-1.0-light-amd64-iso`, 1,557,590,524 bytes,
+  expires 2026-12-25T17:34:59Z, signed-in Actions artifact only.
+  ISO inside: 1,562,378,240 bytes (~1.45 GiB, inside the
+  ~1.2–1.5 GB Light target), SHA-256
+  `98c39f05eb4e71be0059d5c0f38f1fdb0ac217d5c29b7256626bb84bf95ad9b2`,
+  checksum verified after download.
+  Run: https://github.com/mrbishalbaniya/bishal-os/actions/runs/50348420554
+- **First Light clean install PASSED 2026-12-18** (attempt 3, fresh
+  20 GB QEMU BIOS disk, zero manual repair, no preseed): GRUB to
+  /dev/vda, installation complete 21:47 UTC uninterrupted, disk-only
+  boot, LightDM greeter hostname `bishal-os`, login accepted, forced
+  password change, XFCE desktop 21:58 UTC. Attempts 1–2 were killed
+  by host runtime restarts (host fault, no ISO defect observed).
+- Both editions are now build- and clean-install-proven in QEMU/BIOS:
+  Full Pack runs #32/#33, Light run #35.
+- Caveats, unchanged: installed desktop wallpaper is the teal XFCE
+  default (greeter is branded, desktop is not), the "Install Bishal
+  OS" icon remains on the installed desktop, DHCP falls through to
+  static addressing in QEMU user-net, `LB_FIRMWARE_BINARY="false"`
+  means the installer itself gets no firmware packages, and UEFI,
+  VirtualBox, physical hardware, full security proof and permanent
+  publication remain unproven. Overall verdict still **NOT READY**
+  for release.
