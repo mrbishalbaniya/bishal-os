@@ -52,8 +52,9 @@ if [ -d /etc/lightdm ]; then
   cat > /etc/lightdm/lightdm-gtk-greeter.conf <<'EOS'
 [greeter]
 background=/usr/share/backgrounds/bishal-os.jpg
-theme-name=Greybird
+theme-name=Materia-dark
 icon-theme-name=elementary-xfce
+font-name=Inter 10
 EOS
 fi
 
@@ -147,6 +148,7 @@ systemctl enable bishal-firstboot.service >/dev/null 2>&1 || {
     /etc/systemd/system/multi-user.target.wants/bishal-firstboot.service
 }
 
+chmod +x /usr/local/bin/bishal-theme || true
 chown -R bishal:bishal /home/bishal
 echo "Bishal OS branding hook done."
 

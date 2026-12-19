@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Bishal OS Theme
+Comment=Switch dark/light theme, icons, accent and terminal colors
+Exec=xfce4-terminal --title="Bishal OS Theme" -e "bishal-theme menu"
+Icon=preferences-desktop-theme
+Terminal=false
+Categories=Settings;DesktopSettings;
+Keywords=theme;dark;light;icons;terminal;accent;

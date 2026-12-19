@@ -1,0 +1,8 @@
+# Bishal OS professional icon themes (Full/core editions).
+# Verified in Debian 12 Bookworm main, 2026-12-19:
+#   papirus-icon-theme 20230104-2, Installed-Size 202394 KB.
+# Papirus is the professional flat icon set (Papirus / Papirus-Dark /
+# Papirus-Light variants in one package) but it is large, so Light
+# keeps elementary-xfce-icon-theme from the core list instead.
+# bishal-theme falls back automatically when Papirus is absent.
+papirus-icon-theme

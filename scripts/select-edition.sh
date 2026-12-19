@@ -41,12 +41,12 @@ want_enabled() {
     case "$edition:$1" in
         *:hardware) return 0 ;;
         full:*) return 0 ;;
-        core:desktop-apps) return 0 ;;
+        core:desktop-apps|core:theme) return 0 ;;
         *) return 1 ;;
     esac
 }
 
-for name in hardware desktop-apps dev-tools security-tools compat; do
+for name in hardware desktop-apps dev-tools security-tools compat theme; do
     enabled="$lists/$name.list.chroot"
     disabled="$lists/$name.list.chroot.disabled"
     if want_enabled "$name"; then

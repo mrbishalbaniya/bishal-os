@@ -32,3 +32,17 @@ unattended-upgrades
 # ISO pool failed in /target, leaving no boot loader. Pre-installed,
 # apt-install is a no-op and grub-installer proceeds to grub-install.
 grub-pc
+# --- Theme system (all editions, verified Bookworm main 2026-12-19) ---
+# Materia (Material Design, dark/light/compact variants) + Arc +
+# Greybird explicit (was transitive-only), elementary-xfce icons
+# explicit, Inter UI font, JetBrains Mono terminal font, Noto UI
+# fallback, Whisker Menu. Papirus icons live in theme.list.chroot
+# (Full/core only, 202 MB installed).
+materia-gtk-theme
+arc-theme
+greybird-gtk-theme
+elementary-xfce-icon-theme
+fonts-inter
+fonts-jetbrains-mono
+fonts-noto-ui-core
+xfce4-whiskermenu-plugin
