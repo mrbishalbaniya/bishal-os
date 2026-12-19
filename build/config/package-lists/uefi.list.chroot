@@ -1,4 +1,5 @@
-# Intentionally empty: Bishal OS 1.0 is BIOS-only.
-# EFI grub/shim packages in the live filesystem break the BIOS
-# grub-installer purge step (BUG-002, run #30 install test).
-# Re-add grub-efi-amd64 + shim-signed here only with a UEFI build.
+# Intentionally empty. Neither grub-pc nor grub-efi-amd64/shim may
+# be installed in the live filesystem: they conflict, and whichever
+# ships breaks grub-installer's purge on the other firmware
+# (run #30 BIOS, UEFI run #4). Both are in the ISO pool via
+# grub-pc.list.binary and grub-efi.list.binary.

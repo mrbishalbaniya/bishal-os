@@ -1,0 +1,14 @@
+# ISO pool only (.list.binary = downloaded to pool/, NOT installed
+# in the live filesystem). Separate file from grub-pc.list.binary:
+# live-build runs one apt download transaction per list file, and
+# grub-efi-amd64 Conflicts: grub-pc. UEFI installs apt-install
+# these from the pool via grub-installer; signed GRUB + shim for
+# Secure Boot. Names verified Bookworm main 2026-12-19
+# (grub 2.06-13+deb12u2, shim-signed 1.51~1+deb12u1).
+grub-efi-amd64
+grub-efi-amd64-bin
+grub-efi-amd64-signed
+shim-signed
+efibootmgr
+grub-common
+grub2-common

@@ -1,0 +1,11 @@
+# ISO pool only (.list.binary = downloaded to pool/, NOT installed
+# in the live filesystem). Separate file from grub-efi.list.binary:
+# live-build runs one apt download transaction per list file, and
+# grub-pc Conflicts: grub-efi-amd64, so one combined list would
+# resolve to only one bootloader. BIOS installs apt-install these
+# from the pool via grub-installer. Deps named explicitly so the
+# pool is complete even with recommends off.
+grub-pc
+grub-pc-bin
+grub-common
+grub2-common

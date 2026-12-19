@@ -27,11 +27,14 @@ aspell
 aspell-en
 ufw
 unattended-upgrades
-# BUG-002 fix (run #30 install test): grub-pc must already be in the
-# live filesystem. The installer's apt-install of grub-pc from the
-# ISO pool failed in /target, leaving no boot loader. Pre-installed,
-# apt-install is a no-op and grub-installer proceeds to grub-install.
-grub-pc
+# NO bootloader package in the live filesystem (UEFI run #4 fix).
+# grub-pc here broke EFI installs: grub-installer purging grub-pc
+# failed (pre-removal exit 10, grub-pc-bin dependency), mirror image
+# of run #30 where EFI packages broke the BIOS purge. grub-pc and
+# grub-efi-amd64 conflict, so neither may ship in the live fs; both
+# live in the ISO pool instead (grub-pc.list.binary /
+# grub-efi.list.binary) and grub-installer apt-installs the one
+# matching the firmware. Do not re-add grub-pc/grub-efi-*/shim here.
 # --- Theme system (all editions, verified Bookworm main 2026-12-19) ---
 # Materia (Material Design, dark/light/compact variants) + Arc +
 # Greybird explicit (was transitive-only), elementary-xfce icons

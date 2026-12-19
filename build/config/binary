@@ -18,7 +18,7 @@ LB_BOOTAPPEND_LIVE="boot=live components quiet splash username=bishal"
 
 # $LB_BOOTAPPEND_INSTALL: set boot parameters
 # (Default: empty)
-LB_BOOTAPPEND_INSTALL=""
+LB_BOOTAPPEND_INSTALL="netcfg/get_hostname=bishal-os"
 
 # $LB_BOOTAPPEND_FAILSAFE: set boot parameters
 # (Default: empty)
