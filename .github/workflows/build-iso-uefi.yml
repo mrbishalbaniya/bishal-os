@@ -1,0 +1,49 @@
+name: Build ISO UEFI (experimental)
+on:
+  workflow_dispatch:
+    inputs:
+      edition:
+        description: "Edition to build"
+        type: choice
+        options: [full, light]
+        default: light
+permissions: {contents: read}
+jobs:
+  build-iso-uefi:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    container: {image: debian:bookworm, options: --privileged}
+    env: {DEBIAN_FRONTEND: noninteractive, EDITION: "${{ inputs.edition || 'light' }}"}
+    steps:
+      - run: |
+          apt-get update
+          apt-get install -y --no-install-recommends ca-certificates git live-build xorriso squashfs-tools debootstrap syslinux-utils isolinux grub-pc-bin grub-efi-amd64-bin shim-signed python3-pil
+          lb --version
+      - uses: actions/checkout@v4
+      - run: sh scripts/select-edition.sh "$EDITION"
+      - run: |
+          mkdir -p build-work && cd build-work
+          lb config --mode debian --distribution bookworm --architectures amd64 --archive-areas "main contrib non-free non-free-firmware" --binary-images iso-hybrid --bootloaders "syslinux,grub-efi" --uefi-secure-boot enable --debian-installer live --debian-installer-gui true --bootappend-live "boot=live components quiet splash username=bishal" --iso-volume "Bishal_OS_1.0" --firmware-chroot true --firmware-binary true --memtest none --win32-loader false
+          cp -r ../build/config/package-lists config/
+          cp -r ../build/config/includes.chroot config/
+          cp -r ../build/config/hooks config/
+      - run: |
+          mkdir -p build-work/config/includes.chroot/usr/share/backgrounds
+          python3 scripts/make_wallpaper.py build-work/config/includes.chroot/usr/share/backgrounds/bishal-os.jpg
+      - working-directory: build-work
+        run: |
+          set -o pipefail
+          lb build 2>&1 | tee ../build.log
+          ls -lh *.iso
+      - run: |
+          iso="$(ls build-work/*.iso | head -n 1)"; test -n "$iso"
+          xorriso -indev "$iso" -report_el_torito plain | tee el-torito.txt
+          grep -qi UEFI el-torito.txt
+          if [ "$EDITION" = light ]; then suffix=-light; else suffix=""; fi
+          cp "$iso" "bishal-os-1.0${suffix}-uefi-amd64.iso"
+          sha256sum "bishal-os-1.0${suffix}-uefi-amd64.iso" | tee SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with: {name: "bishal-os-1.0-${{ inputs.edition }}-uefi-amd64-iso", path: "bishal-os-1.0*-uefi-amd64.iso\nSHA256SUMS\nel-torito.txt", retention-days: 7}
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: {name: build-log-uefi, path: build.log, retention-days: 7}
