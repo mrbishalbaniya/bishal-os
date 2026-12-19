@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Bishal OS Desktop Profiles
+Comment=Signature, macOS, Windows, GNOME, KDE and elementary inspired layouts
+Exec=xfce4-terminal --title="Bishal OS Profiles" -e "sh -c 'bishal-profile list; echo; echo Apply with: bishal-profile apply NAME; echo Undo with: bishal-profile undo; read -p Press-Enter x'"
+Icon=preferences-desktop
+Terminal=false
+Categories=Settings;DesktopSettings;
+Keywords=profile;dock;plank;layout;macos;windows;gnome;kde;elementary;signature;

@@ -19,6 +19,6 @@
   <polygon points="1570,680 1640,600 1710,680 1670,655 1640,688 1610,655" fill="#e1e8f5"/>
   <text x="1800" y="255" text-anchor="end" font-family="DejaVu Sans, Arial, sans-serif" font-size="150" font-weight="bold" fill="#f5f7ff">Bishal OS</text>
   <text x="1800" y="345" text-anchor="end" font-family="DejaVu Sans, Arial, sans-serif" font-size="46" fill="#96beff">Sagarmatha &#8226; 1.0</text>
-  <text x="1800" y="410" text-anchor="end" font-family="DejaVu Sans, Arial, sans-serif" font-size="30" fill="#aab4cd">Debian 12 &#8226; XFCE &#8226; Built for VirtualBox</text>
+  <text x="1800" y="410" text-anchor="end" font-family="DejaVu Sans, Arial, sans-serif" font-size="30" fill="#aab4cd">Sagarmatha &#8226; Himalaya Edition</text>
   <rect x="120" y="445" width="300" height="8" fill="#5a8cff"/>
 </svg>

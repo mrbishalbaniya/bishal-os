@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Bishal OS Dock (Plank)
+Comment=Bottom dock for Signature and other profiles; respects plank-off profiles
+Exec=bishal-profile plank-autostart
+Icon=plank
+Terminal=false
+OnlyShowIn=XFCE;
+X-GNOME-Autostart-enabled=true

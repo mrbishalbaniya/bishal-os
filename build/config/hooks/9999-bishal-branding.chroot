@@ -15,6 +15,7 @@ VERSION_CODENAME=sagarmatha
 HOME_URL="https://bishal-os.local/"
 SUPPORT_URL="https://bishal-os.local/"
 BUG_REPORT_URL="https://bishal-os.local/"
+LOGO=bishal-os
 EOS
 cat > /etc/lsb-release <<'EOS'
 DISTRIB_ID=BishalOS
@@ -52,37 +53,54 @@ if [ -d /etc/lightdm ]; then
   cat > /etc/lightdm/lightdm-gtk-greeter.conf <<'EOS'
 [greeter]
 background=/usr/share/backgrounds/bishal-os.jpg
+user-background=false
 theme-name=Materia-dark
 icon-theme-name=elementary-xfce
 font-name=Inter 10
+default-user-image=/usr/share/pixmaps/bishal-os.svg
+indicators=~host;~spacer;~clock;~spacer;~session;~a11y;~power
 EOS
 fi
 
+# --- Wallpaper + desktop-base alternatives (no Debian default) ---
+# Sagarmatha 3D is the default; generated bishal-os.jpg is fallback.
+if [ -f /usr/share/backgrounds/bishal-os/sagarmatha-3d.jpg ]; then
+  cp /usr/share/backgrounds/bishal-os/sagarmatha-3d.jpg /usr/share/backgrounds/bishal-os.jpg
+fi
+if command -v update-alternatives >/dev/null 2>&1 && [ -f /usr/share/backgrounds/bishal-os.jpg ]; then
+  update-alternatives --install /usr/share/images/desktop-base/desktop-background desktop-background /usr/share/backgrounds/bishal-os.jpg 100 >/dev/null 2>&1 || true
+  update-alternatives --set desktop-background /usr/share/backgrounds/bishal-os.jpg >/dev/null 2>&1 || true
+  update-alternatives --install /usr/share/images/desktop-base/desktop-grub.png desktop-grub /usr/share/backgrounds/bishal-os.jpg 100 >/dev/null 2>&1 || true
+  update-alternatives --set desktop-grub /usr/share/backgrounds/bishal-os.jpg >/dev/null 2>&1 || true
+  update-alternatives --install /usr/share/images/desktop-base/login-background.svg desktop-login-background /usr/share/backgrounds/bishal-os.jpg 100 >/dev/null 2>&1 || true
+  update-alternatives --set desktop-login-background /usr/share/backgrounds/bishal-os.jpg >/dev/null 2>&1 || true
+fi
+# desktop-base XFCE profile must not override with Debian wallpaper
+for f in /usr/share/desktop-base/profiles/xdg-config/xfce4/xfconf/xfce-perchannel-xml/xfce4-desktop.xml; do
+  [ -f "$f" ] && sed -i 's|/usr/share/images/desktop-base/default|/usr/share/backgrounds/bishal-os.jpg|g' "$f" || true
+done
+# Plymouth default theme (boot splash); initramfs rebuilt by plymouth
+# package hooks / update-initramfs on installed system. Guarded.
+if command -v plymouth-set-default-theme >/dev/null 2>&1; then
+  plymouth-set-default-theme bishal-os >/dev/null 2>&1 || true
+fi
+gtk-update-icon-cache -f /usr/share/icons/hicolor >/dev/null 2>&1 || true
+
 # --- XFCE default wallpaper (system default for new users) ---
 mkdir -p /etc/xdg/xfce4/xfconf/xfce-perchannel-xml
-cat > /etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-desktop.xml <<'EOS'
-<?xml version="1.0" encoding="UTF-8"?>
-<channel name="xfce4-desktop" version="1.0">
-  <property name="backdrop" type="empty">
-    <property name="screen0" type="empty">
-      <property name="monitor0" type="empty">
-        <property name="workspace0" type="empty">
-          <property name="color-style" type="int" value="0"/>
-          <property name="image-style" type="int" value="5"/>
-          <property name="last-image" type="string" value="/usr/share/backgrounds/bishal-os.jpg"/>
-        </property>
-      </property>
-      <property name="monitor1" type="empty">
-        <property name="workspace0" type="empty">
-          <property name="color-style" type="int" value="0"/>
-          <property name="image-style" type="int" value="5"/>
-          <property name="last-image" type="string" value="/usr/share/backgrounds/bishal-os.jpg"/>
-        </property>
-      </property>
-    </property>
-  </property>
-</channel>
-EOS
+# xfce4-desktop.xml ships in includes.chroot (all monitor names +
+# workspaces -> Sagarmatha); stock monitor0-only default was why
+# installed desktops fell back to XFCE teal.
+
+
+# Seed live + skel users so first login (live or installed) gets
+# Sagarmatha wallpaper + branded top panel, not stock teal/Debian.
+for d in /home/bishal/.config/xfce4/xfconf/xfce-perchannel-xml /etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml; do
+  mkdir -p "$d"
+  cp /etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-desktop.xml "$d/" 2>/dev/null || true
+  cp /etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml "$d/" 2>/dev/null || true
+  cp /etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xsettings.xml "$d/" 2>/dev/null || true
+done
 
 # --- Installer desktop launcher ---
 LAUNCHER=""
@@ -149,6 +167,7 @@ systemctl enable bishal-firstboot.service >/dev/null 2>&1 || {
 }
 
 chmod +x /usr/local/bin/bishal-theme || true
+chmod +x /usr/local/bin/bishal-profile || true
 chown -R bishal:bishal /home/bishal
 echo "Bishal OS branding hook done."
 

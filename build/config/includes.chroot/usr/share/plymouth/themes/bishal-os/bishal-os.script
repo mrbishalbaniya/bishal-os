@@ -1,0 +1,19 @@
+# Bishal OS splash: logo flash/pulse + progress bar (script plugin)
+Window.SetBackgroundTopColor(0.04, 0.06, 0.15);
+Window.SetBackgroundBottomColor(0.02, 0.03, 0.09);
+logo.image = Image("logo.svg");
+logo.sprite = Sprite(logo.image);
+logo.x = Window.GetX() + Window.GetWidth()/2 - logo.image.GetWidth()/2;
+logo.y = Window.GetY() + Window.GetHeight()/2 - logo.image.GetHeight()/2 - 40;
+logo.sprite.SetPosition(logo.x, logo.y, 10);
+progress = 0;
+fun refresh() {
+  # flash/pulse: opacity oscillates, scale via repeated image resize is
+  # avoided (costly); opacity pulse reads as a logo flash.
+  t = Plymouth.GetBootProgress();
+  opacity = 0.65 + 0.35 * Math.Sin(t * 40);
+  logo.sprite.SetOpacity(opacity);
+}
+Plymouth.SetRefreshFunction(refresh);
+fun progress_callback(duration, progress) { global.progress = progress; }
+Plymouth.SetBootProgressFunction(progress_callback);

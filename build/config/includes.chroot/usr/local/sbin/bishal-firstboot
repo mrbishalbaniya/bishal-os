@@ -76,6 +76,17 @@ if printf '%s\n' "$regular_users" | grep -qx bishal; then
     fi
 fi
 
+
+# 2b. Installed system: remove live-only desktop items (Install
+# launcher + WELCOME) from every regular user's Desktop and skel,
+# so the installed desktop is clean Bishal OS, not a live session.
+for home in "$ROOT"/home/* "$ROOT/etc/skel"; do
+    [ -d "$home/Desktop" ] || continue
+    rm -f "$home/Desktop/Install Bishal OS.desktop" \
+          "$home/Desktop/WELCOME.txt" || true
+done
+rm -f "$ROOT/usr/share/applications/install-bishal-os.desktop" || true
+
 # 3. Mark done and disable this service.
 mkdir -p "$ROOT/var/lib/bishal-os"
 : > "$ROOT$MARKER"

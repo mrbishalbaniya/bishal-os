@@ -1,0 +1,224 @@
+#!/bin/sh
+# Bishal OS desktop profile engine (Phase 2-3).
+# Profiles are data: /usr/share/bishal-os/profiles/<name>.conf tokens
+# (GTK/icons/xfwm4/accent/font/cursor/panel/Plank/wallpaper).
+# Every apply snapshots current appearance first; undo restores it.
+# Per-user, no root. Missing tools/themes degrade with a named note.
+# Usage:
+#   bishal-profile list|current
+#   bishal-profile apply signature|macos|windows|gnome|kde|elementary
+#   bishal-profile [--dry-run] apply <name>
+#   bishal-profile undo|reset
+#   bishal-profile plank-autostart   (used by the autostart entry)
+set -eu
+
+PROFILES_DIR="${BISHAL_PROFILES_DIR:-/usr/share/bishal-os/profiles}"
+STATE_DIR="$HOME/.config/bishal-os"
+BACKUP_DIR="$STATE_DIR/appearance-backups"
+DRY=0
+[ "${1:-}" = "--dry-run" ] && { DRY=1; shift; }
+CMD="${1:-list}"
+
+run() { if [ "$DRY" = 1 ]; then echo "DRY: $*"; else "$@"; fi; }
+
+token() { # file key -> value (empty if absent)
+    sed -n "s/^$2=//p" "$1" | head -n 1
+}
+
+have_icons() { [ -d "/usr/share/icons/$1" ] || [ -d "$HOME/.icons/$1" ]; }
+
+set_xfconf() { # channel property type value
+    if command -v xfconf-query >/dev/null 2>&1; then
+        run xfconf-query -c "$1" -p "$2" -n -t "$3" -s "$4" 2>/dev/null \
+            || run xfconf-query -c "$1" -p "$2" -s "$4" || true
+    else
+        echo "note: xfconf-query not found, skipping $1 $2" >&2
+    fi
+}
+
+set_plank() { # key gsettings-value
+    if command -v gsettings >/dev/null 2>&1 \
+        && gsettings list-schemas 2>/dev/null | grep -qx 'net.launchpad.plank.dock.settings'; then
+        run gsettings set net.launchpad.plank.dock.settings "$1" "$2" || true
+    elif command -v dconf >/dev/null 2>&1; then
+        run dconf write "/net/launchpad/plank/docks/dock1/$1" "$2" || true
+    else
+        echo "note: gsettings/dconf not found, Plank $1 not set" >&2
+    fi
+}
+
+contrast_warn() { # bg text : WCAG ratio via awk, warn below 4.5
+    awk -v bg="$1" -v fg="$2" '
+        function hex(s,   v,i,d){ v=0; for(i=1;i<=length(s);i++){
+            d=index("0123456789abcdef", tolower(substr(s,i,1)))-1; v=v*16+d } return v }
+        BEGIN{
+        for (i=0;i<2;i++){ c=(i?fg:bg); sub(/^#/,"",c);
+            r=hex(substr(c,1,2))/255; g=hex(substr(c,3,2))/255; b=hex(substr(c,5,2))/255;
+            r=(r<=0.03928)?r/12.92:((r+0.055)/1.055)^2.4;
+            g=(g<=0.03928)?g/12.92:((g+0.055)/1.055)^2.4;
+            b=(b<=0.03928)?b/12.92:((b+0.055)/1.055)^2.4;
+            L[i]=0.2126*r+0.7152*g+0.0722*b }
+        hi=(L[0]>L[1])?L[0]:L[1]; lo=(L[0]>L[1])?L[1]:L[0];
+        ratio=(hi+0.05)/(lo+0.05);
+        printf "contrast text/bg: %.2f:1\n", ratio;
+        if (ratio < 4.5) print "warning: below WCAG AA 4.5:1" > "/dev/stderr";
+    }' || echo "note: contrast check skipped" >&2
+}
+
+snapshot() {
+    [ "$DRY" = 1 ] && { echo "DRY: snapshot appearance to $BACKUP_DIR/<timestamp>"; return; }
+    ts=$(date +%Y%m%d%H%M%S)
+    dest="$BACKUP_DIR/$ts"
+    # Same-second applies: keep backups distinct and ordered.
+    n=0; while [ -e "$dest" ]; do n=$((n+1)); dest="$BACKUP_DIR/$ts-$n"; done
+    mkdir -p "$dest"
+    for f in ".config/gtk-3.0/settings.ini" ".config/gtk-3.0/gtk.css" \
+             ".config/xfce4/terminal/terminalrc" ".config/bishal-os/profile" \
+             ".config/bishal-os/plank-disabled"; do
+        if [ -f "$HOME/$f" ]; then
+            mkdir -p "$dest/$(dirname "$f")"; cp "$HOME/$f" "$dest/$f"
+        fi
+    done
+    for ch in xsettings xfwm4 xfce4-panel xfce4-desktop; do
+        src="$HOME/.config/xfce4/xfconf/xfce-perchannel-xml/$ch.xml"
+        if [ -f "$src" ]; then
+            mkdir -p "$dest/.config/xfce4/xfconf/xfce-perchannel-xml"
+            cp "$src" "$dest/.config/xfce4/xfconf/xfce-perchannel-xml/$ch.xml"
+        fi
+    done
+    if [ -d "$HOME/.config/plank" ]; then cp -r "$HOME/.config/plank" "$dest/plank-config"; fi
+    echo "$dest" > "$STATE_DIR/last-backup"
+    echo "Backup: $dest"
+}
+
+apply_profile() {
+    name="$1"; file="$PROFILES_DIR/$name.conf"
+    [ -f "$file" ] || { echo "unknown profile: $name (try: bishal-profile list)" >&2; exit 2; }
+    label=$(token "$file" label); gtk=$(token "$file" gtk)
+    icons=$(token "$file" icons); fb=$(token "$file" icons_fallback)
+    have_icons "$icons" || { echo "note: icons '$icons' absent, using '$fb'"; icons="$fb"; }
+    xfwm=$(token "$file" xfwm); dark=$(token "$file" dark)
+    accent=$(token "$file" accent); font=$(token "$file" font)
+    mono=$(token "$file" mono); cursor=$(token "$file" cursor)
+    csize=$(token "$file" cursor_size); layout=$(token "$file" button_layout)
+    panel=$(token "$file" panel); plank=$(token "$file" plank)
+    wallpaper=$(token "$file" wallpaper)
+    contrast_warn "$(token "$file" bg)" "$(token "$file" text)"
+    snapshot
+    set_xfconf xsettings /Net/ThemeName string "$gtk"
+    set_xfconf xsettings /Net/IconThemeName string "$icons"
+    set_xfconf xsettings /Gtk/FontName string "$font"
+    set_xfconf xsettings /Gtk/MonospaceFontName string "$mono"
+    set_xfconf xsettings /Gtk/CursorThemeName string "$cursor"
+    set_xfconf xsettings /Gtk/CursorThemeSize int "$csize"
+    set_xfconf xsettings /Gtk/DecorationLayout string "$layout"
+    set_xfconf xfwm4 /general/theme string "$xfwm"
+    set_xfconf xfwm4 /general/button_layout string "$layout"
+    # Panel position on the existing panel-1 (plugins preserved).
+    # p codes: 2 = top-center, 8 = bottom-center (xfce4-panel enum).
+    case "$panel" in
+        top)    set_xfconf xfce4-panel /panels/panel-1/position string "p=2;x=0;y=0" ;;
+        bottom) set_xfconf xfce4-panel /panels/panel-1/position string "p=8;x=0;y=0" ;;
+        *) echo "note: panel=$panel left unchanged" ;;
+    esac
+    if [ -n "$wallpaper" ] && [ -f "$wallpaper" ]; then
+        set_xfconf xfce4-desktop /backdrop/screen0/monitor0/workspace0/last-image string "$wallpaper"
+    elif [ -n "$wallpaper" ]; then
+        echo "note: wallpaper $wallpaper absent, skipped"
+    fi
+    # GTK settings + accent tokens
+    if [ "$DRY" = 1 ]; then
+        echo "DRY: write ~/.config/gtk-3.0/settings.ini + gtk.css accent=$accent"
+        echo "DRY: plank=$plank position=$(token "$file" plank_position)"
+    else
+        mkdir -p "$HOME/.config/gtk-3.0" "$STATE_DIR"
+        cat > "$HOME/.config/gtk-3.0/settings.ini" <<EOF
+[Settings]
+gtk-theme-name=$gtk
+gtk-icon-theme-name=$icons
+gtk-font-name=$font
+gtk-application-prefer-dark-theme=$dark
+gtk-cursor-theme-name=$cursor
+gtk-cursor-theme-size=$csize
+EOF
+        cat > "$HOME/.config/gtk-3.0/gtk.css" <<EOF
+/* Bishal OS profile $name accent (generated, safe to delete) */
+@define-color theme_selected_bg_color $accent;
+@define-color theme_selected_fg_color #ffffff;
+@define-color accent_color $accent;
+EOF
+        echo "$name" > "$STATE_DIR/profile"
+    fi
+    # Plank dock
+    if [ "$plank" = "on" ]; then
+        [ "$DRY" = 0 ] && rm -f "$STATE_DIR/plank-disabled"
+        set_plank position "'$(token "$file" plank_position)'"
+        set_plank alignment "'$(token "$file" plank_alignment)'"
+        set_plank icon-size "$(token "$file" plank_icon_size)"
+        set_plank hide-mode "'$(token "$file" plank_hide)'"
+        set_plank zoom-enabled "$(token "$file" plank_zoom)"
+        if [ "$DRY" = 0 ] && [ -n "${DISPLAY:-}" ] && command -v plank >/dev/null 2>&1 \
+            && ! pgrep -x plank >/dev/null 2>&1; then
+            (plank >/dev/null 2>&1 &) || true
+        fi
+    else
+        [ "$DRY" = 0 ] && { mkdir -p "$STATE_DIR"; : > "$STATE_DIR/plank-disabled"; }
+        if [ "$DRY" = 0 ] && pgrep -x plank >/dev/null 2>&1; then
+            pkill -x plank || true
+        fi
+        echo "Plank: off for this profile"
+    fi
+    echo "Applied profile: $label ($name) GTK=$gtk icons=$icons panel=$panel plank=$plank"
+    echo "Panel/dock changes may need a re-login to settle. Undo: bishal-profile undo"
+}
+
+undo() {
+    [ -d "$BACKUP_DIR" ] || { echo "no backups to undo" >&2; exit 1; }
+    latest=$(ls -1 "$BACKUP_DIR" 2>/dev/null | sort | tail -n 1)
+    [ -n "$latest" ] || { echo "no backups to undo" >&2; exit 1; }
+    src="$BACKUP_DIR/$latest"
+    # Restore files that were backed up; remove managed files that
+    # did not exist before that apply.
+    for f in ".config/gtk-3.0/settings.ini" ".config/gtk-3.0/gtk.css" \
+             ".config/xfce4/terminal/terminalrc" ".config/bishal-os/profile" \
+             ".config/bishal-os/plank-disabled"; do
+        if [ -f "$src/$f" ]; then
+            mkdir -p "$HOME/$(dirname "$f")"; cp "$src/$f" "$HOME/$f"
+        else
+            rm -f "$HOME/$f"
+        fi
+    done
+    for ch in xsettings xfwm4 xfce4-panel xfce4-desktop; do
+        f=".config/xfce4/xfconf/xfce-perchannel-xml/$ch.xml"
+        if [ -f "$src/$f" ]; then mkdir -p "$HOME/$(dirname "$f")"; cp "$src/$f" "$HOME/$f"; fi
+    done
+    if [ -d "$src/plank-config" ]; then
+        rm -rf "$HOME/.config/plank"; cp -r "$src/plank-config" "$HOME/.config/plank"
+    fi
+    rm -rf "$src"
+    echo "Undone. Restored backup $latest (re-login may be needed for panel/dock)."
+}
+
+case "$CMD" in
+    list)
+        for f in "$PROFILES_DIR"/*.conf; do
+            [ -f "$f" ] || continue
+            n=$(basename "$f" .conf)
+            printf '%-12s %s\n' "$n" "$(token "$f" label)"
+        done ;;
+    current)
+        if [ -f "$STATE_DIR/profile" ]; then cat "$STATE_DIR/profile";
+        else echo "signature (default, not yet applied)"; fi ;;
+    apply)
+        [ $# -ge 2 ] || { echo "Usage: $0 apply <profile>" >&2; exit 2; }
+        apply_profile "$2" ;;
+    reset) apply_profile signature ;;
+    undo) undo ;;
+    plank-autostart)
+        # Autostart entry point: respect profiles with Plank off.
+        [ -f "$STATE_DIR/plank-disabled" ] && exit 0
+        command -v plank >/dev/null 2>&1 || exit 0
+        pgrep -x plank >/dev/null 2>&1 && exit 0
+        exec plank ;;
+    *) echo "Usage: $0 list|current|apply <profile>|undo|reset" >&2; exit 2 ;;
+esac

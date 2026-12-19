@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=Bishal OS
+Description=Bishal OS 1.0 Sagarmatha boot splash
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/bishal-os
+ScriptFile=/usr/share/plymouth/themes/bishal-os/bishal-os.script

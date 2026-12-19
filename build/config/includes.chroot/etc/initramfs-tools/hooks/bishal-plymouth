@@ -1,0 +1,10 @@
+#!/bin/sh
+PREREQ=""
+prereqs() { echo "$PREREQ"; }
+case "$1" in prereqs) prereqs; exit 0;; esac
+. /usr/share/initramfs-tools/hook-functions
+# Plymouth theme files (logo + script) into initramfs
+for f in /usr/share/plymouth/themes/bishal-os/*; do
+  [ -e "$f" ] && copy_file theme "$f" || true
+done
+exit 0

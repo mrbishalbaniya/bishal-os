@@ -46,3 +46,15 @@ fonts-inter
 fonts-jetbrains-mono
 fonts-noto-ui-core
 xfce4-whiskermenu-plugin
+# --- Desktop profiles Phase 2 (verified Bookworm main 2026-12-19) ---
+# Plank is the one dock (Signature/macOS/GNOME/elementary profiles);
+# adwaita-icon-theme declared explicitly (cursor + GNOME profile
+# icons; was transitive-only). bishal-profile degrades gracefully
+# if either is absent.
+plank
+adwaita-icon-theme
+# Plymouth boot splash (verified Bookworm main 2026-12-19:
+# plymouth 22.02.122-3, plymouth-themes 22.02.122-3). Bishal OS
+# theme in includes.chroot/usr/share/plymouth/themes/bishal-os.
+plymouth
+plymouth-themes
