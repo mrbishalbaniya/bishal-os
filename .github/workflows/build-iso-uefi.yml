@@ -31,6 +31,7 @@ jobs:
           mkdir -p build-work/config/includes.chroot/usr/share/backgrounds
           python3 scripts/make_wallpaper.py build-work/config/includes.chroot/usr/share/backgrounds/bishal-os.jpg
       - working-directory: build-work
+        shell: bash
         run: |
           set -o pipefail
           lb build 2>&1 | tee ../build.log
