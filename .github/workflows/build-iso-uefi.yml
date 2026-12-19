@@ -17,15 +17,18 @@ jobs:
     steps:
       - run: |
           apt-get update
-          apt-get install -y --no-install-recommends ca-certificates git live-build xorriso squashfs-tools debootstrap syslinux-utils isolinux grub-pc-bin grub-efi-amd64-bin shim-signed python3-pil fonts-dejavu-core  cpio        file
+          apt-get install -y --no-install-recommends ca-certificates git live-build xorriso squashfs-tools debootstrap syslinux-utils isolinux grub-pc-bin grub-efi-amd64-bin shim-signed python3-pil fonts-dejavu-core cpio file
           lb --version
       - uses: actions/checkout@v4
       - run: sh scripts/select-edition.sh "$EDITION"
       - run: |
           mkdir -p build-work && cd build-work
-          lb config --mode debian --distribution bookworm --architectures amd64 --archive-areas "main contrib non-free non-free-firmware" --binary-images iso-hybrid --bootloaders "syslinux,grub-efi" --uefi-secure-boot enable --debian-installer live --debian-installer-gui true --bootappend-live "boot=live components quiet splash username=bishal" --iso-volume "Bishal_OS_1.0" --firmware-chroot true --firmware-binary true --memtest none --win32-loader false
+          lb config --mode debian --distribution bookworm --architectures amd64 --archive-areas "main contrib non-free non-free-firmware" --binary-images iso-hybrid --bootloaders "syslinux,grub-efi" --uefi-secure-boot enable --debian-installer live --debian-installer-gui true --bootappend-live "boot=live components quiet splash username=bishal" --bootappend-install "netcfg/get_hostname=bishal-os" --iso-application "Bishal OS 1.0" --iso-publisher "Bishal OS" --iso-volume "Bishal_OS_1.0" --firmware-chroot true --firmware-binary true --memtest none --win32-loader false
           cp -r ../build/config/package-lists config/
           cp -r ../build/config/includes.chroot config/
+          cp -r ../build/config/includes.binary config/
+          cp -r ../build/config/includes.installer config/
+          cp -r ../build/config/bootloaders config/
           cp -r ../build/config/hooks config/
       - run: |
           mkdir -p build-work/config/includes.chroot/usr/share/backgrounds
@@ -37,14 +40,14 @@ jobs:
           lb build 2>&1 | tee ../build.log
           ls -lh *.iso
       - run: |
-          iso="$(ls build-work/*.iso | head -n 1)"; test -n "$iso"
+          iso="$(ls build-work/*.iso | head -n1)"; test -n "$iso"
           xorriso -indev "$iso" -report_el_torito plain | tee el-torito.txt
           grep -qi UEFI el-torito.txt
           if [ "$EDITION" = light ]; then suffix=-light; else suffix=""; fi
           cp "$iso" "bishal-os-1.0${suffix}-uefi-amd64.iso"
           sha256sum "bishal-os-1.0${suffix}-uefi-amd64.iso" | tee SHA256SUMS
       - uses: actions/upload-artifact@v4
-        with: {name: "bishal-os-1.0-${{ inputs.edition }}-uefi-amd64-iso", path: "bishal-os-1.0*-uefi-amd64.iso\nSHA256SUMS\nel-torito.txt", retention-days: 7}
+        with: {name: "bishal-os-1.0-${{ inputs.edition }}-uefi-amd64-iso", path: "bishal-os-1.0*-uefi-amd64.iso\nSHA256SUMS\nel-torito.txt", if-no-files-found: error}
       - if: always()
         uses: actions/upload-artifact@v4
         with: {name: build-log-uefi, path: build.log, retention-days: 7}
