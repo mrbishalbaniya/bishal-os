@@ -17,7 +17,7 @@ jobs:
     steps:
       - run: |
           apt-get update
-          apt-get install -y --no-install-recommends ca-certificates git live-build xorriso squashfs-tools debootstrap syslinux-utils isolinux grub-pc-bin grub-efi-amd64-bin shim-signed python3-pil fonts-dejavu-core
+          apt-get install -y --no-install-recommends ca-certificates git live-build xorriso squashfs-tools debootstrap syslinux-utils isolinux grub-pc-bin grub-efi-amd64-bin shim-signed python3-pil fonts-dejavu-core  cpio        file
           lb --version
       - uses: actions/checkout@v4
       - run: sh scripts/select-edition.sh "$EDITION"
