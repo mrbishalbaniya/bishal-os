@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bishal OS Web — Sagarmatha in your browser</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="brand">
+    <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M6 52 L26 18 L36 34 L44 22 L58 52 Z" fill="#fff"/><circle cx="48" cy="14" r="6" fill="#ffb020"/></svg>
+    <div><h1>Bishal OS <span>Web</span></h1><p>1.0 “Sagarmatha” — real VM, real install, in your browser</p></div>
+  </div>
+  <div id="pills" class="pills"></div>
+</header>
+
+<main>
+  <section class="modes" id="modes">
+    <button class="mode" data-mode="live"><strong>▶ Live</strong><span>Boot the ISO, try the desktop. Nothing is installed.</span></button>
+    <button class="mode" data-mode="install"><strong>⬇ Install</strong><span>Boot the installer and install Bishal OS to the virtual disk.</span></button>
+    <button class="mode" data-mode="installed"><strong>💻 Installed</strong><span>Boot your installed system from the virtual disk.</span></button>
+  </section>
+
+  <section class="bar">
+    <button id="stop" class="danger" disabled>■ Stop VM</button>
+    <button id="fullscreen" disabled>⛶ Fullscreen</button>
+    <button id="reset" class="ghost">Reset disk…</button>
+    <span id="msg" role="status"></span>
+  </section>
+
+  <section id="screenWrap" class="screen hidden">
+    <iframe id="screen" title="Bishal OS screen (noVNC)" allow="fullscreen"></iframe>
+  </section>
+  <section id="placeholder" class="placeholder">
+    <div class="mountain">🏔️</div>
+    <p>Pick <b>Live</b>, <b>Install</b> or <b>Installed</b> above.<br>
+    The real Bishal OS screen appears here — mouse and keyboard work like a local VM.</p>
+  </section>
+
+  <details><summary>VM log</summary><pre id="log">—</pre></details>
+</main>
+<footer>Bishal OS Web · QEMU/KVM + noVNC · one VM per server — stop it when done so the next person gets a clean start.</footer>
+<script src="app.js"></script>
+</body>
+</html>

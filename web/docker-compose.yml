@@ -1,0 +1,18 @@
+services:
+  bishal-os-web:
+    build: .
+    container_name: bishal-os-web
+    restart: unless-stopped
+    env_file: .env
+    ports:
+      - "${WEB_PORT:-8080}:8080"
+    volumes:
+      - ./iso:/iso:ro      # put bishal-os.iso here
+      - ./data:/data       # virtual disk + UEFI vars + logs persist here
+    devices:
+      - /dev/kvm:/dev/kvm  # hardware acceleration; delete this block only
+                           # if the host has no KVM (VM will be very slow)
+    # QEMU needs to open /dev/kvm; on most hosts the device mapping above
+    # is enough. If you get "permission denied" on /dev/kvm, uncomment:
+    # group_add:
+    #   - "108"            # host kvm group id: getent group kvm

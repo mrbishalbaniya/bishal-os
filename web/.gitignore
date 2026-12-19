@@ -1,0 +1,5 @@
+.env
+iso/*.iso
+data/*
+!data/.gitkeep
+__pycache__/
