@@ -56,6 +56,14 @@ xfce4-whiskermenu-plugin
 # if either is absent.
 plank
 adwaita-icon-theme
+# Plank settings backend (all editions incl. Light, verified
+# Bookworm main 2026-12-19: dconf-cli/dconf-service 0.40.0-4,
+# libglib2.0-bin 2.74.6). bishal-profile sets Plank position/zoom
+# via gsettings, falling back to dconf write; neither command was
+# declared, so profile dock settings silently never applied.
+libglib2.0-bin
+dconf-cli
+dconf-service
 # Plymouth boot splash (verified Bookworm main 2026-12-19:
 # plymouth 22.02.122-3, plymouth-themes 22.02.122-3). Bishal OS
 # theme in includes.chroot/usr/share/plymouth/themes/bishal-os.

@@ -40,6 +40,36 @@ def test_firstboot_removes_install_icon():
         subprocess.run(["sh",str(INC/"usr/local/sbin/bishal-firstboot")],env=env,check=True)
         assert not (root/"home/bishal/Desktop/Install Bishal OS.desktop").exists()
         assert not (root/"home/bishal/Desktop/WELCOME.txt").exists()
+def test_hook_dual_builder_locations():
+    # Old live-build 3.0~a57 globs hooks/*.chroot; modern Bookworm
+    # live-build only runs hooks/normal/*.hook.chroot. Run #6
+    # (modern builder) shipped unbranded because only the old
+    # location existed. Both copies must exist and stay identical.
+    old=R/"build/config/hooks/9999-bishal-branding.chroot"
+    new=R/"build/config/hooks/normal/9999-bishal-branding.hook.chroot"
+    assert old.exists() and new.exists()
+    assert old.read_bytes()==new.read_bytes(), "hook copies diverged"
+    for h in (old,new):
+        subprocess.run(["sh","-n",str(h)],check=True)
+    hook=old.read_text()
+    # Branding surfaces the hook owns
+    for s in ['PRETTY_NAME="Bishal OS 1.0 (Sagarmatha)"',"ID=bishalos",
+              "LOGO=bishal-os","lightdm-gtk-greeter.conf","Materia-dark",
+              "xfce4-panel.xml","xfce4-desktop.xml"]:
+        assert s in hook, s
+    # Exec-bit guarantee for shipped commands (connector push
+    # strips modes; bishal-profile runs from autostart)
+    for s in ["chmod +x /usr/local/bin/bishal-theme",
+              "chmod +x /usr/local/bin/bishal-profile",
+              "chmod +x /usr/local/bin/bishal-ai",
+              "chmod +x /usr/local/sbin/bishal-firstboot"]:
+        assert s in hook, s
+def test_dconf_in_core_for_light():
+    # Core list is never disabled by select-edition, so packages
+    # here reach Light too. Plank profile settings need them.
+    pkgs=(R/"build/config/package-lists/bishal-os.list.chroot").read_text()
+    for p in ["dconf-cli","dconf-service","libglib2.0-bin","plank"]:
+        assert ("\n"+p+"\n") in pkgs, p
 if __name__=="__main__":
     for n,f in sorted(globals().items()):
         if n.startswith("test_"): f(); print("PASS",n)

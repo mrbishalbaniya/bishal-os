@@ -39,3 +39,23 @@ Fixes (local, unproven in ISO):
 Honest status: nothing pushed, not in any built ISO. Next build must
 screenshot boot splash, greeter, panel start icon, wallpaper,
 installed desktop (no Install icon) before claiming fixed.
+
+## Update 2026-12-19/20 — hook never ran on modern builder
+
+UEFI run #6 (Bookworm live-build 1:20230502) still looked Debian:
+modern live-build only executes `config/hooks/normal/*.hook.chroot`
+(and `hooks/live/*`); the branding hook sat at the old
+`config/hooks/9999-bishal-branding.chroot` path that only
+live-build 3.0~a57 (BIOS workflow) globs, so it was silently
+skipped — no os-release/greeter/panel/wallpaper seeding.
+Fix: identical copy at
+`build/config/hooks/normal/9999-bishal-branding.hook.chroot`;
+each builder sees exactly one copy, hook is idempotent, and
+`tests/test_branding.py` asserts byte-identity. Hook also now
+chmods `bishal-ai` (theme/profile already covered; connector
+pushes strip exec bits, profile runs from autostart).
+`dconf-cli` + `dconf-service` + `libglib2.0-bin` added to the
+core list (reaches Light; verified Bookworm main 2026-12-19)
+so bishal-profile Plank settings actually apply.
+Unproven until next ISO boots with branded greeter/panel/desktop
+screenshots.

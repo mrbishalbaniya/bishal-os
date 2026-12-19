@@ -1,5 +1,16 @@
 #!/bin/sh
 # Bishal OS 1.0 branding hook - runs inside the chroot after packages install
+# DUAL LOCATION, KEEP BOTH COPIES BYTE-IDENTICAL:
+#   build/config/hooks/9999-bishal-branding.chroot
+#     -> old live-build 3.0~a57 (BIOS workflow) globs hooks/*.chroot
+#   build/config/hooks/normal/9999-bishal-branding.hook.chroot
+#     -> modern live-build 1:20230502 (Bookworm/UEFI workflow) only
+#        runs hooks/normal/*.hook.chroot (+ hooks/live/*); the
+#        top-level *.chroot file is silently ignored there, which
+#        is why run #6 shipped unbranded (no os-release/greeter/
+#        panel seeding, stock Debian look).
+# Each builder sees exactly one copy. Hook is idempotent anyway.
+# tests/test_branding.py asserts the two copies stay identical.
 set -e
 echo "Bishal OS branding hook running..."
 
@@ -166,8 +177,11 @@ systemctl enable bishal-firstboot.service >/dev/null 2>&1 || {
     /etc/systemd/system/multi-user.target.wants/bishal-firstboot.service
 }
 
+# Exec bits: connector pushes lose them, and bishal-profile is run
+# from the Plank autostart entry, so the hook is the guarantee.
 chmod +x /usr/local/bin/bishal-theme || true
 chmod +x /usr/local/bin/bishal-profile || true
+chmod +x /usr/local/bin/bishal-ai || true
 chown -R bishal:bishal /home/bishal
 echo "Bishal OS branding hook done."
 
