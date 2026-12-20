@@ -134,7 +134,7 @@ fun refresh() {
   }
   global.logo.sprite.SetOpacity(clamp01(local.logo_opacity));
   global.glow.sprite.SetOpacity(clamp01(local.ease *
-      (0.55 + 0.25 * Math.Sin(local.f / 24))));
+      (0.65 + 0.3 * Math.Sin(local.f / 24))));
 
   # Wordmark + bar fade in after the logo (frames 25..75)
   local.word_opacity = clamp01((local.f - 25) / 50);

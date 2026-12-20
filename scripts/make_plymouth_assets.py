@@ -43,8 +43,7 @@ def rounded_bar(w, h, painter):
     painter(img)
     mask = Image.new("L", (w, h), 0)
     ImageDraw.Draw(mask).rounded_rectangle([0, 0, w - 1, h - 1], radius=h // 2, fill=255)
-    img.putalpha(mask.point(lambda a, m=mask: a))  # keep painter alpha shape below
-    # combine: alpha = min(painter alpha, mask)
+    # alpha = painter alpha inside the rounded mask, 0 outside
     alpha = Image.composite(img.split()[3], Image.new("L", (w, h), 0), mask)
     img.putalpha(alpha)
     return img
@@ -54,7 +53,7 @@ def main():
     THEME.mkdir(parents=True, exist_ok=True)
 
     # Soft blue glow with a warm heart (brand blue + sun orange tint)
-    glow = radial(256, (64, 110, 255, 150))
+    glow = radial(256, (64, 110, 255, 195))
     warm = radial(256, (255, 150, 40, 55))
     glow.alpha_composite(warm)
     glow.save(THEME / "glow.png", optimize=True)
