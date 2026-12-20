@@ -1,9 +1,9 @@
-# Bishal OS splash: animated premium v2 (script plugin)
-# Artist polish: floating transparent mountain mark (no tile box),
-# sun bloom, faint ridge/stars backdrop, refined wordmark, thin
-# progress bar with leading-edge glow. Choreography: mark fades/
-# scales in, sun blooms, wordmark rises, bar fades in last, then
-# very subtle breathing. Nothing blinks or bounces.
+# Bishal OS splash: animated premium v3 (script plugin)
+# Cinematic dawn over Sagarmatha: dawn sky rises, layered ridges
+# with aerial perspective settle in, hero peaks fade/scale in,
+# sun orb blooms, light wordmark rises, hairline dawn progress
+# bar fades in last, then almost-imperceptible breathing.
+# Nothing blinks or bounces.
 #
 # API verified against shipped Debian themes (joy, lines,
 # softwaves, emerald) and script.so strings: Image.Scale/Crop,
@@ -27,31 +27,43 @@ small = Math.Min(screen_w, screen_h);
 if (small < 200) small = 200;
 
 # --- Layout (resolution independent, one optically centered group)
-logo_size = Math.Clamp(small * 0.34, 150, 300);
-logo_cy = Window.GetY() + screen_h * 0.385;
-sun_size = logo_size * 0.42;
-sun_cx = center_x + logo_size * 0.205;
-sun_cy = logo_cy - logo_size * 0.21;
-word_w = logo_size * 1.72;
-word_h = word_w * 210 / 880;
-word_y = logo_cy + logo_size * 0.36;
-bar_w = Math.Clamp(small * 0.52, 210, 460);
-bar_h = 6;
+logo_size = Math.Clamp(small * 0.37, 160, 320);
+logo_cy = Window.GetY() + screen_h * 0.365;
+sun_size = logo_size * 0.56;
+sun_cx = center_x + logo_size * 0.285;
+sun_cy = logo_cy - logo_size * 0.285;
+word_w = logo_size * 1.86;
+word_h = word_w * 216 / 960;
+word_y = logo_cy + logo_size * 0.355;
+bar_w = Math.Clamp(small * 0.54, 220, 470);
+bar_h = 5;
 bar_x = center_x - bar_w / 2;
-bar_y = word_y + word_h + small * 0.028;
-ridge_h = Math.Min(screen_w * 420 / 1600, screen_h * 0.42);
+bar_y = word_y + word_h + small * 0.022;
+ridge_h = Math.Min(screen_w * 520 / 1280, screen_h * 0.42);
+ridge_y = Window.GetY() + screen_h - ridge_h;
 
-# --- Backdrop: faint ridge silhouette + stars along the bottom
+# --- Dawn sky: gradient, horizon glow, vignette, sparse stars
+sky.image = Image("sky.png");
+sky.image = sky.image.Scale(screen_w, screen_h);
+sky.sprite = Sprite(sky.image);
+sky.sprite.SetPosition(Window.GetX(), Window.GetY(), 1);
+sky.sprite.SetOpacity(0);
+
+# --- Layered ridges: hazy far layer, then darker near silhouette
+ridge_far.image = Image("ridge-far.png");
+ridge_far.image = ridge_far.image.Scale(screen_w, ridge_h);
+ridge_far.sprite = Sprite(ridge_far.image);
+ridge_far.sprite.SetPosition(Window.GetX(), ridge_y + 14, 2);
+ridge_far.sprite.SetOpacity(0);
 ridge.image = Image("ridge.png");
 ridge.image = ridge.image.Scale(screen_w, ridge_h);
 ridge.sprite = Sprite(ridge.image);
-ridge.sprite.SetPosition(Window.GetX(),
-    Window.GetY() + screen_h - ridge_h, 2);
+ridge.sprite.SetPosition(Window.GetX(), ridge_y + 14, 3);
 ridge.sprite.SetOpacity(0);
 
 # --- Soft light behind the mark (blooms, then breathes)
-glow_w = logo_size * 2.6;
-glow_h = glow_w * 0.85;
+glow_w = logo_size * 2.9;
+glow_h = glow_w * 0.86;
 glow.image = Image("glow.png");
 glow.image = glow.image.Scale(glow_w, glow_h);
 glow.sprite = Sprite(glow.image);
@@ -74,11 +86,11 @@ logo.last_step = 20;
 # --- Sun: precomputed bloom steps (0..12 = 0.68 -> 1.0 scale)
 sun.base = Image("sun.png");
 for (i = 0; i <= 12; i++) {
-  step_size = sun_size * (0.68 + 0.0267 * i);
+  step_size = sun_size * (0.66 + 0.0283 * i);
   sun.frames[i] = sun.base.Scale(step_size, step_size);
 }
 sun.sprite = Sprite(sun.frames[0]);
-sun.sprite.SetPosition(sun_cx - sun_size * 0.34, sun_cy - sun_size * 0.34, 11);
+sun.sprite.SetPosition(sun_cx - sun_size * 0.33, sun_cy - sun_size * 0.33, 11);
 sun.sprite.SetOpacity(0);
 sun.last_step = 0;
 
@@ -138,17 +150,26 @@ fun refresh() {
   global.frames++;
   local.f = global.frames;
 
-  # Backdrop settles in slowly behind everything
-  global.ridge.sprite.SetOpacity(clamp01(0.9 * ease_out(local.f / 90)));
+  # Dawn rises first, then ridges settle in layers (far -> near),
+  # each rising the last few pixels as it fades in
+  global.sky.sprite.SetOpacity(clamp01(ease_out(local.f / 110)));
+  local.far_ease = ease_out((local.f - 6) / 95);
+  global.ridge_far.sprite.SetOpacity(clamp01(0.95 * local.far_ease));
+  global.ridge_far.sprite.SetPosition(Window.GetX(),
+      global.ridge_y + (1 - local.far_ease) * 14, 2);
+  local.near_ease = ease_out((local.f - 22) / 95);
+  global.ridge.sprite.SetOpacity(clamp01(local.near_ease));
+  global.ridge.sprite.SetPosition(Window.GetX(),
+      global.ridge_y + (1 - local.near_ease) * 14, 3);
 
   # Mark entry over ~60 refreshes: fade + scale 0.93 -> 1.0
-  if (local.f <= 60) {
-    local.ease = ease_out(local.f / 60);
+  if (local.f <= 62) {
+    local.ease = ease_out(local.f / 62);
     local.step = Math.Int(local.ease * 20);
     local.logo_opacity = local.ease;
   } else {
     # Breathing: scale 1.0 -> 1.014 and back, barely-there opacity
-    local.breath = Math.Sin((local.f - 60) / 38);
+    local.breath = Math.Sin((local.f - 62) / 40);
     local.step = 20 + Math.Int(2 + 2 * local.breath);
     local.logo_opacity = 0.985 + 0.015 * local.breath;
   }
@@ -163,34 +184,34 @@ fun refresh() {
   global.logo.sprite.SetOpacity(clamp01(local.logo_opacity));
 
   # Glow blooms with the mark, then breathes very slowly
-  local.glow_ease = ease_out(local.f / 70);
-  if (local.f > 60) {
+  local.glow_ease = ease_out(local.f / 80);
+  if (local.f > 62) {
     global.glow.sprite.SetOpacity(clamp01(local.glow_ease *
-        (0.72 + 0.18 * Math.Sin(local.f / 36))));
+        (0.78 + 0.14 * Math.Sin(local.f / 36))));
   } else {
-    global.glow.sprite.SetOpacity(clamp01(local.glow_ease * 0.8));
+    global.glow.sprite.SetOpacity(clamp01(local.glow_ease * 0.82));
   }
 
-  # Sun blooms in with a delay (frames 18..73), scale 0.68 -> 1.0
-  local.sun_ease = ease_out((local.f - 18) / 55);
+  # Sun orb blooms in with a delay (frames 20..78), scale 0.66 -> 1.0
+  local.sun_ease = ease_out((local.f - 20) / 58);
   local.sun_step = Math.Clamp(Math.Int(local.sun_ease * 12), 0, 12);
   if (local.sun_step != global.sun.last_step) {
     global.sun.last_step = local.sun_step;
-    local.sun_px = global.sun_size * (0.68 + 0.0267 * local.sun_step);
+    local.sun_px = global.sun_size * (0.66 + 0.0283 * local.sun_step);
     global.sun.sprite.SetImage(global.sun.frames[local.sun_step]);
     global.sun.sprite.SetPosition(global.sun_cx - local.sun_px / 2,
                                   global.sun_cy - local.sun_px / 2, 11);
   }
   global.sun.sprite.SetOpacity(clamp01(local.sun_ease));
 
-  # Wordmark rises 12px while fading in (frames 32..87)
-  local.word_ease = ease_out((local.f - 32) / 55);
+  # Wordmark rises 13px while fading in (frames 36..94)
+  local.word_ease = ease_out((local.f - 36) / 58);
   global.word.sprite.SetOpacity(clamp01(local.word_ease));
   global.word.sprite.SetPosition(global.center_x - global.word_w / 2,
-      global.word_y + (1 - local.word_ease) * 12, 10);
+      global.word_y + (1 - local.word_ease) * 13, 10);
 
-  # Bar fades in last (frames 58..103)
-  local.bar_opacity = ease_out((local.f - 58) / 45);
+  # Bar fades in last (frames 64..112)
+  local.bar_opacity = ease_out((local.f - 64) / 48);
   global.bar.track_sprite.SetOpacity(clamp01(local.bar_opacity));
   global.bar.fill_sprite.SetOpacity(clamp01(local.bar_opacity));
 
@@ -233,8 +254,12 @@ fun quit_callback() {
   global.word.sprite.SetOpacity(1);
   global.bar.track_sprite.SetOpacity(1);
   global.bar.fill_sprite.SetOpacity(1);
-  global.ridge.sprite.SetOpacity(0.9);
-  global.glow.sprite.SetOpacity(0.72);
+  global.sky.sprite.SetOpacity(1);
+  global.ridge_far.sprite.SetOpacity(0.95);
+  global.ridge_far.sprite.SetPosition(Window.GetX(), global.ridge_y, 2);
+  global.ridge.sprite.SetOpacity(1);
+  global.ridge.sprite.SetPosition(Window.GetX(), global.ridge_y, 3);
+  global.glow.sprite.SetOpacity(0.78);
   global.edge.sprite.SetOpacity(0);
 }
 Plymouth.SetQuitFunction(quit_callback);
