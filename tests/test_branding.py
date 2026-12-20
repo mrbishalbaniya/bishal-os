@@ -23,7 +23,7 @@ def test_plymouth():
     th=(INC/"usr/share/plymouth/themes/bishal-os/bishal-os.plymouth").read_text()
     assert "ModuleName=script" in th
     sc=(INC/"usr/share/plymouth/themes/bishal-os/bishal-os.script").read_text()
-    assert "SetOpacity" in sc and "logo.png" in sc and "logo.svg" not in sc
+    assert "SetOpacity" in sc and "mark.png" in sc and "logo.svg" not in sc
     pkgs=(R/"build/config/package-lists/bishal-os.list.chroot").read_text()
     assert "\nplymouth\n" in pkgs and "plymouth-themes" in pkgs
     assert (INC/"etc/initramfs-tools/hooks/bishal-plymouth").exists()
@@ -107,16 +107,18 @@ def test_plymouth_logo_visible_run8():
     assert (w,h)==(256,256) and bitdepth==8 and colortype==6, (w,h,bitdepth,colortype)
 
 def test_plymouth_animated_premium():
-    # Animated premium splash: fade/scale entry, breathing glow,
-    # wordmark, real progress bar. Only verified script-plugin API;
+    # Animated premium splash v2 (artist polish): floating mark
+    # (no tile box), sun bloom, ridge backdrop, refined wordmark,
+    # thin real progress bar. Only verified script-plugin API;
     # progress solely via SetBootProgressFunction (run #8 lesson).
     import base64, re, struct
     sc=(INC/"usr/share/plymouth/themes/bishal-os/bishal-os.script").read_text()
     assert "Plymouth.GetBootProgress" not in sc
     for s in ["SetRefreshFunction","SetBootProgressFunction","SetQuitFunction",
-              "glow.png","wordmark.png","bar-track.png","bar-fill.png","dot.png",
+              "mark.png","sun.png","glow.png","ridge.png","wordmark.png",
+              "bar-track.png","bar-fill.png","dot.png",
               "Crop(0, 0,","Math.Clamp","progress_target","progress_shown",
-              "logo.frames[","shimmer"]:
+              "logo.frames[","sun.frames[","ease_out","edge.sprite"]:
         assert s in sc, s
     # Every asset embedded base64 in BOTH hooks, RGBA (color type 6),
     # byte-identical to the generated theme file.
@@ -124,7 +126,8 @@ def test_plymouth_animated_premium():
            R/"build/config/hooks/normal/9999-bishal-branding.hook.chroot"]
     assert hooks[0].read_bytes()==hooks[1].read_bytes()
     theme=INC/"usr/share/plymouth/themes/bishal-os"
-    for name in ["glow.png","wordmark.png","bar-track.png","bar-fill.png","dot.png"]:
+    for name in ["mark.png","sun.png","glow.png","ridge.png","wordmark.png",
+                 "bar-track.png","bar-fill.png","dot.png"]:
         for h in hooks:
             m=re.search(r"base64 -d > /usr/share/plymouth/themes/bishal-os/"
                         +re.escape(name)+r" <<'EOS'\n(.*?)\nEOS",h.read_text(),re.S)
