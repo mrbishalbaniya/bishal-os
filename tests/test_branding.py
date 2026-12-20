@@ -89,6 +89,23 @@ def test_run7_defects():
     prof=(INC/"usr/local/bin/bishal-profile").read_text()
     assert "/plugins/plugin-1/button-icon" in prof
 
+def test_plymouth_logo_visible_run8():
+    # Run #8: navy splash, logo invisible. Root cause proven from
+    # installed initramfs: theme+logo.png present, but script called
+    # Plymouth.GetBootProgress() which does not exist in script.so,
+    # erroring refresh every frame. Logo was also palette PNG.
+    import base64, re, struct
+    sc=(INC/"usr/share/plymouth/themes/bishal-os/bishal-os.script").read_text()
+    assert "Plymouth.GetBootProgress()" not in sc
+    assert "logo.sprite.SetOpacity(1)" in sc
+    assert "SetBootProgressFunction" in sc and "Math.Clamp" in sc
+    hook=(R/"build/config/hooks/normal/9999-bishal-branding.hook.chroot").read_text()
+    m=re.search(r"base64 -d > /usr/share/plymouth/themes/bishal-os/logo\.png <<'EOS'\n(.*?)\nEOS",hook,re.S)
+    png=base64.b64decode(m.group(1))
+    assert png[:8]==b"\x89PNG\r\n\x1a\n"
+    w,h=struct.unpack(">II",png[16:24]); bitdepth,colortype=png[24],png[25]
+    assert (w,h)==(256,256) and bitdepth==8 and colortype==6, (w,h,bitdepth,colortype)
+
 if __name__=="__main__":
     for n,f in sorted(globals().items()):
         if n.startswith("test_"): f(); print("PASS",n)
