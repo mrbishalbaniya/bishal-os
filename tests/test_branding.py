@@ -106,6 +106,35 @@ def test_plymouth_logo_visible_run8():
     w,h=struct.unpack(">II",png[16:24]); bitdepth,colortype=png[24],png[25]
     assert (w,h)==(256,256) and bitdepth==8 and colortype==6, (w,h,bitdepth,colortype)
 
+def test_plymouth_animated_premium():
+    # Animated premium splash: fade/scale entry, breathing glow,
+    # wordmark, real progress bar. Only verified script-plugin API;
+    # progress solely via SetBootProgressFunction (run #8 lesson).
+    import base64, re, struct
+    sc=(INC/"usr/share/plymouth/themes/bishal-os/bishal-os.script").read_text()
+    assert "Plymouth.GetBootProgress" not in sc
+    for s in ["SetRefreshFunction","SetBootProgressFunction","SetQuitFunction",
+              "glow.png","wordmark.png","bar-track.png","bar-fill.png","dot.png",
+              "Crop(0, 0,","Math.Clamp","progress_target","progress_shown",
+              "logo.frames[","shimmer"]:
+        assert s in sc, s
+    # Every asset embedded base64 in BOTH hooks, RGBA (color type 6),
+    # byte-identical to the generated theme file.
+    hooks=[R/"build/config/hooks/9999-bishal-branding.chroot",
+           R/"build/config/hooks/normal/9999-bishal-branding.hook.chroot"]
+    assert hooks[0].read_bytes()==hooks[1].read_bytes()
+    theme=INC/"usr/share/plymouth/themes/bishal-os"
+    for name in ["glow.png","wordmark.png","bar-track.png","bar-fill.png","dot.png"]:
+        for h in hooks:
+            m=re.search(r"base64 -d > /usr/share/plymouth/themes/bishal-os/"
+                        +re.escape(name)+r" <<'EOS'\n(.*?)\nEOS",h.read_text(),re.S)
+            assert m, (name,h)
+            png=base64.b64decode(m.group(1))
+            assert png[:8]==b"\x89PNG\r\n\x1a\n" and png[24]==8 and png[25]==6, name
+            assert png==(theme/name).read_bytes(), name
+    # Generator is the reproducible source of the assets
+    assert (R/"scripts/make_plymouth_assets.py").exists()
+
 if __name__=="__main__":
     for n,f in sorted(globals().items()):
         if n.startswith("test_"): f(); print("PASS",n)
