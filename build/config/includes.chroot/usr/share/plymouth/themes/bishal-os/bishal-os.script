@@ -1,8 +1,9 @@
-# Bishal OS splash: animated premium v3 (script plugin)
-# Cinematic dawn over Sagarmatha: dawn sky rises, layered ridges
-# with aerial perspective settle in, hero peaks fade/scale in,
-# sun orb blooms, light wordmark rises, hairline dawn progress
-# bar fades in last, then almost-imperceptible breathing.
+# Bishal OS splash: animated premium v4 (script plugin)
+# Photorealistic Himalaya dawn: generated photo background
+# fades in with a very slow Ken Burns pan, mist drifts through
+# the valleys, hero peaks fade/scale in, sun orb blooms,
+# light wordmark rises, hairline dawn progress bar fades in
+# last, then almost-imperceptible breathing.
 # Nothing blinks or bounces.
 #
 # API verified against shipped Debian themes (joy, lines,
@@ -27,8 +28,8 @@ small = Math.Min(screen_w, screen_h);
 if (small < 200) small = 200;
 
 # --- Layout (resolution independent, one optically centered group)
-logo_size = Math.Clamp(small * 0.37, 160, 320);
-logo_cy = Window.GetY() + screen_h * 0.365;
+logo_size = Math.Clamp(small * 0.325, 150, 300);
+logo_cy = Window.GetY() + screen_h * 0.330;
 sun_size = logo_size * 0.56;
 sun_cx = center_x + logo_size * 0.285;
 sun_cy = logo_cy - logo_size * 0.285;
@@ -39,27 +40,35 @@ bar_w = Math.Clamp(small * 0.54, 220, 470);
 bar_h = 5;
 bar_x = center_x - bar_w / 2;
 bar_y = word_y + word_h + small * 0.022;
-ridge_h = Math.Min(screen_w * 520 / 1280, screen_h * 0.42);
-ridge_y = Window.GetY() + screen_h - ridge_h;
+# Background photo is 16:9; scale to COVER any window aspect
+# (4:3, 16:10, ultrawide) with 6% overscan for the slow pan.
+bg_scale_w = screen_w * 1.06;
+bg_scale_h = bg_scale_w * 9 / 16;
+if (bg_scale_h < screen_h * 1.06) {
+  bg_scale_h = screen_h * 1.06;
+  bg_scale_w = bg_scale_h * 16 / 9;
+}
+bg_x = Window.GetX() + (screen_w - bg_scale_w) / 2;
+bg_y = Window.GetY() + (screen_h - bg_scale_h) / 2;
+bg_pan_x = (bg_scale_w - screen_w) / 2;
+bg_pan_y = (bg_scale_h - screen_h) / 2;
+mist_w = screen_w * 1.25;
+mist_h = screen_h * 0.20;
+mist_y = Window.GetY() + screen_h * 0.64;
 
-# --- Dawn sky: gradient, horizon glow, vignette, sparse stars
-sky.image = Image("sky.png");
-sky.image = sky.image.Scale(screen_w, screen_h);
-sky.sprite = Sprite(sky.image);
-sky.sprite.SetPosition(Window.GetX(), Window.GetY(), 1);
-sky.sprite.SetOpacity(0);
+# --- Photorealistic dawn background (cover-fit, slow pan)
+bg.image = Image("bg.png");
+bg.image = bg.image.Scale(bg_scale_w, bg_scale_h);
+bg.sprite = Sprite(bg.image);
+bg.sprite.SetPosition(bg_x, bg_y, 1);
+bg.sprite.SetOpacity(0);
 
-# --- Layered ridges: hazy far layer, then darker near silhouette
-ridge_far.image = Image("ridge-far.png");
-ridge_far.image = ridge_far.image.Scale(screen_w, ridge_h);
-ridge_far.sprite = Sprite(ridge_far.image);
-ridge_far.sprite.SetPosition(Window.GetX(), ridge_y + 14, 2);
-ridge_far.sprite.SetOpacity(0);
-ridge.image = Image("ridge.png");
-ridge.image = ridge.image.Scale(screen_w, ridge_h);
-ridge.sprite = Sprite(ridge.image);
-ridge.sprite.SetPosition(Window.GetX(), ridge_y + 14, 3);
-ridge.sprite.SetOpacity(0);
+# --- Valley mist: translucent bands drifting horizontally
+mist.image = Image("mist.png");
+mist.image = mist.image.Scale(mist_w, mist_h);
+mist.sprite = Sprite(mist.image);
+mist.sprite.SetPosition(Window.GetX() - mist_w * 0.12, mist_y, 4);
+mist.sprite.SetOpacity(0);
 
 # --- Soft light behind the mark (blooms, then breathes)
 glow_w = logo_size * 2.9;
@@ -150,17 +159,21 @@ fun refresh() {
   global.frames++;
   local.f = global.frames;
 
-  # Dawn rises first, then ridges settle in layers (far -> near),
-  # each rising the last few pixels as it fades in
-  global.sky.sprite.SetOpacity(clamp01(ease_out(local.f / 110)));
-  local.far_ease = ease_out((local.f - 6) / 95);
-  global.ridge_far.sprite.SetOpacity(clamp01(0.95 * local.far_ease));
-  global.ridge_far.sprite.SetPosition(Window.GetX(),
-      global.ridge_y + (1 - local.far_ease) * 14, 2);
-  local.near_ease = ease_out((local.f - 22) / 95);
-  global.ridge.sprite.SetOpacity(clamp01(local.near_ease));
-  global.ridge.sprite.SetPosition(Window.GetX(),
-      global.ridge_y + (1 - local.near_ease) * 14, 3);
+  # Photo dawn fades in from black while panning very slowly
+  # (Ken Burns drift within the overscan margin, ~40s cycle)
+  global.bg.sprite.SetOpacity(clamp01(ease_out(local.f / 100)));
+  local.pan = Math.Sin(local.f / 620);
+  global.bg.sprite.SetPosition(
+      global.bg_x + global.bg_pan_x * 0.55 * local.pan,
+      global.bg_y + global.bg_pan_y * 0.35 * Math.Sin(local.f / 840 + 1), 1);
+  # Mist drifts through the valleys, opposite the pan
+  local.mist_ease = ease_out((local.f - 30) / 110);
+  global.mist.sprite.SetOpacity(clamp01(0.62 * local.mist_ease *
+      (0.82 + 0.18 * Math.Sin(local.f / 210))));
+  global.mist.sprite.SetPosition(
+      Window.GetX() - global.mist_w * 0.12 +
+          global.mist_w * 0.055 * Math.Sin(local.f / 480 + 2),
+      global.mist_y + 4 * Math.Sin(local.f / 360), 4);
 
   # Mark entry over ~60 refreshes: fade + scale 0.93 -> 1.0
   if (local.f <= 62) {
@@ -254,11 +267,8 @@ fun quit_callback() {
   global.word.sprite.SetOpacity(1);
   global.bar.track_sprite.SetOpacity(1);
   global.bar.fill_sprite.SetOpacity(1);
-  global.sky.sprite.SetOpacity(1);
-  global.ridge_far.sprite.SetOpacity(0.95);
-  global.ridge_far.sprite.SetPosition(Window.GetX(), global.ridge_y, 2);
-  global.ridge.sprite.SetOpacity(1);
-  global.ridge.sprite.SetPosition(Window.GetX(), global.ridge_y, 3);
+  global.bg.sprite.SetOpacity(1);
+  global.mist.sprite.SetOpacity(0.55);
   global.glow.sprite.SetOpacity(0.78);
   global.edge.sprite.SetOpacity(0);
 }

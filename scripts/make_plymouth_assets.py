@@ -1,23 +1,22 @@
-#!/usr/bin/env python3
-"""Generate Bishal OS Plymouth premium splash assets v3 (RGBA PNGs).
+"""Generate Bishal OS Plymouth premium splash assets v4 (RGBA PNGs).
 
-Artist polish v3 (2026-12-21): Bishal saw v2 and asked for more.
-V2 was clean but flat vector clip-art: plain sun disc, polygonal
-ridge, speckly stars, logo-on-dark-background composition.
+Artist polish v4 (2026-12-21): Bishal saw v3 and asked for more.
+V3 was illustrated dawn; v4 is a photorealistic Himalaya dawn.
 
-V3 is a cinematic dawn over Sagarmatha, still calm/readable:
-layered ridges with aerial perspective and mist bands, dawn sky
-(deep navy -> violet -> warm horizon) with vignette and sparse
-stars fading toward the horizon, hero peaks with multi-facet
-light/shadow, dawn-lit snow and rim light, sun as a glowing orb
-with halo, refined light-weight wordmark with hairlines, and a
-hairline dawn-gradient progress bar.
+Background route: AI-generated photograph (image model, 1920x1080)
+kept at assets/plymouth-v4/himalaya-dawn-source.webp in the repo
+workspace (binary, not pushed -- connector route is text-only).
+This generator derives bg.png from it: resize, gentle center
+darkening for logo/wordmark readability, vignette, palette
+quantization with dither to keep initramfs size sane.
+Plus: drifting valley mist sprite, hero peaks with gold rim
+light and soft shadow floating over the photo, sun orb bloom,
+refined wordmark, hairline dawn-gradient progress bar.
 
 Outputs into build/config/includes.chroot/usr/share/plymouth/themes/bishal-os/:
-  sky.png        dawn sky: gradient, horizon glow, vignette, stars
-  ridge-far.png  hazy far ridge + mist (aerial perspective)
-  ridge.png      near ridge silhouette, darker/sharper, rim light
-  mark.png       hero peaks, transparent, dawn-lit snow
+  bg.png         photorealistic dawn background (cover-fit in script)
+  mist.png       translucent valley mist bands (drifts in script)
+  mark.png       hero peaks, transparent, gold rim, soft shadow
   sun.png        glowing orb with halo (blooms in)
   glow.png       large soft dawn light behind the mark
   wordmark.png   "BISHAL OS" + hairlines + "SAGARMATHA"
@@ -26,9 +25,9 @@ Outputs into build/config/includes.chroot/usr/share/plymouth/themes/bishal-os/:
   dot.png        soft leading-edge glow for the progress fill
 
 All PNGs are RGBA (color type 6) -- the Plymouth script plugin
-needs that (run #8 lesson). The branding hooks embed these files
-base64 because the connector push route is text-only; re-run this
-script and refresh the hook heredocs if the design changes.
+needs that (run #8 lesson; palette PNGs are converted back to
+RGBA after quantization). Branding hooks embed these base64;
+re-run this script and refresh hook heredocs if design changes.
 """
 import math
 import pathlib
@@ -37,8 +36,9 @@ import random
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
-THEME = (pathlib.Path(__file__).resolve().parents[1]
-         / "build/config/includes.chroot/usr/share/plymouth/themes/bishal-os")
+REPO = pathlib.Path(__file__).resolve().parents[1]
+THEME = REPO / "build/config/includes.chroot/usr/share/plymouth/themes/bishal-os"
+SOURCE = REPO / "assets/plymouth-v4/himalaya-dawn-source.webp"
 
 
 def font(name, size):
@@ -81,110 +81,55 @@ def gradient_polygon(size, points, top, bottom):
     return out
 
 
-def make_sky():
-    W, H = 1280, 720
-    # Vertical dawn gradient: deep navy zenith -> violet -> warm horizon
-    stops = [(0.00, (3, 5, 20)), (0.38, (7, 11, 38)), (0.60, (15, 19, 56)),
-             (0.76, (32, 28, 78)), (0.88, (66, 42, 88)), (0.96, (122, 62, 78)),
-             (1.00, (168, 88, 62))]
-    t = np.linspace(0, 1, H)
-    arr = np.zeros((H, W, 4), dtype=np.float64)
-    for i in range(3):
-        arr[..., i] = np.interp(t, [s[0] for s in stops],
-                                [s[1][i] for s in stops])[:, None]
-    arr[..., 3] = 255
-    # Warm dawn bloom low on the horizon, slightly right of center
-    # (behind where the sun rises), plus a cool counter-glow left.
+def make_bg():
+    """Photorealistic dawn background from the generated source.
+
+    Darken the center-upper sky a touch so the white mark and
+    wordmark stay hero-readable, deepen corners with a vignette,
+    then palette-quantize (dithered) and convert back to RGBA.
+    """
+    W, H = 1600, 900
+    img = Image.open(SOURCE).convert("RGB").resize((W, H), Image.LANCZOS)
+    arr = np.asarray(img).astype(np.float64)
     y, x = np.mgrid[0:H, 0:W].astype(np.float64)
-    for (cx, cy, rx, ry, col, gain) in [
-            (0.565 * W, 0.97 * H, 0.46 * W, 0.30 * H, (255, 138, 60), 0.40),
-            (0.565 * W, 0.95 * H, 0.20 * W, 0.14 * H, (255, 186, 110), 0.34),
-            (0.30 * W, 0.62 * H, 0.42 * W, 0.40 * H, (52, 84, 190), 0.16)]:
-        d = ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2
-        g = np.exp(-d * 2.2) * gain
-        for i in range(3):
-            arr[..., i] += (col[i] - arr[..., i]) * g
-    # Vignette: darken corners so the eye lands on the mark
-    d = ((x - W / 2) / (0.72 * W)) ** 2 + ((y - H * 0.46) / (0.72 * H)) ** 2
-    arr[..., :3] *= (1.0 - 0.42 * np.clip(d - 0.35, 0, 1))[..., None]
-    # Fine dither noise kills gradient banding on real panels
-    bayer = np.array([[0, 8, 2, 10], [12, 4, 14, 6],
-                      [3, 11, 1, 9], [15, 7, 13, 5]], dtype=np.float64)
-    dither = np.tile(bayer, (H // 4 + 1, W // 4 + 1))[:H, :W]
-    arr[..., :3] += ((dither / 15.0) - 0.5)[:, :, None] * 3.2
-    img = Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8), "RGBA")
-    # Sparse elegant stars, fading out toward the dawn horizon.
-    # Few, small, varied warmth; a handful get a soft cross glint.
-    stars = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    sd = ImageDraw.Draw(stars)
-    r = random.Random(7101)
-    for _ in range(150):
-        sx = r.uniform(0, W)
-        sy = H * (r.random() ** 1.7) * 0.66          # denser up high
-        fade = max(0.0, 1.0 - sy / (H * 0.68))
-        warm = r.random() < 0.22
-        col = (255, 226, 196) if warm else (214, 228, 255)
-        rad = r.choice([0.7, 0.9, 0.9, 1.2, 1.6])
-        a = int(r.uniform(38, 150) * fade)
-        sd.ellipse([sx - rad, sy - rad, sx + rad, sy + rad], fill=(*col, a))
-        if rad >= 1.6 and fade > 0.72:               # rare glint
-            gl = rad * 4.2
-            sd.line([sx - gl, sy, sx + gl, sy], fill=(*col, int(a * 0.32)), width=1)
-            sd.line([sx, sy - gl, sx, sy + gl], fill=(*col, int(a * 0.32)), width=1)
-    img.alpha_composite(stars.filter(ImageFilter.GaussianBlur(0.7)))
-    return img
+    # Center stage darkening: soft elliptical pool behind logo/text
+    d = ((x - W * 0.5) / (0.34 * W)) ** 2 + ((y - H * 0.40) / (0.34 * H)) ** 2
+    arr *= (1.0 - 0.22 * np.exp(-d * 1.6))[..., None]
+    # Vignette
+    d = ((x - W / 2) / (0.74 * W)) ** 2 + ((y - H * 0.46) / (0.74 * H)) ** 2
+    arr *= (1.0 - 0.38 * np.clip(d - 0.38, 0, 1))[..., None]
+    # Slight overall deepening for boot-screen calm
+    arr *= 0.96
+    img = Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8), "RGB")
+    q = img.quantize(colors=256, method=Image.MEDIANCUT,
+                     dither=Image.FLOYDSTEINBERG)
+    return q.convert("RGBA")
 
 
-def smooth_ridge_line(W, base, amp, seed, peaks):
-    """Organic ridgeline: sum of sines + smoothed noise, no polygon look."""
-    rng = np.random.default_rng(seed)
-    x = np.linspace(0, 1, W)
-    line = np.full(W, float(base))
-    for freq, phase, weight in peaks:
-        line -= amp * weight * np.maximum(0, np.sin(2 * math.pi * freq * x + phase)) ** 2.6
-    noise = rng.normal(0, 1, W)
-    kernel = np.exp(-0.5 * (np.arange(-40, 41) / 13.0) ** 2)
-    kernel /= kernel.sum()
-    line += np.convolve(noise, kernel, mode="same") * amp * 0.52
-    return line
+def make_mist():
+    """Translucent valley mist: wavy horizontal bands, soft edges.
 
-
-def make_ridge_layer(W, H, line, top, bottom, mist_alpha, rim=None):
-    """Fill below a ridgeline with gradient; mist band above it."""
-    img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    pts = [(i, float(line[i])) for i in range(0, W, 4)] + [(W, H), (0, H)]
-    img.alpha_composite(gradient_polygon((W, H), pts, top, bottom))
-    if rim:  # dawn rim light tracing the crest
-        crest = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-        cd = ImageDraw.Draw(crest)
-        cd.line([(i, float(line[i])) for i in range(0, W, 3)],
-                fill=rim, width=3)
-        img.alpha_composite(crest.filter(ImageFilter.GaussianBlur(2.2)))
-    # Mist: soft horizontal haze hugging the crest, denser in valleys
-    mist = np.zeros((H, W, 4), dtype=np.uint8)
-    yy = np.arange(H)[:, None]
-    dist = yy - line[None, :]
-    band = np.exp(-((dist + 18) / 46.0) ** 2) * mist_alpha
-    mist[..., 0], mist[..., 1], mist[..., 2] = 196, 205, 238
-    mist[..., 3] = band.astype(np.uint8)
-    img.alpha_composite(Image.fromarray(mist, "RGBA")
-                        .filter(ImageFilter.GaussianBlur(6)))
-    return img
-
-
-def make_ridges():
-    W, H = 1280, 520
-    far_line = smooth_ridge_line(W, 352, 128, 41,
-                                 [(2.2, 0.4, 0.75), (4.7, 2.1, 0.4), (9.0, 5.0, 0.16)])
-    far = make_ridge_layer(W, H, far_line,
-                           (44, 56, 112, 96), (20, 28, 72, 146),
-                           mist_alpha=17, rim=(255, 190, 140, 22))
-    near_line = smooth_ridge_line(W, 438, 104, 97,
-                                  [(1.7, 2.6, 0.8), (3.9, 0.9, 0.45), (8.2, 3.4, 0.15)])
-    near = make_ridge_layer(W, H, near_line,
-                            (22, 30, 72, 228), (4, 6, 24, 250),
-                            mist_alpha=16, rim=(255, 168, 110, 52))
-    return far, near
+    The script drifts this sprite slowly across the photo valleys.
+    """
+    W, H = 1280, 256
+    y, x = np.mgrid[0:H, 0:W].astype(np.float64)
+    alpha = np.zeros((H, W), dtype=np.float64)
+    bands = [(0.30, 26, 54, 0.9, 1.3), (0.52, 34, 72, 2.4, 0.8),
+             (0.74, 28, 60, 4.1, 1.7), (0.92, 20, 40, 1.2, 1.1)]
+    for cy, sig, peak, phase, freq in bands:
+        wave = 9 * np.sin(2 * math.pi * freq * x / W + phase) \
+            + 5 * np.sin(2 * math.pi * freq * 2.7 * x / W + phase * 2)
+        band = np.exp(-((y - (cy * H + wave)) / sig) ** 2)
+        # Patchiness along the band so it reads as drifting mist
+        patch = 0.55 + 0.45 * np.sin(2 * math.pi * 1.4 * x / W + phase * 3) ** 2
+        alpha += band * peak * patch
+    # Fade mist out at left/right edges for seamless drift
+    edge = np.clip(np.minimum(x, W - x) / (0.16 * W), 0, 1)
+    alpha *= edge
+    arr = np.zeros((H, W, 4), dtype=np.uint8)
+    arr[..., 0], arr[..., 1], arr[..., 2] = 206, 216, 242
+    arr[..., 3] = np.clip(alpha, 0, 96).astype(np.uint8)
+    return Image.fromarray(arr, "RGBA").filter(ImageFilter.GaussianBlur(7))
 
 
 def make_mark():
@@ -238,8 +183,8 @@ def make_mark():
     # --- Rim light along the dawn edges
     rim = Image.new("RGBA", size, (0, 0, 0, 0))
     rd = ImageDraw.Draw(rim)
-    rd.line(P([(322, 128), (560, 580)]), fill=(255, 196, 150, 170), width=3 * S)
-    rd.line(P([(548, 252), (716, 580)]), fill=(255, 186, 140, 150), width=3 * S)
+    rd.line(P([(322, 128), (560, 580)]), fill=(255, 206, 130, 205), width=3 * S)
+    rd.line(P([(548, 252), (716, 580)]), fill=(255, 196, 118, 185), width=3 * S)
     rd.line(P([(322, 128), (56, 580)]), fill=(168, 196, 255, 90), width=2 * S)
     img.alpha_composite(rim.filter(ImageFilter.GaussianBlur(2.4 * S)))
 
@@ -261,7 +206,14 @@ def make_mark():
     mist = mist.transform(size, Image.AFFINE, (1, 0, 0, 0, 1, -int(0.30 * size[1])),
                           resample=Image.BILINEAR)
     img.alpha_composite(mist.filter(ImageFilter.GaussianBlur(6 * S)))
-    return img.resize((640, 640), Image.LANCZOS)
+    # Soft drop shadow so the mark floats over the photograph
+    shadow = Image.new("RGBA", size, (2, 4, 16, 0))
+    shadow.putalpha(img.split()[3].point(lambda a: int(a * 0.42)))
+    shadow = shadow.filter(ImageFilter.GaussianBlur(10 * S))
+    out = Image.new("RGBA", size, (0, 0, 0, 0))
+    out.alpha_composite(shadow, (0, 14 * S))
+    out.alpha_composite(img)
+    return out.resize((640, 640), Image.LANCZOS)
 
 
 def make_sun():
@@ -329,7 +281,14 @@ def make_wordmark():
     for x0, x1 in [(W / 2 - sub_w / 2 - gap - 92 * S, W / 2 - sub_w / 2 - gap),
                    (W / 2 + sub_w / 2 + gap, W / 2 + sub_w / 2 + gap + 92 * S)]:
         d.line([x0, ly, x1, ly], fill=(150, 170, 220, 130), width=2 * S)
-    return img.resize((960, 216), Image.LANCZOS)
+    img = img.resize((960, 216), Image.LANCZOS)
+    shadow = Image.new("RGBA", img.size, (2, 4, 18, 0))
+    shadow.putalpha(img.split()[3].point(lambda a: int(a * 0.55)))
+    shadow = shadow.filter(ImageFilter.GaussianBlur(3))
+    out = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    out.alpha_composite(shadow, (0, 2))
+    out.alpha_composite(img)
+    return out
 
 
 def rounded_bar(w, h, painter):
@@ -344,10 +303,8 @@ def rounded_bar(w, h, painter):
 
 def main():
     THEME.mkdir(parents=True, exist_ok=True)
-    make_sky().save(THEME / "sky.png", optimize=True)
-    far, near = make_ridges()
-    far.save(THEME / "ridge-far.png", optimize=True)
-    near.save(THEME / "ridge.png", optimize=True)
+    make_bg().save(THEME / "bg.png", optimize=True)
+    make_mist().save(THEME / "mist.png", optimize=True)
     make_mark().save(THEME / "mark.png", optimize=True)
     make_sun().save(THEME / "sun.png", optimize=True)
     # Dawn light behind the mark: warm heart inside violet-blue air
@@ -380,7 +337,7 @@ def main():
     radial(72, (255, 196, 110, 255), power=2.1).save(THEME / "dot.png", optimize=True)
 
     total = 0
-    for name in ("sky.png", "ridge-far.png", "ridge.png", "mark.png", "sun.png",
+    for name in ("bg.png", "mist.png", "mark.png", "sun.png",
                  "glow.png", "wordmark.png", "bar-track.png", "bar-fill.png",
                  "dot.png"):
         p = THEME / name
