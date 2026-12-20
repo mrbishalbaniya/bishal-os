@@ -37,6 +37,109 @@ EOS
 printf 'Bishal OS 1.0 (Sagarmatha) \\n \\l\n\n' > /etc/issue
 printf 'Bishal OS 1.0 (Sagarmatha) \\n \\l\n\n' > /etc/issue.net
 
+# --- MOTD (run #7 defect: stock Debian text) ---
+cat > /etc/motd <<'EOS'
+Bishal OS 1.0 (Sagarmatha)
+Welcome, Bishal. Type bishal-profile list for desktop profiles,
+bishal-theme list for themes, bishal-ai hardware for AI status.
+EOS
+
+# --- Plymouth PNG logo + splash cmdline (run #7: text boot) ---
+# Plymouth script plugin loads PNG only; logo.svg silently failed
+# and splash fell back to text. PNG is base64 here because the
+# connector push is text-only. Installed GRUB also needs the
+# splash kernel parameter (d-i default is quiet only).
+mkdir -p /usr/share/plymouth/themes/bishal-os /etc/plymouth \
+  /etc/default/grub.d /usr/share/icons/hicolor/48x48/apps \
+  /usr/share/icons/hicolor/64x64/apps
+base64 -d > /usr/share/plymouth/themes/bishal-os/logo.png <<'EOS'
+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
+Xf8H+kUs1Jp+pLEAAAAASUVORK5CYII=
+EOS
+cp /usr/share/plymouth/themes/bishal-os/logo.png /usr/share/pixmaps/bishal-os.png
+cp /usr/share/plymouth/themes/bishal-os/logo.png \
+  /usr/share/icons/hicolor/48x48/apps/bishal-os.png
+cp /usr/share/plymouth/themes/bishal-os/logo.png \
+  /usr/share/icons/hicolor/64x64/apps/bishal-os.png
+printf '[Daemon]\nTheme=bishal-os\nShowDelay=0\n' > /etc/plymouth/plymouthd.conf
+printf 'GRUB_CMDLINE_LINUX_DEFAULT="quiet splash"\nGRUB_DISTRIBUTOR="Bishal OS"\n' \
+  > /etc/default/grub.d/10-bishal.cfg
+if [ -f /etc/default/grub ] && ! grep -q splash /etc/default/grub; then
+  sed -i 's/^GRUB_CMDLINE_LINUX_DEFAULT="\([^"]*\)"/GRUB_CMDLINE_LINUX_DEFAULT="\1 splash"/' \
+    /etc/default/grub || true
+fi
+
+# --- Whisker start button (run #7: XFCE mouse, no title) ---
+# Seed both stores: xfconf panel xml (absolute icon path, theme
+# lookup of bare name failed) and whiskermenu rc files.
+for d in /home/bishal/.config/xfce4/panel /etc/skel/.config/xfce4/panel; do
+  mkdir -p "$d"
+  cat > "$d/whiskermenu-1.rc" <<'EOS'
+button-icon=/usr/share/pixmaps/bishal-os.png
+button-title=Bishal OS
+show-button-title=true
+EOS
+done
+
 # --- Hostname ---
 echo "bishal-os" > /etc/hostname
 if ! grep -q bishal-os /etc/hosts; then

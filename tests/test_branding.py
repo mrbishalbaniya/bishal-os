@@ -9,7 +9,7 @@ def test_logo_everywhere():
               "usr/share/plymouth/themes/bishal-os/logo.svg"]:
         assert (INC/p).exists(), p
     panel=(INC/"etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml").read_text()
-    assert 'button-icon" type="string" value="bishal-os"' in panel
+    assert 'button-icon" type="string" value="/usr/share/pixmaps/bishal-os.png"' in panel
     hook=(R/"build/config/hooks/9999-bishal-branding.chroot").read_text()
     assert "LOGO=bishal-os" in hook and "Materia-dark" in hook
     assert "desktop-background" in hook and "sagarmatha-3d.jpg" in hook
@@ -23,7 +23,7 @@ def test_plymouth():
     th=(INC/"usr/share/plymouth/themes/bishal-os/bishal-os.plymouth").read_text()
     assert "ModuleName=script" in th
     sc=(INC/"usr/share/plymouth/themes/bishal-os/bishal-os.script").read_text()
-    assert "SetOpacity" in sc and "logo.svg" in sc
+    assert "SetOpacity" in sc and "logo.png" in sc and "logo.svg" not in sc
     pkgs=(R/"build/config/package-lists/bishal-os.list.chroot").read_text()
     assert "\nplymouth\n" in pkgs and "plymouth-themes" in pkgs
     assert (INC/"etc/initramfs-tools/hooks/bishal-plymouth").exists()
@@ -70,6 +70,25 @@ def test_dconf_in_core_for_light():
     pkgs=(R/"build/config/package-lists/bishal-os.list.chroot").read_text()
     for p in ["dconf-cli","dconf-service","libglib2.0-bin","plank"]:
         assert ("\n"+p+"\n") in pkgs, p
+
+def test_run7_defects():
+    hook=(R/"build/config/hooks/9999-bishal-branding.chroot").read_text()
+    # MOTD Bishal, not Debian
+    assert "/etc/motd" in hook and "Bishal OS 1.0 (Sagarmatha)" in hook
+    assert "Debian" not in (INC/"etc/motd").read_text()
+    # Plymouth PNG decoded in hook + splash cmdline + theme conf
+    for s in ["logo.png","base64 -d","plymouthd.conf","Theme=bishal-os",
+              'GRUB_CMDLINE_LINUX_DEFAULT="quiet splash"',"whiskermenu-1.rc",
+              "button-title=Bishal OS"]:
+        assert s in hook, s
+    # Boot header: theme override without splash/theme image
+    th=(R/"build/config/bootloaders/grub-pc/theme.cfg").read_text()
+    assert "splash.png" not in th.replace("# splash.png","") or "no live-build" in th
+    assert "set theme=" not in th and "background_image" not in th
+    # Profile apply re-asserts whisker branding
+    prof=(INC/"usr/local/bin/bishal-profile").read_text()
+    assert "/plugins/plugin-1/button-icon" in prof
+
 if __name__=="__main__":
     for n,f in sorted(globals().items()):
         if n.startswith("test_"): f(); print("PASS",n)

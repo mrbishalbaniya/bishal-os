@@ -116,6 +116,11 @@ apply_profile() {
     set_xfconf xfwm4 /general/button_layout string "$layout"
     # Panel position on the existing panel-1 (plugins preserved).
     # p codes: 2 = top-center, 8 = bottom-center (xfce4-panel enum).
+    # Whisker start button stays Bishal-branded in every profile
+    # (run #7 showed XFCE mouse + no title).
+    set_xfconf xfce4-panel /plugins/plugin-1/button-icon string "/usr/share/pixmaps/bishal-os.png"
+    set_xfconf xfce4-panel /plugins/plugin-1/button-title string "Bishal OS"
+    set_xfconf xfce4-panel /plugins/plugin-1/show-button-title bool true
     case "$panel" in
         top)    set_xfconf xfce4-panel /panels/panel-1/position string "p=2;x=0;y=0" ;;
         bottom) set_xfconf xfce4-panel /panels/panel-1/position string "p=8;x=0;y=0" ;;

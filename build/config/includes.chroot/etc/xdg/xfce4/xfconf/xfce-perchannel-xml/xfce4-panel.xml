@@ -17,7 +17,7 @@
   </property>
   <property name="plugins" type="empty">
     <property name="plugin-1" type="string" value="whiskermenu">
-      <property name="button-icon" type="string" value="bishal-os"/>
+      <property name="button-icon" type="string" value="/usr/share/pixmaps/bishal-os.png"/>
       <property name="button-title" type="string" value="Bishal OS"/>
       <property name="show-button-title" type="bool" value="true"/>
     </property>
