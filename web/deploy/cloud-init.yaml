@@ -1,0 +1,11 @@
+#cloud-config
+# Paste as user-data when creating an Ubuntu 22.04/24.04 x86-64 instance.
+# Replace ISO_URL with a direct .iso link first.
+package_update: true
+packages: [git, curl, ca-certificates, openssl]
+runcmd:
+  - curl -fsSL https://get.docker.com | sh
+  - git clone --depth 1 https://github.com/mrbishalbaniya/bishal-os /opt/bishal-os-web
+  - ISO_URL="REPLACE_WITH_DIRECT_ISO_URL" bash /opt/bishal-os-web/web/scripts/deploy-cloud.sh > /var/log/bishal-os-web.log 2>&1
+# Then: open TCP 8080 in the cloud security list, visit http://<public-ip>:8080
+# Password: sudo cat /opt/bishal-os-web/web/.web-password
