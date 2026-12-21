@@ -77,9 +77,25 @@ What has actually happened so far:
   run #32 on 2026-12-16 (Gate 1) and run #33 on 2026-12-17, and the
   first Light edition build, run #35, on 2026-12-18 — each one
   uninterrupted install on a fresh virtual disk, disk-only boot,
-  login with forced password change, XFCE desktop. UEFI, VirtualBox,
-  physical hardware and security runtime checks are still unproven,
-  so the NOT READY verdict stands.
+  login with forced password change, XFCE desktop. UEFI Light
+  clean installs then passed in QEMU/OVMF (runs #7 and #9,
+  2026-12-20, Plymouth logo visible). VirtualBox, physical
+  hardware, Secure Boot and security runtime checks are still
+  unproven, so the NOT READY verdict stands.
+- On 2026-12-21 the **Sagarmatha suite** landed on `main`:
+  AI safe tools/diagnostics/memory, Automation workflows,
+  Security Center, Software Center (real APT metadata),
+  Hardware Manager, Nepali localization with a verified BS
+  calendar, Nepal Hub, and Nepal Plus (offline Nepali OCR,
+  remittance calculator, school mode). These are tested CLI
+  tools with launchers, not yet proven in a booted ISO, and
+  local AI inference is not claimed until the engine artifact
+  and a model answer offline in a VM.
+- **UEFI Light build #17 succeeded on 2026-12-21** (commit
+  `b0e8a15`, containing the Sagarmatha suite and Nepal Plus).
+  Its clean-install gate has not started: host RAM stayed
+  below the level a QEMU gate run needs. Build success is
+  not an install PASS.
 
 | Gate | Requirement | State |
 |---|---|---|
@@ -91,9 +107,11 @@ What has actually happened so far:
 | 6. Visual polish | Design system, consistent panel and greeter | Queued |
 | 7. Release | Full regression and independent review | Not ready |
 
-Known limits today: **BIOS boot only** (no UEFI or Secure Boot yet),
-no physical-hardware testing, VirtualBox not yet used for verification
-(QEMU is the test platform), and no Bluetooth stack in the core image.
+Known limits today: UEFI Light is proven in QEMU/OVMF but
+Secure Boot is untested, there is no physical-hardware testing,
+VirtualBox has not been used for verification (QEMU is the test
+platform), and the Sagarmatha/Nepal tools await proof in a
+booted build #17 install.
 None of these are hidden; each is tracked in
 [docs/engineering/BUG_TRACKER.md](docs/engineering/BUG_TRACKER.md).
 
@@ -103,6 +121,12 @@ The latest successful builds are available as GitHub Actions
 artifacts (sign in to GitHub, scroll to the artifacts at the bottom
 of the run page):
 
+- **Light UEFI build #17 (latest, gate pending)** —
+  **[Download Build ISO UEFI #17 artifact](https://github.com/mrbishalbaniya/bishal-os/actions/runs/50807294632#artifacts)**,
+  `bishal-os-1.0-light-uefi-amd64-iso`, about 2 GB, artifact digest
+  `sha256:271104a671308ab35a5022ab70b28fc51825ceae3a27d344ba8650dcdf8cb52d`.
+  Contains the Sagarmatha suite, Nepali/Nepal Hub and Nepal Plus;
+  clean-install gate not yet run, so treat it as a test build.
 - **Light** — **[Download Build ISO #35 artifact](https://github.com/mrbishalbaniya/bishal-os/actions/runs/50348420554#artifacts)**,
   `bishal-os-1.0-light-amd64-iso`, ISO 1,562,378,240 bytes (1.56 GB),
   SHA-256 `98c39f05eb4e71be0059d5c0f38f1fdb0ac217d5c29b7256626bb84bf95ad9b2`.
@@ -171,15 +195,15 @@ OpenJDK 17, Go, Rust, PHP, Ruby, Docker, PostgreSQL, MariaDB, Redis,
 Ansible, Kubernetes and cloud CLIs, and editors from Neovim to
 Qt Creator. The security list covers network scanning, web testing,
 wireless tools, password auditing, forensics and hardening utilities
-— Nmap, Wireshark, SQLMap, John,
+from the Debian archive — Nmap, Wireshark, SQLMap, John,
 Hashcat, Hydra, Aircrack-ng, Binwalk, Tor, ClamAV, Lynis and many
 more. The full categorised list, including what was deliberately
 excluded and why, is in [docs/TOOLS.md](docs/TOOLS.md).
 
 Every package name was verified against the Debian 12 Bookworm
-indexes before being added. **Third-party distribution repositories are not
-added to the base.** Mixing foreign repositories into Debian breaks
-package consistency, so tools that exist only in those repositories
+indexes before being added. **Third-party security-distribution repositories are not
+added to the base.** Mixing them into Debian breaks package
+consistency, so tools that are not in Debian
 such as Metasploit Framework and Burp Suite are excluded rather than
 forced in. Use the security tools only on systems you own or have
 permission to test.

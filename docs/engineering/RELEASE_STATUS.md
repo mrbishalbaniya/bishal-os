@@ -209,3 +209,54 @@ Gate 1 PASSED: run #32 ISO, one uninterrupted clean install, zero manual repair,
   BIOS regression install after the pool-only bootloader change,
   full security runtime proof, permanent ISO hosting.
   Overall verdict still **NOT READY** for release.
+## Update 2026-12-21 late — Sagarmatha suite, Nepal Plus, build #17
+- Sagarmatha suite pushed to `main` 2026-12-21, each with tests:
+  AI safe tool registry/diagnostics/memory/knowledge `95a59dc`;
+  Automation Engine structured workflows/templates/scheduler
+  `f7b9ac8`; Security Center firewall preview/ports/AppArmor/
+  scan/quarantine `1a7371d`; Software Center real APT metadata
+  and safe install preview `8c8687a`; Hardware Manager sysfs
+  detection/driver-firmware status `2758082`. These are real
+  CLI tools with desktop launchers, not a GUI dashboard; no fake
+  security score, ratings, or inference is claimed.
+- Nepali localization pushed `a8566b0` (locale, IBus romanized/
+  traditional, Devanagari fonts, BS calendar verified
+  2026-12-21 = Poush 6, 2083); Nepal identity + Nepal Hub
+  pushed `bc528b5` (verified holiday dataset, 28 official
+  services, offline emergency numbers, no credential handling).
+- Nepal Plus pushed `b0e8a15`: offline Nepali OCR
+  (tesseract-ocr-nep declared), load-shedding structure with
+  mandatory source provenance (no schedule invented),
+  remittance calculator, offline-maps links/cache design,
+  school-mode profile. Tests 16/16 at push time.
+- AI engine: llama.cpp v1.2.0 + Qwen2.5 model pins pushed
+  `9d089f6`; build workflow added via web UI `d93694e` and
+  run #1 dispatched (50799859035). Engine artifact, model
+  download, and offline inference are **unverified** — no
+  inference claim until a real model answers offline in a VM.
+- **UEFI Light build #17 SUCCEEDED 2026-12-21** (16m04s,
+  commit `b0e8a15`, so it contains the Sagarmatha suite,
+  Nepali/Nepal Hub, and Nepal Plus):
+  https://github.com/mrbishalbaniya/bishal-os/actions/runs/50807294632
+  Artifact `bishal-os-1.0-light-uefi-amd64-iso`, about 2 GB,
+  digest `sha256:271104a671308ab35a5022ab70b28fc51825ceae3a27d344ba8650dcdf8cb52d`,
+  signed-in Actions artifact only. Builds #14/#15/#16 are
+  superseded; do not gate them.
+- **Install gate for build #17 NOT started**: host RAM
+  available was about 147 MiB at 18:42 NPT, 1.5 GiB at
+  20:00, 566 MiB at 22:33, 309 MiB at 23:08, and 374 MiB
+  at the last check — all below the >2.5 GiB needed for a
+  QEMU gate run. A 30-minute watch retargeted to run #17
+  starts the gate only when the build has succeeded (it has)
+  and RAM frees. Build success is not a gate PASS.
+- Still unproven: build #17 clean install + Plymouth v4
+  animation + Sagarmatha/Nepali/Nepal Plus in a booted ISO,
+  security runtime proof, Secure Boot, VirtualBox, physical
+  hardware, BIOS regression install, permanent ISO hosting.
+  Overall verdict still **NOT READY** for release.
+- Late 2026-12-21: build #17 ISO artifact downloaded locally
+  (2,145,367,347 bytes, digest as above); UEFI workflow
+  renamed to **BOS Build** (`c00c418`); Full edition build
+  #18 dispatched (run 50859859994) at Bishal's request, result
+  pending at this writing. Host RAM available was 166 MiB at
+  23:38 NPT, so the install gate is still not started.
