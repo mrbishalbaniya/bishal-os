@@ -657,3 +657,7 @@ a,button{-webkit-tap-highlight-color:transparent}
 /* Polish 26 */
 input[type="search"]{transition:border-color .25s,box-shadow .25s}
 input[type="search"]:focus{border-color:#38bdf8;box-shadow:0 0 0 4px rgba(56,189,248,.15);outline:none}
+
+/* Polish 27 */
+.sidebar a{transition:background .2s,color .2s,padding-left .2s}
+.sidebar a:hover{padding-left:14px}
