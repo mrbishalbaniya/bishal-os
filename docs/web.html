@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache">
+<title>Mini Bishal OS — Real Linux in Your Browser</title>
+<meta name="description" content="Boot a real Linux kernel in your browser with the Mini Bishal OS web edition. Real terminal, real commands, no install.">
+<link rel="canonical" href="https://mrbishalbaniya.github.io/bishal-os/web.html">
+<meta name="keywords" content="Bishal OS, Nepal OS, Nepali OS, Nepali Linux distro, Linux in browser, Mini Bishal OS">
+<link rel="icon" href="assets/logo.svg">
+<style>
+body{margin:0;background:#05070d;color:#e2e8f0;font-family:Inter,system-ui,sans-serif}
+header{display:flex;align-items:center;gap:14px;padding:14px 20px;border-bottom:1px solid #1e293b}
+header b{font-size:18px}header span{color:#94a3b8;font-size:13px}
+header a{margin-left:auto;color:#38bdf8;text-decoration:none;font-weight:600}
+#screen-wrap{display:grid;place-items:center;padding:18px}
+#screen{background:#000;border:1px solid #1e293b;border-radius:8px;overflow:hidden;max-width:100%}
+#screen canvas{max-width:100%}
+#status{text-align:center;color:#94a3b8;padding:0 20px 22px;font-size:14px;line-height:1.6}
+button{background:#2563eb;color:#fff;border:0;padding:10px 22px;border-radius:8px;font-weight:700;cursor:pointer}
+</style></head>
+<body>
+<header><b>Mini Bishal OS</b><span>Real Linux kernel, booting in your browser</span>
+<a href="index.html">bishal-os</a></header>
+<div id="screen-wrap"><div id="screen"></div></div>
+<p id="status">Yo dummy haina — real Linux boot huncha, real terminal command chalcha.<br>
+Sano web edition ho, full Bishal OS download page bata paucha.<br><br>
+<button id="boot-btn">Boot Mini Bishal OS</button></p>
+<script src="https://cdn.jsdelivr.net/npm/v86@0.5.424/build/libv86.js"></script>
+<script>
+document.getElementById("boot-btn").onclick=function(){
+  this.disabled=true;this.textContent="Booting...";
+  document.getElementById("status").firstChild.textContent="Booting real Linux... 15-40 second lagna sakcha. ";
+  new V86({
+    wasm_path:"https://cdn.jsdelivr.net/npm/v86@0.5.424/build/v86.wasm",
+    memory_size:256*1024*1024,
+    vga_memory_size:8*1024*1024,
+    screen_container:document.getElementById("screen"),
+    bios:{url:"https://raw.githubusercontent.com/copy/v86/master/bios/seabios.bin"},
+    vga_bios:{url:"https://raw.githubusercontent.com/copy/v86/master/bios/vgabios.bin"},
+    cdrom:{url:"https://k.copy.sh/linux4.iso"},
+    autostart:true
+  });
+};
+</script>
+</body></html>
