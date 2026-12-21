@@ -21,7 +21,7 @@
 <link rel="preconnect" href="https://raw.githubusercontent.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 <style>.icon{width:19px;height:19px;flex:none}.icon-sm{width:15px;height:15px}</style>
-<link rel="stylesheet" href="styles.css?v=20261221g">
+<link rel="stylesheet" href="styles.css?v=20261221h">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"SoftwareApplication","name":"Bishal OS","operatingSystem":"Linux","applicationCategory":"OperatingSystem","softwareVersion":"1.0 Sagarmatha","url":"https://mrbishalbaniya.github.io/bishal-os/","downloadUrl":"https://github.com/mrbishalbaniya/bishal-os","author":{"@type":"Person","name":"Bishal Baniya"}}
 </script>
@@ -525,13 +525,14 @@ bishal-theme list</code></pre>
     </div>
   </div>
 </footer>
-<script src="app.js?v=20261221g" defer></script>
+<script src="app.js?v=20261221h" defer></script>
 <script data-drawer>
 /* Side drawer menu: built from the existing nav links */
 (function () {
   var toggle = document.getElementById("navToggle");
   var nav = document.getElementById("siteNav");
   if (!toggle || !nav) return;
+  if (document.querySelector(".drawer")) return; /* inline copy already built it */
   var icons = { Features: "i-sparkles", Editions: "i-layers", Download: "i-download",
     Docs: "i-book", Documentation: "i-book", Status: "i-shield" };
   var prefix = location.pathname.indexOf("/guide/") !== -1 ? "../" : "";

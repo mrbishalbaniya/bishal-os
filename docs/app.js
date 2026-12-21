@@ -157,6 +157,7 @@
   var toggle = document.getElementById("navToggle");
   var nav = document.getElementById("siteNav");
   if (!toggle || !nav) return;
+  if (document.querySelector(".drawer")) return; /* inline copy already built it */
   var icons = { Features: "i-sparkles", Editions: "i-layers", Download: "i-download",
     Docs: "i-book", Documentation: "i-book", Status: "i-shield" };
   var prefix = location.pathname.indexOf("/guide/") !== -1 ? "../" : "";
