@@ -45,9 +45,32 @@ body{background:#05070d;color:#e2e8f0;overflow:hidden;height:100dvh}
 #start-menu button:hover{background:rgba(56,189,248,.14)}
 #start-menu svg{width:19px;height:19px;color:#7dd3fc}
 .hint{position:absolute;left:50%;bottom:84px;transform:translateX(-50%);background:rgba(5,8,16,.65);padding:7px 14px;border-radius:999px;font-size:12px;backdrop-filter:blur(10px);white-space:nowrap}
+#boot{position:fixed;inset:0;background:#04060c;z-index:200;display:grid;place-items:center;text-align:center;transition:opacity .6s}
+#boot.gone{opacity:0;pointer-events:none}
+.boot-logo{font-size:34px;font-weight:900;letter-spacing:.04em}
+.boot-bar{width:210px;height:5px;background:rgba(255,255,255,.12);border-radius:99px;margin:22px auto 0;overflow:hidden}
+.boot-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#38bdf8,#818cf8);animation:boot 2.2s ease forwards}
+@keyframes boot{to{width:100%}}
+#login{position:fixed;inset:0;z-index:190;display:none;place-items:center;background:rgba(4,6,12,.45);backdrop-filter:blur(18px)}
+#login.show{display:grid}
+.login-card{text-align:center;background:rgba(10,15,28,.85);border:1px solid rgba(255,255,255,.15);border-radius:22px;padding:34px 40px}
+.avatar{width:84px;height:84px;border-radius:50%;margin:0 auto 14px;background:linear-gradient(145deg,#38bdf8,#6366f1);display:grid;place-items:center;font-size:34px;font-weight:900}
+.win.maxed{left:0!important;top:38px!important;width:100%!important}
+.win.maxed .win-body{max-height:calc(100dvh - 170px)}
+#ctx{position:absolute;z-index:80;width:190px;background:rgba(10,15,28,.95);border:1px solid rgba(255,255,255,.15);border-radius:12px;padding:6px;display:none}
+#ctx button{display:block;width:100%;text-align:left;background:none;border:0;color:#e2e8f0;padding:9px 11px;border-radius:8px;cursor:pointer;font-size:13px}
+#ctx button:hover{background:rgba(56,189,248,.15)}
+textarea.notes{width:100%;min-height:190px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:10px;color:#e2e8f0;padding:12px;font-size:14px;resize:vertical}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center;font-size:13px}
+.cal b{color:#7dd3fc;padding:6px 0}.cal span{padding:7px 0;border-radius:8px;background:rgba(255,255,255,.04)}
+.cal span.today{background:#2563eb;font-weight:800}
 @media(max-width:640px){.hint{display:none}.dock-btn{width:44px;height:44px}}
 </style></head>
 <body>
+<div id="boot"><div><div class="boot-logo">BISHAL OS</div><p style="color:#94a3b8;margin-top:6px">Sagarmatha</p><div class="boot-bar"><i></i></div></div></div>
+<div id="login"><div class="login-card"><div class="avatar">B</div><h2>Bishal</h2>
+<p style="color:#94a3b8;margin:8px 0 18px">Dummy login — password chaina</p>
+<button class="btn" id="login-btn" style="padding:12px 34px">Log In</button></div></div>
 <div id="desktop">
   <div id="topbar"><b>Bishal OS</b><span>Demo</span><span class="sp"></span><span id="clock"></span><a id="back" href="index.html">Exit demo</a></div>
 
@@ -100,6 +123,16 @@ body{background:#05070d;color:#e2e8f0;overflow:hidden;height:100dvh}
     <div class="win-body"><div id="calc-out">0</div><div class="calc" id="calc"></div></div>
   </section>
 
+  <section class="win" id="win-notes" style="left:26%;top:15%">
+    <div class="win-head"><button class="dot close" data-close="win-notes"></button><button class="dot min" data-min="win-notes"></button><button class="dot max"></button><span class="win-title">Notes</span></div>
+    <div class="win-body"><textarea class="notes" id="notes" placeholder="Yaha lekha... auto save huncha"></textarea>
+    <p id="notes-msg" style="color:#94a3b8;margin-top:8px;font-size:12px">Saved locally in your browser.</p></div>
+  </section>
+  <section class="win" id="win-calendar" style="left:24%;top:13%;width:min(430px,92vw)">
+    <div class="win-head"><button class="dot close" data-close="win-calendar"></button><button class="dot min" data-min="win-calendar"></button><button class="dot max"></button><span class="win-title">Calendar</span></div>
+    <div class="win-body"><h3 id="cal-title" style="margin-bottom:12px"></h3><div class="cal" id="cal"></div></div>
+  </section>
+  <div id="ctx"></div>
   <div id="start-menu"></div>
   <div class="hint">Dock bata app khola · Window drag gara · Terminal ma "help" type gara</div>
   <nav id="dock" aria-label="Dock"></nav>
@@ -112,8 +145,10 @@ files:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="
 browser:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20 15 15 0 0 1 0-20Z"/></svg>',
 settings:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.2 2.2M16.9 16.9l2.2 2.2M19.1 4.9l-2.2 2.2M7.1 16.9l-2.2 2.2"/></svg>',
 calc:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M8 6h8M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01"/></svg>',
+notes:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',
+calendar:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>',
 about:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>'};
-const APPS=[["start","Start",null],["about","Welcome","win-about"],["terminal","Terminal","win-terminal"],["files","Files","win-files"],["browser","Browser","win-browser"],["calc","Calculator","win-calc"],["settings","Settings","win-settings"]];
+const APPS=[["start","Start",null],["about","Welcome","win-about"],["terminal","Terminal","win-terminal"],["files","Files","win-files"],["browser","Browser","win-browser"],["calc","Calculator","win-calc"],["notes","Notes","win-notes"],["calendar","Calendar","win-calendar"],["settings","Settings","win-settings"]];
 let z=10;
 function openWin(id){const w=document.getElementById(id);w.classList.add("open");w.style.zIndex=++z;
   if(id==="win-terminal")setTimeout(()=>document.getElementById("term-in").focus(),60)}
@@ -166,5 +201,27 @@ let expr="";const cout=document.getElementById("calc-out"),calc=document.getElem
 "789/456*123-0.=+C".split("").forEach(k=>{const b=document.createElement("button");b.textContent=k;
   b.onclick=()=>{if(k==="C")expr="";else if(k==="="){try{expr=String(Function("return ("+expr+")")())}catch(err){expr="Error"}}
     else expr=(expr==="Error"?"":expr)+k;cout.textContent=expr||"0"};calc.appendChild(b)});
-openWin("win-about");
+document.querySelectorAll(".dot.max").forEach(b=>b.onclick=()=>b.closest(".win").classList.toggle("maxed"));
+const notes=document.getElementById("notes");
+notes.value=localStorage.getItem("bishal-demo-notes")||"";
+notes.addEventListener("input",()=>{localStorage.setItem("bishal-demo-notes",notes.value);
+  document.getElementById("notes-msg").textContent="Saved "+new Date().toLocaleTimeString()});
+(function(){const now=new Date(),y=now.getFullYear(),m=now.getMonth();
+  document.getElementById("cal-title").textContent=now.toLocaleString([],{month:"long",year:"numeric"});
+  const cal=document.getElementById("cal");
+  ["Su","Mo","Tu","We","Th","Fr","Sa"].forEach(d=>cal.innerHTML+="<b>"+d+"</b>");
+  const first=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate();
+  for(let i=0;i<first;i++)cal.innerHTML+="<span></span>";
+  for(let d=1;d<=days;d++)cal.innerHTML+='<span class="'+(d===now.getDate()?"today":"")+'">'+d+"</span>"})();
+const ctx=document.getElementById("ctx");
+document.getElementById("desktop").addEventListener("contextmenu",e=>{
+  if(e.target.closest(".win,#dock,#topbar"))return;e.preventDefault();
+  ctx.innerHTML='<button data-open="win-settings">Change Wallpaper</button><button data-open="win-terminal">Open Terminal</button><button data-open="win-about">About Bishal OS</button>';
+  ctx.style.left=Math.min(e.clientX,innerWidth-200)+"px";ctx.style.top=Math.min(e.clientY,innerHeight-150)+"px";
+  ctx.style.display="block"});
+document.addEventListener("click",()=>ctx.style.display="none");
+setTimeout(()=>{document.getElementById("boot").classList.add("gone");
+  document.getElementById("login").classList.add("show")},2350);
+document.getElementById("login-btn").onclick=()=>{
+  document.getElementById("login").classList.remove("show");openWin("win-about")};
 </script></body></html>
