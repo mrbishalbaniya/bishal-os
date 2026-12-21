@@ -686,3 +686,33 @@ input[type="search"]:focus{border-color:#38bdf8;box-shadow:0 0 0 4px rgba(56,189
 .pref-drawer{display:flex;width:100%}
 .pref-drawer .pref-btn{flex:1;padding:12px}
 @media(max-width:1020px){.nav-actions .pref-btns{display:none}}
+
+/* Light mode — full pass */
+:root[data-theme="light"]{--cyan:#0284c7;--teal:#0d9488;--orange:#ea580c;--green:#059669}
+:root[data-theme="light"] .gradient-text{background:linear-gradient(95deg,#0369a1,#0284c7 35%,#0d9488 65%,#ea580c);
+  -webkit-background-clip:text;background-clip:text}
+:root[data-theme="light"] .hero-grid-bg{background-image:linear-gradient(rgba(10,30,60,.06) 1px,transparent 1px),
+  linear-gradient(90deg,rgba(10,30,60,.06) 1px,transparent 1px)}
+:root[data-theme="light"] body::after{opacity:.015}
+:root[data-theme="light"] .bento-card,:root[data-theme="light"] .edition-card,
+:root[data-theme="light"] .doc-card,:root[data-theme="light"] .gate-card,
+:root[data-theme="light"] .faq details,:root[data-theme="light"] .card{
+  background:#fff;border-color:rgba(10,20,40,.1);box-shadow:0 10px 30px rgba(30,50,90,.08)}
+:root[data-theme="light"] .drawer{background:rgba(255,255,255,.98)!important;color:#0b1220!important}
+:root[data-theme="light"] .drawer-nav a{color:#0b1220!important}
+:root[data-theme="light"] .drawer-backdrop{background:rgba(30,45,75,.35)!important}
+:root[data-theme="light"] .hash code{background:#eef2f8;color:#0b1220}
+:root[data-theme="light"] .footer-wordmark{background:linear-gradient(180deg,rgba(10,25,50,.16),rgba(10,25,50,.02));
+  -webkit-background-clip:text;background-clip:text}
+:root[data-theme="light"] ::-webkit-scrollbar-track{background:#eef2f8}
+:root[data-theme="light"] ::-webkit-scrollbar-thumb{background:#b9c7dc;border-color:#eef2f8}
+:root[data-theme="light"] .rail-btn,:root[data-theme="light"] #to-top{
+  background:rgba(255,255,255,.9);color:#0b1220;border-color:rgba(10,20,40,.15)}
+:root[data-theme="light"] #toast{background:#0b1220;color:#f5f7fb}
+:root[data-theme="light"] .section-head .eyebrow,:root[data-theme="light"] .eyebrow{color:#0284c7}
+:root[data-theme="light"] code{background:rgba(2,132,199,.1)}
+:root[data-theme="light"] .marquee{color:#4b5a70}
+:root[data-theme="light"] input,:root[data-theme="light"] .search-input{
+  background:#fff!important;color:#0b1220!important;border-color:rgba(10,20,40,.15)!important}
+:root[data-theme="light"] table th{background:#eef2f8}
+:root[data-theme="light"] .sidebar a.active{background:rgba(2,132,199,.12)}
