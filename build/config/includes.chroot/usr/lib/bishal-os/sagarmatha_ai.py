@@ -953,6 +953,119 @@ def transcribe(wav, lang="ne"):
     audit({"event": "transcribe", "lang": lang, "chars": len(text)})
     return {"lang": lang, "text": text}
 
+# ------------------------------------------------------- engines + wizard
+# Vendored engine binaries are NOT in Debian Bookworm and NOT bundled
+# yet: CI builds them from pinned sources (scripts/build-engines.sh,
+# docs/engineering/AI-ENGINES.md) into /usr/lib/bishal-os/engines/.
+# Until that artifact lands in an ISO, engine_status() reports the
+# honest truth and chat/voice keep their honest errors.
+ENGINES = [
+    {"id": "llama-server", "role": "chat inference",
+     "source": "ggml-org/llama.cpp v1.2.0", "licence": "MIT",
+     "build": "scripts/build-llama.sh"},
+    {"id": "whisper-cli", "role": "speech-to-text (Nepali ASR)",
+     "source": "ggml-org/whisper.cpp v1.9.6", "licence": "MIT",
+     "build": "scripts/build-whisper.sh"},
+    {"id": "piper", "role": "text-to-speech (Nepali voice)",
+     "source": "pinned prebuilt tarball 2023.11.14-2",
+     "licence": "see docs/engineering/AI-ENGINES.md",
+     "build": "scripts/fetch-piper.sh"},
+]
+ENGINE_DIR = os.environ.get("SAGARMATHA_ENGINES",
+                            "/usr/lib/bishal-os/engines")
+
+def engine_path(engine_id):
+    vendored = os.path.join(ENGINE_DIR, engine_id)
+    if os.path.isfile(vendored) and os.access(vendored, os.X_OK):
+        return vendored
+    return shutil.which(engine_id)
+
+def engine_status():
+    return [{"id": e["id"], "role": e["role"], "source": e["source"],
+             "licence": e["licence"], "build": e["build"],
+             "installed": bool(engine_path(e["id"])),
+             "path": engine_path(e["id"])} for e in ENGINES]
+
+def chat_model_installed(model_id):
+    ai = _phase1()
+    if ai is None:
+        return False
+    return os.path.isfile(os.path.join(ai.MODEL_DIR, model_id + ".gguf"))
+
+def wizard_catalogue():
+    """Unified first-run download list: chat + voice models.
+    Only pinned (url+sha256) models are offered; sizes/licences shown
+    so the user chooses with eyes open. Nothing downloads by itself."""
+    items = []
+    ai = _phase1()
+    if ai:
+        for m in ai.MODELS:
+            if m["url"] and m["sha256"]:
+                items.append({
+                    "id": m["id"], "kind": "chat",
+                    "label": f"Chat model {m['id']} ({m['tier']})",
+                    "size_mb": m["approx_mb"], "licence": m["licence"],
+                    "installed": chat_model_installed(m["id"]),
+                    "recommended": m["tier"] == "small"})
+    for m in VOICE_MODELS:
+        items.append({
+            "id": m["id"], "kind": m["kind"],
+            "label": ("Nepali voice (speak)" if m["kind"] == "tts"
+                      else "Nepali ears (listen)"),
+            "size_mb": round(m["size"] / 1e6), "licence": m["license"],
+            "installed": os.path.isfile(voice_model_path(m["id"])),
+            "recommended": m["id"] in ("piper-ne-chitwan-medium",
+                                       "ngo-nepali-asr-v2-q4_k")})
+    return items
+
+def _wizard_state_path():
+    return os.path.join(data_dir(), "wizard.json")
+
+def wizard_state():
+    try:
+        return json.load(open(_wizard_state_path(), encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+
+def wizard_mark(**kw):
+    state = {**wizard_state(), **kw, "ts": int(time.time())}
+    with open(_wizard_state_path(), "w", encoding="utf-8") as f:
+        json.dump(state, f)
+    return state
+
+def wizard_needed():
+    """First run = no chat model downloaded and wizard not dismissed.
+    Tools/diagnose work without any model, so skipping is fine."""
+    if wizard_state().get("dismissed"):
+        return False
+    return not any(i["installed"] for i in wizard_catalogue()
+                   if i["kind"] == "chat")
+
+def wizard_download(model_id, accept_licence=False):
+    """Download one catalogue model with sha256 verification.
+    Licence acceptance is explicit, mirroring the CLI."""
+    item = next((i for i in wizard_catalogue() if i["id"] == model_id),
+                None)
+    if item is None:
+        raise ToolError(f"unknown model: {model_id}")
+    if item["installed"]:
+        return {"model": model_id, "already": True}
+    if not accept_licence:
+        raise ToolError(
+            f"licence {item['licence']}: accept it to download "
+            f"{model_id} ({item['size_mb']} MB)")
+    audit({"event": "wizard_download", "model": model_id})
+    if item["kind"] == "chat":
+        ai = _phase1()
+        m = next(x for x in ai.MODELS if x["id"] == model_id)
+        try:
+            dest = ai.download(m, accept_licence=True)
+        except SystemExit as e:
+            raise ToolError(str(e))
+        return {"model": model_id, "path": dest}
+    return download_voice_model(model_id)
+
+
 def status():
     ai = _phase1()
     return {
@@ -963,6 +1076,8 @@ def status():
                     "pinned": bool(m["url"] and m["sha256"])}
                    for m in ai.MODELS] if ai else [],
         "speech": speech_status(),
+        "engines": engine_status(),
+        "wizard_needed": wizard_needed(),
         "gui": "GTK3 window (sagarmatha-ai-gui) + CLI",
         "inference": "local llama-server on 127.0.0.1 when engine "
                      "build + model download are done; otherwise "

@@ -104,7 +104,7 @@ def test_artist_polish():
 
 def test_plus_gui():
     assert gui.PLUS_BUTTONS == ("Files", "Index", "Web", "Artifacts",
-                                "Prompts", "Profile")
+                                "Prompts", "Profile", "Models")
     hits = [{"cite": 1, "source": "/tmp/a.md", "lines": "1-3",
              "snippet": "namaste"}]
     assert "[1] /tmp/a.md:1-3" in gui.format_rag_hits(hits)
@@ -125,4 +125,14 @@ def test_plus_gui():
                    "on_profile", "ToggleButton(label=\"Web\")",
                    "set_active(False)", "plus.web_search(text, online=True)",
                    "FlowBox", "plus-on"):
+        assert needle in src, needle
+
+def test_first_run_wizard():
+    plan = gui.wizard_plan(gui.ai.wizard_catalogue())
+    assert plan and all(len(r) == 6 for r in plan)
+    assert gui.wizard_total_mb(plan, [plan[0][0]]) == plan[0][2]
+    src = open(os.path.join(lib, "sagarmatha_ai_gui.py")).read()
+    for needle in ("on_wizard", "wizard_needed", "wizard_download",
+                   "accept_licence=True", "I accept the licences",
+                   '"Models", on_wizard', "GLib.idle_add(on_wizard)"):
         assert needle in src, needle

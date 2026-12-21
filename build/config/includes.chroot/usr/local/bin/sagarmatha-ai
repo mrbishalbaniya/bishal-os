@@ -184,6 +184,15 @@ def main(a):
                       f"{pl['desc']} tools={','.join(pl['tools'])}")
     elif cmd == "plus":
         print(json.dumps(plus.plus_status(), indent=2, ensure_ascii=False))
+    elif cmd == "models":
+        print(json.dumps({"engines": ai.engine_status(),
+                          "wizard_needed": ai.wizard_needed(),
+                          "catalogue": ai.wizard_catalogue()},
+                         indent=2, ensure_ascii=False))
+    elif cmd == "download" and rest:
+        print(json.dumps(ai.wizard_download(
+            rest[0], accept_licence="--accept-licence" in rest),
+            ensure_ascii=False))
     elif cmd == "nepali" and rest:
         text = " ".join(rest)
         print(ai.detect_lang(text), ai.roman_to_devanagari(text))
@@ -193,7 +202,8 @@ def main(a):
               "diagnose | chat [--remember] <words...> | memory ... | "
               "knowledge ... | voice ... | rag ... | web [--online] <q> | "
               "vision <img> | run --yes <python> | artifact ... | "
-              "prompt ... | profile ... | plugin ... | plus | nepali <text>")
+              "prompt ... | profile ... | plugin ... | plus | models | "
+              "download <id> --accept-licence | nepali <text>")
         return 1 if cmd not in ("-h", "--help") else 0
     return 0
 

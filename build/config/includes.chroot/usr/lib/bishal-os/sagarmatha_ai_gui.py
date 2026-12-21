@@ -137,7 +137,8 @@ def context_label(messages, model=None):
 
 
 
-PLUS_BUTTONS = ("Files", "Index", "Web", "Artifacts", "Prompts", "Profile")
+PLUS_BUTTONS = ("Files", "Index", "Web", "Artifacts", "Prompts",
+                "Profile", "Models")
 
 
 def format_rag_hits(hits, stats=None):
@@ -172,6 +173,17 @@ def web_context(hits):
         for h in hits) + "\n"
 
 # ------------------------------------------------------------------ GUI
+def wizard_plan(catalogue):
+    """First-run wizard rows: (id, label, size_mb, licence, installed,
+    recommended). Pure so it is testable without GTK."""
+    return [(i["id"], i["label"], i["size_mb"], i["licence"],
+             bool(i["installed"]), bool(i.get("recommended")))
+            for i in catalogue]
+
+def wizard_total_mb(plan, selected_ids):
+    return sum(row[2] for row in plan if row[0] in selected_ids)
+
+
 def mountain_points(width, height):
     """Subtle Himalaya mark: three peaks + sun, as fractions of box."""
     peaks = [(0.02, 0.92), (0.30, 0.28), (0.46, 0.66), (0.62, 0.12),
@@ -779,6 +791,79 @@ def build_window(Gtk, GLib):
                 append("error", format_error(exc))
         dlg.destroy()
 
+    def on_wizard(_w=None):
+        """First-run model download wizard. Nothing downloads until
+        the user ticks models, accepts licences and presses Download;
+        Skip dismisses it (tools work without models)."""
+        dlg, box = _dialog("Models")
+        box.pack_start(_label(
+            Gtk, "Download models once, then Sagarmatha AI works "
+                 "offline. Chat needs a chat model + the llama-server "
+                 "engine (see status).", "body"), False, False, 0)
+        plan = wizard_plan(ai.wizard_catalogue())
+        checks = {}
+        for mid, label, size_mb, licence, installed, rec in plan:
+            text = f"{label} — {size_mb} MB · {licence}"
+            if installed:
+                text += " · installed"
+            elif rec:
+                text += " · recommended"
+            chk = Gtk.CheckButton(label=text)
+            chk.set_active(rec and not installed)
+            chk.set_sensitive(not installed)
+            checks[mid] = chk
+            box.pack_start(chk, False, False, 0)
+        accept = Gtk.CheckButton(
+            label="I accept the licences shown above")
+        box.pack_start(accept, False, False, 0)
+        note = _label(Gtk, "", "muted")
+        box.pack_start(note, False, False, 0)
+        dlg.add_buttons("Skip", Gtk.ResponseType.CANCEL,
+                        "Download", Gtk.ResponseType.OK)
+        while True:
+            resp = dlg.run()
+            if resp != Gtk.ResponseType.OK:
+                ai.wizard_mark(dismissed=True)
+                break
+            selected = [m for m, c in checks.items() if c.get_active()]
+            if not selected:
+                note.set_text("Tick at least one model, or Skip.")
+                continue
+            if not accept.get_active():
+                note.set_text("Accept the licences to download.")
+                continue
+            total = wizard_total_mb(plan, selected)
+            note.set_text(f"Downloading {len(selected)} model(s), "
+                          f"~{total} MB…")
+            dlg.set_sensitive(False)
+            def job(ids=selected):
+                done = []
+                for mid in ids:
+                    done.append(ai.wizard_download(
+                        mid, accept_licence=True)["model"])
+                return done
+            def finish(done):
+                ai.wizard_mark(dismissed=True, downloaded=done)
+                append("assistant", "Downloaded: " + ", ".join(done)
+                       + ". Restart the engine service if chat still "
+                         "reports it unreachable.")
+                refresh_status()
+                dlg.destroy()
+            def fail(exc):
+                dlg.set_sensitive(True)
+                note.set_text(format_error(exc))
+            def run():
+                try:
+                    done = job()
+                except Exception as exc:  # honest error, wizard stays
+                    GLib.idle_add(fail, exc)
+                else:
+                    GLib.idle_add(finish, done)
+            threading.Thread(target=run, daemon=True).start()
+            return
+        dlg.destroy()
+
+
     def pill(label, handler):
         btn = Gtk.Button(label=label)
         btn.get_style_context().add_class("ghost")
@@ -802,7 +887,8 @@ def build_window(Gtk, GLib):
     for label, handler in [("Files", on_files), ("Index", on_index),
                            ("Artifacts", on_artifacts),
                            ("Prompts", on_prompts),
-                           ("Profile", on_profile)]:
+                           ("Profile", on_profile),
+                           ("Models", on_wizard)]:
         plus_row.add(pill(label, handler))
     web_btn = Gtk.ToggleButton(label="Web")
     web_btn.get_style_context().add_class("ghost")
@@ -845,6 +931,8 @@ def build_window(Gtk, GLib):
     win.connect("key-press-event", on_key)
 
     refresh_status()
+    if ai.wizard_needed():
+        GLib.idle_add(on_wizard)
     chats = ai.chat_list()
     if chats:
         refresh_list(chats[0]["id"]); load_chat(chats[0]["id"])
