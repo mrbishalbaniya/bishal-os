@@ -92,6 +92,27 @@ async function bootOS(){
   patch("[Settings]","[Settings]");
   patch("KolibriOS","BishalOS ");
   patch("KOLIBRI","BISHAL ");
+  patch("Help                      /sys/docpack","Bishal OS Help            /sys/docpack");
+  patch("Run application           /sys/run","Run                       /sys/run");
+  patch("Shutdown                  /sys/end","Shutdown Bishal OS        /sys/end");
+  patch("Data processing","Office         ");
+  patch("Development","Developer  ");
+  patch("Multimedia","Media     ");
+  patch("Emulators","Emulator ");
+  patch("Graphics","Photos  ");
+  patch("Network","Internet");
+  patch("System","Settings");
+  patch("Other","More ");
+  patch("Demos","Fun  ");
+  patch("name=SNAKE","name=SNAKE");
+  patch("name=MINE","name=MINE");
+  patch("name=RDSAVE","name=SAVE  ");
+  patch("[IRC]","[Chat]");
+  patch("[Board]","[Board]");
+  patch("[KGB]","[Paint]");
+  patch("[CPUid]","[System]");
+  patch("[Calc]","[Calc]");
+  patch("path=file managers/eolite","path=file managers/eolite");
   new V86({
     wasm_path:"https://cdn.jsdelivr.net/npm/v86@0.5.424/build/v86.wasm",
     memory_size:128*1024*1024,
