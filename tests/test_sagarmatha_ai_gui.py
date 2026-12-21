@@ -54,3 +54,33 @@ def test_responsive_layout():
     assert gui.layout_mode(760) == "wide"
     src = open(os.path.join(lib, "sagarmatha_ai_gui.py")).read()
     assert "size-allocate" in src and "border-radius: 16px" in src
+
+def test_chat_history_store():
+    cid = gui.ai.chat_create(model="qwen2.5-0.5b")
+    gui.ai.chat_add_message(cid, "user", "Namaste, disk?")
+    gui.ai.chat_add_message(cid, "assistant", "Answer **bold**")
+    msgs = gui.ai.chat_messages(cid)
+    assert [m["role"] for m in msgs] == ["user", "assistant"]
+    assert any(c["id"] == cid and c["title"].startswith("Namaste")
+               for c in gui.ai.chat_list())
+    md = gui.ai.chat_export_markdown(cid)
+    assert "**You:**" in md and "Answer **bold**" in md
+    assert gui.ai.chat_delete(cid) == 1
+    assert gui.ai.chat_messages(cid) == []
+
+def test_markdown_and_tokens():
+    segs = gui.parse_markdown("# Hi\nUse `ls` and **bold**\n```\ncode\n```")
+    kinds = [k for k, _ in segs]
+    assert "heading" in kinds and "inline_code" in kinds
+    assert "bold" in kinds and "code" in kinds
+    assert gui.ai.estimate_tokens("x" * 40) == 10
+    assert "est." in gui.context_label([{"text": "hello"}], "qwen2.5-0.5b")
+    assert "".join(gui.ai.chunk_text("abcdef", 2)) == "abcdef"
+    assert gui.SHORTCUTS["ctrl+n"] == "new_chat"
+
+def test_gui_feature_source():
+    src = open(os.path.join(lib, "sagarmatha_ai_gui.py")).read()
+    for needle in ("New chat", "Delete chat", "ComboBoxText", "Regenerate",
+                   "Export", "Attach", "Stop", "key-press-event",
+                   "chunk_text", "Clipboard"):
+        assert needle in src, needle

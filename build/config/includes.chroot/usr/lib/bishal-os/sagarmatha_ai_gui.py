@@ -13,6 +13,7 @@ main()/build_window() only.
 """
 import json
 import os
+import re
 import sys
 import threading
 
@@ -82,6 +83,57 @@ def format_memory(rows):
 def tool_lines(catalogue):
     return [t['id'] for t in catalogue]
 
+def parse_markdown(text):
+    """Split markdown into (kind, text) segments for GTK tags.
+    Kinds: code (fenced), heading, bold, inline_code, plain."""
+    segs, buf = [], []
+    def flush():
+        if buf:
+            segs.append(("plain", "\n".join(buf))); buf.clear()
+    in_code, code = False, []
+    for line in text.split("\n"):
+        if line.strip().startswith("```"):
+            if in_code:
+                segs.append(("code", "\n".join(code) + "\n")); code = []
+                in_code = False
+            else:
+                flush(); in_code = True
+            continue
+        if in_code:
+            code.append(line); continue
+        m = re.match(r"#{1,3}\s+(.*)", line)
+        if m:
+            flush(); segs.append(("heading", m.group(1) + "\n")); continue
+        buf.append(line)
+    if in_code and code:
+        segs.append(("code", "\n".join(code) + "\n"))
+    flush()
+    out = []
+    for kind, chunk in segs:
+        if kind != "plain":
+            out.append((kind, chunk)); continue
+        for part in re.split(r"(\*\*[^*]+\*\*|`[^`]+`)", chunk):
+            if not part:
+                continue
+            if part.startswith("**") and part.endswith("**"):
+                out.append(("bold", part[2:-2]))
+            elif part.startswith("`") and part.endswith("`"):
+                out.append(("inline_code", part[1:-1]))
+            else:
+                out.append(("plain", part))
+    return out
+
+
+SHORTCUTS = {"ctrl+n": "new_chat", "ctrl+e": "export",
+             "ctrl+l": "focus_input", "ctrl+shift+c": "copy",
+             "ctrl+r": "regenerate"}
+
+
+def context_label(messages, model=None):
+    """Honest token/context indicator (estimate, labelled as such)."""
+    total = sum(ai.estimate_tokens(m.get("text", "")) for m in messages)
+    return f"~{total} tokens (est.)" + (f" · {model}" if model else "")
+
 
 # ------------------------------------------------------------------ GUI
 def layout_mode(width):
@@ -124,6 +176,9 @@ button.send:disabled { background-color: #6b4a2c; color: #cbb49c; }
 checkbutton { color: #a9bcd8; font-size: 12px; }
 separator { background-color: #1e2c49; min-height: 1px; }
 scrollbar { background-color: transparent; border: none; }
+.chatrow { padding: 8px 10px; border-radius: 10px; }
+row:selected { background-color: #1b2c4d; border-radius: 10px; }
+combobox { color: #dbe6f5; }
 scrollbar slider { background-color: #2a3d63; border-radius: 999px;
                    min-width: 6px; min-height: 6px; }
 """
@@ -152,237 +207,363 @@ def _label(Gtk, text, cls=None, wrap=True, selectable=False):
 
 
 def build_window(Gtk, GLib):
+    from gi.repository import Gdk
     win = Gtk.Window(title="Sagarmatha AI \u2014 Bishal OS")
-    win.set_default_size(1040, 680)
+    win.set_default_size(1100, 700)
     win.set_size_request(420, 480)
     win.connect("destroy", Gtk.main_quit)
-
     provider = Gtk.CssProvider()
     provider.load_from_data(CSS)
     Gtk.StyleContext.add_provider_for_screen(
         win.get_screen(), provider,
         Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
-
-    header = Gtk.HeaderBar(title="Sagarmatha AI",
-                           subtitle=None)
+    header = Gtk.HeaderBar(title="Sagarmatha AI")
     header.set_show_close_button(True)
     win.set_titlebar(header)
-
     root = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=0)
     win.add(root)
 
-    # --- sidebar: brand + status card + tools card
-    side = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14)
+    state = {"chat_id": None, "busy": False, "cancel": False,
+             "last_answer": "", "last_prompt": "", "attachment": None,
+             "mode": "wide"}
+
+    # --- sidebar: new chat, history, model, status
+    side = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
     side.get_style_context().add_class("sidebar")
-    side.set_size_request(292, -1)
-
-    brand_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
-    mark = _icon(Gtk, ["weather-clear-symbolic", "emblem-favorite-symbolic"], 26)
-    if mark:
-        brand_row.pack_start(mark, False, False, 0)
-    brand_col = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=1)
-    brand_col.pack_start(_label(Gtk, "Sagarmatha AI", "brand", wrap=False),
-                         False, False, 0)
-    brand_row.pack_start(brand_col, True, True, 0)
-    side.pack_start(brand_row, False, False, 0)
-
-    status_card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
-    status_card.get_style_context().add_class("card")
-    status_card.pack_start(_label(Gtk, "Status", "card-title", wrap=False),
-                           False, False, 0)
+    side.set_size_request(280, -1)
+    side.pack_start(_label(Gtk, "Sagarmatha AI", "brand", wrap=False),
+                    False, False, 0)
+    new_btn = Gtk.Button(label="+  New chat")
+    side.pack_start(new_btn, False, False, 0)
+    chat_list = Gtk.ListBox()
+    chat_list.set_selection_mode(Gtk.SelectionMode.SINGLE)
+    list_scroll = Gtk.ScrolledWindow()
+    list_scroll.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
+    list_scroll.add(chat_list)
+    side.pack_start(list_scroll, True, True, 0)
+    del_btn = Gtk.Button(label="Delete chat")
+    side.pack_start(del_btn, False, False, 0)
+    side.pack_start(_label(Gtk, "Model", "card-title", wrap=False),
+                    False, False, 0)
+    model_combo = Gtk.ComboBoxText()
+    side.pack_start(model_combo, False, False, 0)
     status_label = _label(Gtk, "", "body", selectable=True)
-    status_card.pack_start(status_label, False, False, 0)
-    side.pack_start(status_card, False, False, 0)
-
-    tools_card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
-    tools_card.get_style_context().add_class("card")
-    tools_card.pack_start(_label(Gtk, "Tools", "card-title", wrap=False),
-                          False, False, 0)
-    tools_label = _label(Gtk, "", "body")
-    tools_scroll = Gtk.ScrolledWindow()
-    tools_scroll.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
-    tools_scroll.add(tools_label)
-    tools_card.pack_start(tools_scroll, True, True, 0)
-    side.pack_start(tools_card, True, True, 0)
+    side.pack_start(status_label, False, False, 0)
     root.pack_start(side, False, False, 0)
 
-    # sidebar toggle (header) + responsive collapse
-    toggle = Gtk.ToggleButton()
-    ticon = _icon(Gtk, ["sidebar-show-symbolic", "view-sidebar-symbolic",
-                        "open-menu-symbolic"])
-    if ticon:
-        toggle.add(ticon)
-    else:
-        toggle.set_label("Panel")
+    toggle = Gtk.ToggleButton(label="Panel")
     toggle.set_active(True)
-    toggle.set_tooltip_text("Show / hide panel")
     header.pack_start(toggle)
-    state = {"mode": "wide", "user": True}
-
     def apply_layout(width):
         mode = layout_mode(width)
         if mode != state["mode"]:
             state["mode"] = mode
-            show = mode == "wide"
-            side.set_visible(show)
-            toggle.set_active(show)
-    win.connect("size-allocate",
-                lambda _w, alloc: apply_layout(alloc.width))
-    toggle.connect("toggled",
-                   lambda btn: side.set_visible(btn.get_active()))
+            side.set_visible(mode == "wide")
+            toggle.set_active(mode == "wide")
+    win.connect("size-allocate", lambda _w, a: apply_layout(a.width))
+    toggle.connect("toggled", lambda b: side.set_visible(b.get_active()))
 
-    # --- main column
-    main_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14)
-    main_box.set_border_width(20)
+    # --- main
+    main_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
+    main_box.set_border_width(18)
     root.pack_start(main_box, True, True, 0)
-
     history = Gtk.TextView(editable=False, cursor_visible=False,
                            wrap_mode=Gtk.WrapMode.WORD_CHAR)
-    history.set_left_margin(14)
-    history.set_right_margin(14)
-    history.set_top_margin(12)
-    history.set_bottom_margin(12)
-    history.set_pixels_below_lines(4)
+    history.set_left_margin(14); history.set_right_margin(14)
+    history.set_top_margin(12); history.set_bottom_margin(12)
     buf = history.get_buffer()
     tags = {
         "user": buf.create_tag("user", foreground="#ffb26b", weight=700),
         "assistant": buf.create_tag("assistant", foreground="#ffffff",
                                     weight=700),
         "error": buf.create_tag("error", foreground="#ff7a7a", weight=700),
-        "system": buf.create_tag("system", foreground="#8fa3c0", style=2),
         "body": buf.create_tag("body", foreground="#dbe6f5"),
+        "heading": buf.create_tag("heading", foreground="#ffffff",
+                                  weight=800, scale=1.15),
+        "bold": buf.create_tag("bold", foreground="#ffffff", weight=700),
+        "code": buf.create_tag("code", foreground="#9fe8a9",
+                               family="Monospace",
+                               paragraph_background="#0a1424"),
+        "inline_code": buf.create_tag("inline_code", foreground="#9fe8a9",
+                                      family="Monospace"),
     }
     scroll = Gtk.ScrolledWindow()
     scroll.set_policy(Gtk.PolicyType.AUTOMATIC, Gtk.PolicyType.AUTOMATIC)
     scroll.get_style_context().add_class("chat-card")
     scroll.add(history)
     main_box.pack_start(scroll, True, True, 0)
+    token_label = _label(Gtk, "", "muted", wrap=False)
+    main_box.pack_start(token_label, False, False, 0)
 
-    def append(role, text):
-        label = {"user": "You", "assistant": "Sagarmatha AI",
-                 "error": "Sagarmatha AI", "system": "Note"}[role]
-        buf.insert_with_tags(buf.get_end_iter(), label + "\n", tags[role])
-        buf.insert_with_tags(buf.get_end_iter(),
-                             text.rstrip() + "\n\n", tags["body"])
+    def render_markdown(text):
+        for kind, chunk in parse_markdown(text):
+            tag = tags.get(kind, tags["body"])
+            buf.insert_with_tags(buf.get_end_iter(), chunk, tag)
+        buf.insert(buf.get_end_iter(), "\n\n")
         mark = buf.create_mark(None, buf.get_end_iter(), False)
         history.scroll_to_mark(mark, 0.0, False, 0.0, 1.0)
 
+    def append(role, text, stream=False):
+        label = "You" if role == "user" else "Sagarmatha AI"
+        buf.insert_with_tags(buf.get_end_iter(), label + "\n",
+                             tags["error" if role == "error" else role])
+        if stream and role == "assistant":
+            chunks = ai.chunk_text(text)
+            state["cancel"] = False
+            def step(i=[0]):
+                if state["cancel"] or i[0] >= len(chunks):
+                    if i[0] >= len(chunks):
+                        buf.insert(buf.get_end_iter(), "\n\n")
+                    return False
+                buf.insert(buf.get_end_iter(), chunks[i[0]])
+                i[0] += 1
+                return True
+            GLib.timeout_add(18, step)
+        else:
+            render_markdown(text)
+
+    def current_model():
+        return model_combo.get_active_text()
+
+    def refresh_tokens():
+        msgs = ai.chat_messages(state["chat_id"]) if state["chat_id"] else []
+        token_label.set_text(context_label(msgs, current_model()))
+
+    def load_chat(chat_id):
+        state["chat_id"] = chat_id
+        buf.set_text("")
+        for m in ai.chat_messages(chat_id):
+            append(m["role"], m["text"])
+        refresh_tokens()
+
+    def refresh_list(select_id=None):
+        for row in chat_list.get_children():
+            chat_list.remove(row)
+        for c in ai.chat_list():
+            row = Gtk.ListBoxRow()
+            row.chat_id = c["id"]
+            lab = _label(Gtk, c["title"] or "New chat", "body", wrap=False)
+            lab.get_style_context().add_class("chatrow")
+            row.add(lab)
+            chat_list.add(row)
+            if c["id"] == select_id:
+                chat_list.select_row(row)
+        chat_list.show_all()
+
+    def new_chat(_w=None):
+        cid = ai.chat_create(model=current_model())
+        refresh_list(cid)
+        load_chat(cid)
+        append("assistant", "Namaste.")
+    new_btn.connect("clicked", new_chat)
+
+    def on_select(_lb, row):
+        if row is not None and getattr(row, "chat_id", None) != state["chat_id"]:
+            load_chat(row.chat_id)
+    chat_list.connect("row-selected", on_select)
+
+    def on_delete(_w=None):
+        if state["chat_id"]:
+            ai.chat_delete(state["chat_id"])
+            chats = ai.chat_list()
+            if chats:
+                refresh_list(chats[0]["id"]); load_chat(chats[0]["id"])
+            else:
+                new_chat()
+    del_btn.connect("clicked", on_delete)
+
     def refresh_status():
         try:
-            status_label.set_text("\n".join(status_lines(ai.status())))
-            tools_label.set_text("\n".join(
-                tool_lines(ai.tool_catalogue())))
+            st = ai.status()
+            status_label.set_text("\n".join(status_lines(st)))
+            models = [m["id"] for m in st.get("models", []) if m.get("pinned")]
+            model_combo.remove_all()
+            for mid in models:
+                model_combo.append_text(mid)
+            if models:
+                model_combo.set_active(0)
         except Exception as exc:
             status_label.set_text(format_error(exc))
+    model_combo.connect("changed", lambda _c: (
+        ai.chat_set_model(state["chat_id"], current_model())
+        if state["chat_id"] else None, refresh_tokens()))
 
-    busy = {"on": False}
+    def set_busy(on):
+        state["busy"] = on
+        send_btn.set_sensitive(not on)
+        send_btn.set_label("\u2026" if on else "Send")
+        stop_btn.set_sensitive(on)
 
-    def run_async(work, on_done):
-        if busy["on"]:
+    def ask(text, prompt_for_engine=None):
+        if state["busy"] or not text:
             return
-        busy["on"] = True
-        send_btn.set_sensitive(False)
-        send_btn.set_label("\u2026")
-
+        if not state["chat_id"]:
+            new_chat()
+        state["last_prompt"] = text
+        append("user", text)
+        ai.chat_add_message(state["chat_id"], "user", text)
+        refresh_list(state["chat_id"])
+        history_msgs = ai.chat_messages(state["chat_id"])[:-1]
+        remember = remember_check.get_active()
+        model = current_model()
+        set_busy(True); state["cancel"] = False
         def job():
             try:
-                result, error = work(), None
+                out = ai.chat(prompt_for_engine or text,
+                              remember=remember, history=history_msgs,
+                              model=model)
+                result, error = format_chat_result(out), None
             except Exception as exc:
                 result, error = None, exc
-
             def finish():
-                busy["on"] = False
-                send_btn.set_sensitive(True)
-                send_btn.set_label("Send")
-                on_done(result, error)
+                set_busy(False)
+                if state["cancel"]:
+                    append("assistant", "Stopped.")
+                    return False
+                if error:
+                    append("error", format_error(error))
+                    ai.chat_add_message(state["chat_id"], "assistant",
+                                        format_error(error))
+                else:
+                    state["last_answer"] = result
+                    append("assistant", result, stream=True)
+                    ai.chat_add_message(state["chat_id"], "assistant",
+                                        result)
+                refresh_tokens()
                 return False
             GLib.idle_add(finish)
         threading.Thread(target=job, daemon=True).start()
 
-    def on_send(_widget=None):
+    def on_send(_w=None):
         text = entry.get_text().strip()
-        if not text or busy["on"]:
+        if not text:
             return
         entry.set_text("")
-        append("user", text)
-        remember = remember_check.get_active()
-        run_async(lambda: ai.chat(text, remember=remember),
-                  lambda out, err: append(
-                      "error" if err else "assistant",
-                      format_error(err) if err
-                      else format_chat_result(out)))
+        prompt = text
+        if state["attachment"]:
+            name, body = state["attachment"]
+            prompt = f"File {name}:\n{body}\n\n{text}"
+            state["attachment"] = None
+            attach_label.set_text("")
+        ask(text, prompt_for_engine=prompt)
 
-    def on_diagnose(_widget=None):
-        append("system", "Diagnosing\u2026")
-        run_async(ai.diagnose,
-                  lambda rep, err: append(
-                      "error" if err else "assistant",
-                      format_error(err) if err
-                      else format_diagnose(rep)))
+    def on_stop(_w=None):
+        state["cancel"] = True
+        set_busy(False)
 
-    def on_memory(_widget=None):
-        dialog = Gtk.Dialog(title="Memory", transient_for=win, modal=True)
-        dialog.add_buttons("Delete all", 2, "Close", Gtk.ResponseType.CLOSE)
-        view = Gtk.TextView(editable=False,
-                            wrap_mode=Gtk.WrapMode.WORD_CHAR)
-        try:
-            view.get_buffer().set_text(format_memory(ai.memory_list(50)))
-        except Exception as exc:
-            view.get_buffer().set_text(format_error(exc))
-        mscroll = Gtk.ScrolledWindow()
-        mscroll.set_size_request(560, 320)
-        mscroll.add(view)
-        dialog.get_content_area().pack_start(mscroll, True, True, 0)
-        dialog.show_all()
-        if dialog.run() == 2:
-            confirm = Gtk.MessageDialog(
-                transient_for=dialog, modal=True,
-                message_type=Gtk.MessageType.QUESTION,
-                buttons=Gtk.ButtonsType.OK_CANCEL,
-                text="Delete ALL stored memory?")
-            if confirm.run() == Gtk.ResponseType.OK:
-                deleted = ai.memory_delete(all_rows=True)
-                append("system", f"Deleted {deleted} memory rows.")
-            confirm.destroy()
-        dialog.destroy()
+    def on_copy(_w=None):
+        if state["last_answer"]:
+            clip = Gtk.Clipboard.get(Gdk.SELECTION_CLIPBOARD)
+            clip.set_text(state["last_answer"], -1)
 
-    def pill(label, icon_names, handler):
-        btn = Gtk.Button()
-        row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=7)
-        ic = _icon(Gtk, icon_names, 14)
-        if ic:
-            row.pack_start(ic, False, False, 0)
-        row.pack_start(Gtk.Label(label=label), False, False, 0)
-        btn.add(row)
+    def on_regenerate(_w=None):
+        if state["last_prompt"] and not state["busy"]:
+            ask(state["last_prompt"])
+
+    def on_edit(_w=None):
+        if state["last_prompt"]:
+            entry.set_text(state["last_prompt"])
+            entry.grab_focus()
+
+    def on_export(_w=None):
+        if not state["chat_id"]:
+            return
+        dlg = Gtk.FileChooserDialog(title="Export chat", transient_for=win,
+                                    action=Gtk.FileChooserAction.SAVE)
+        dlg.add_buttons("Cancel", Gtk.ResponseType.CANCEL,
+                        "Save", Gtk.ResponseType.OK)
+        dlg.set_current_name("sagarmatha-chat.md")
+        if dlg.run() == Gtk.ResponseType.OK:
+            with open(dlg.get_filename(), "w", encoding="utf-8") as fh:
+                fh.write(ai.chat_export_markdown(state["chat_id"]))
+        dlg.destroy()
+
+    def on_attach(_w=None):
+        dlg = Gtk.FileChooserDialog(title="Attach text file",
+                                    transient_for=win,
+                                    action=Gtk.FileChooserAction.OPEN)
+        dlg.add_buttons("Cancel", Gtk.ResponseType.CANCEL,
+                        "Open", Gtk.ResponseType.OK)
+        if dlg.run() == Gtk.ResponseType.OK:
+            path = dlg.get_filename()
+            try:
+                if os.path.getsize(path) > 200_000:
+                    raise ValueError("file over 200 KB refused")
+                with open(path, encoding="utf-8") as fh:
+                    body = fh.read()
+                state["attachment"] = (os.path.basename(path), body)
+                attach_label.set_text(os.path.basename(path))
+            except Exception as exc:
+                append("error", format_error(exc))
+        dlg.destroy()
+
+    def on_diagnose(_w=None):
+        if state["busy"]:
+            return
+        set_busy(True)
+        def job():
+            try:
+                result, error = format_diagnose(ai.diagnose()), None
+            except Exception as exc:
+                result, error = None, exc
+            GLib.idle_add(lambda: (set_busy(False),
+                                   append("error" if error else "assistant",
+                                          format_error(error) if error
+                                          else result), False)[-1])
+        threading.Thread(target=job, daemon=True).start()
+
+    def pill(label, handler):
+        btn = Gtk.Button(label=label)
         btn.connect("clicked", handler)
         return btn
 
     controls = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
-    controls.pack_start(pill("Diagnose",
-                             ["system-search-symbolic", "edit-find-symbolic"],
-                             on_diagnose), False, False, 0)
-    controls.pack_start(pill("Memory",
-                             ["document-open-recent-symbolic",
-                              "folder-symbolic"], on_memory), False, False, 0)
-    controls.pack_start(pill("Refresh",
-                             ["view-refresh-symbolic"],
-                             lambda _w: refresh_status()), False, False, 0)
+    for label, handler in [("Copy", on_copy), ("Regenerate", on_regenerate),
+                           ("Edit", on_edit), ("Export", on_export),
+                           ("Attach", on_attach),
+                           ("Diagnose", on_diagnose)]:
+        controls.pack_start(pill(label, handler), False, False, 0)
     remember_check = Gtk.CheckButton(label="Remember")
     controls.pack_end(remember_check, False, False, 0)
     main_box.pack_start(controls, False, False, 0)
+    attach_label = _label(Gtk, "", "muted", wrap=False)
+    main_box.pack_start(attach_label, False, False, 0)
 
     input_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
-    entry = Gtk.Entry(placeholder_text="Ask\u2026")
+    entry = Gtk.Entry(placeholder_text="Ask\u2026  (Ctrl+N new, Ctrl+L focus)")
     entry.connect("activate", on_send)
+    stop_btn = Gtk.Button(label="Stop")
+    stop_btn.set_sensitive(False)
+    stop_btn.connect("clicked", on_stop)
     send_btn = Gtk.Button(label="Send")
     send_btn.get_style_context().add_class("send")
     send_btn.connect("clicked", on_send)
     input_row.pack_start(entry, True, True, 0)
+    input_row.pack_start(stop_btn, False, False, 0)
     input_row.pack_start(send_btn, False, False, 0)
     main_box.pack_start(input_row, False, False, 0)
 
+    def on_key(_w, event):
+        key = Gdk.keyval_name(event.keyval).lower()
+        ctrl = bool(event.state & Gdk.ModifierType.CONTROL_MASK)
+        shift = bool(event.state & Gdk.ModifierType.SHIFT_MASK)
+        combo = ("ctrl+shift+" if ctrl and shift else
+                 "ctrl+" if ctrl else "") + key
+        action = SHORTCUTS.get(combo)
+        if not action:
+            return False
+        {"new_chat": new_chat, "export": on_export, "copy": on_copy,
+         "regenerate": on_regenerate,
+         "focus_input": lambda _w=None: entry.grab_focus()}[action]()
+        return True
+    win.connect("key-press-event", on_key)
+
     refresh_status()
-    append("assistant", "Namaste.")
+    chats = ai.chat_list()
+    if chats:
+        refresh_list(chats[0]["id"]); load_chat(chats[0]["id"])
+    else:
+        new_chat()
     return win
 
 

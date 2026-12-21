@@ -485,6 +485,12 @@ def _db():
                  "lang TEXT, text TEXT)")
     conn.execute("CREATE TABLE IF NOT EXISTS preferences"
                  "(key TEXT PRIMARY KEY, value TEXT)")
+    conn.execute("CREATE TABLE IF NOT EXISTS chats"
+                 "(id INTEGER PRIMARY KEY, title TEXT, model TEXT, "
+                 "created INTEGER, updated INTEGER)")
+    conn.execute("CREATE TABLE IF NOT EXISTS messages"
+                 "(id INTEGER PRIMARY KEY, chat_id INTEGER, ts INTEGER, "
+                 "role TEXT, text TEXT)")
     conn.execute("CREATE VIRTUAL TABLE IF NOT EXISTS knowledge "
                  "USING fts5(source, title, body)")
     conn.commit()
@@ -545,6 +551,71 @@ def preference(key, value=None):
                        (key,)).fetchone()
     conn.close()
     return row[0] if row else None
+
+
+# ------------------------------------------------------- chat history store
+def chat_create(title="New chat", model=None):
+    conn = _db(); now = int(time.time())
+    cur = conn.execute("INSERT INTO chats(title,model,created,updated)"
+                       " VALUES(?,?,?,?)", (title[:80], model, now, now))
+    conn.commit(); cid = cur.lastrowid; conn.close(); return cid
+
+def chat_list(limit=50):
+    conn = _db()
+    rows = conn.execute("SELECT id,title,model,created,updated FROM chats"
+                        " ORDER BY updated DESC LIMIT ?", (limit,)).fetchall()
+    conn.close()
+    return [{"id": r[0], "title": r[1], "model": r[2], "created": r[3],
+             "updated": r[4]} for r in rows]
+
+def chat_messages(chat_id):
+    conn = _db()
+    rows = conn.execute("SELECT id,ts,role,text FROM messages"
+                        " WHERE chat_id=? ORDER BY id", (chat_id,)).fetchall()
+    conn.close()
+    return [{"id": r[0], "ts": r[1], "role": r[2], "text": r[3]}
+            for r in rows]
+
+def chat_add_message(chat_id, role, text):
+    conn = _db(); now = int(time.time())
+    cur = conn.execute("INSERT INTO messages(chat_id,ts,role,text)"
+                       " VALUES(?,?,?,?)",
+                       (chat_id, now, role, redact(text)[:32000]))
+    conn.execute("UPDATE chats SET updated=? WHERE id=?", (now, chat_id))
+    if role == "user":
+        conn.execute("UPDATE chats SET title=? WHERE id=? AND"
+                     " title='New chat'", (text.strip()[:60] or "New chat",
+                                           chat_id))
+    conn.commit(); mid = cur.lastrowid; conn.close(); return mid
+
+def chat_delete(chat_id):
+    conn = _db()
+    conn.execute("DELETE FROM messages WHERE chat_id=?", (chat_id,))
+    cur = conn.execute("DELETE FROM chats WHERE id=?", (chat_id,))
+    conn.commit(); n = cur.rowcount; conn.close(); return n
+
+def chat_set_model(chat_id, model):
+    conn = _db()
+    conn.execute("UPDATE chats SET model=? WHERE id=?", (model, chat_id))
+    conn.commit(); conn.close()
+
+def chat_export_markdown(chat_id):
+    chats = [c for c in chat_list(500) if c["id"] == chat_id]
+    title = chats[0]["title"] if chats else "Chat"
+    lines = [f"# {title}", ""]
+    for m in chat_messages(chat_id):
+        who = "You" if m["role"] == "user" else "Sagarmatha AI"
+        lines += [f"**{who}:**", "", m["text"], ""]
+    return "\n".join(lines)
+
+def estimate_tokens(text):
+    """Honest rough estimate (~4 chars/token), not a real tokenizer."""
+    return max(1, (len(text) + 3) // 4) if text else 0
+
+def chunk_text(text, size=24):
+    """Split an answer for typing-style display. Display only: the
+    local engine returns the full answer; this is not token streaming."""
+    return [text[i:i + size] for i in range(0, len(text), size)] or [""]
 
 
 # --------------------------------------------------------------- knowledge
@@ -643,7 +714,7 @@ def _phase1():
     return None
 
 
-def chat(text, remember=False):
+def chat(text, remember=False, history=None, model=None):
     """Intent -> safe tool; otherwise local LLM with knowledge context.
     Raises ToolError honestly when the engine is not running."""
     lang = detect_lang(text)
@@ -664,6 +735,9 @@ def chat(text, remember=False):
     if context:
         prompt += "Local knowledge (cite source):\n" + "\n".join(
             f"- {c['source']}: {c['snippet']}" for c in context) + "\n"
+    for m in (history or [])[-10:]:
+        who = "User" if m.get("role") == "user" else "Assistant"
+        prompt += f"{who}: {m.get('text', '')[:2000]}\n"
     prompt += f"User: {text}\nAssistant:"
     try:
         answer = ai.ask(prompt)
@@ -672,7 +746,7 @@ def chat(text, remember=False):
     if remember:
         memory_add("user", text, lang)
         memory_add("assistant", answer, lang)
-    return {"via": "llama-server", "lang": lang, "answer": answer,
+    return {"via": "llama-server", "lang": lang, "answer": answer, "model": model,
             "sources": [c["source"] for c in context]}
 
 
