@@ -266,3 +266,17 @@
   var code=document.querySelector('.terminal code');
   if(code){var c=document.createElement('span');c.className='t-cursor';code.appendChild(c)}
 })();
+
+/* Polish 7: copy buttons on code blocks */
+(function(){
+  document.querySelectorAll('pre').forEach(function(pre){
+    if(pre.closest('.terminal'))return;
+    var b=document.createElement('button');b.type='button';b.className='copy-btn';b.textContent='Copy';
+    b.addEventListener('click',function(){
+      var text=(pre.querySelector('code')||pre).innerText;
+      if(navigator.clipboard)navigator.clipboard.writeText(text).then(function(){
+        b.textContent='Copied';setTimeout(function(){b.textContent='Copy'},1600)});
+    });
+    pre.appendChild(b);
+  });
+})();

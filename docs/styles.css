@@ -573,3 +573,15 @@ p{text-wrap:pretty}
 @keyframes blink{50%{opacity:0}}
 .dock span{transition:transform .25s cubic-bezier(.2,.8,.2,1)}
 .dock span:hover{transform:translateY(-6px) scale(1.12)}
+
+/* Polish 7 */
+pre{position:relative}
+.copy-btn{position:absolute;top:8px;right:8px;padding:5px 11px;border-radius:8px;border:1px solid rgba(255,255,255,.16);background:rgba(8,12,24,.75);color:#cbd5e1;font:600 12px Inter,sans-serif;cursor:pointer;opacity:0;transition:.25s}
+pre:hover .copy-btn,.copy-btn:focus{opacity:1}
+.copy-btn:hover{background:#2563eb;color:#fff}
+@media (hover:none){.copy-btn{opacity:.85}}
+table{border-collapse:separate;border-spacing:0;overflow:hidden;border-radius:14px}
+tbody tr{transition:background .2s}
+tbody tr:hover{background:rgba(56,189,248,.06)}
+details{transition:border-color .3s}
+details[open]{border-color:rgba(56,189,248,.35)}
