@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 <style>.icon{width:19px;height:19px;flex:none}.icon-sm{width:15px;height:15px}</style>
-<link rel="stylesheet" href="../styles.css?v=20261221h">
+<link rel="stylesheet" href="../styles.css?v=20261221i">
 <style data-drawer>/* Side drawer menu (mobile) */
 .drawer-backdrop{position:fixed;inset:0;z-index:90;background:rgba(3,5,10,.62);
   backdrop-filter:blur(6px);opacity:0;pointer-events:none;transition:opacity .3s ease}
@@ -101,8 +101,8 @@ body.drawer-open{overflow:hidden}
 <p class="breadcrumb"><a href="../index.html">Home</a> / <a href="../documentation.html">Documentation</a> / <span>Tools</span></p>
 <h1>Tools</h1>
 
-<p class="lead" style="margin:0">The Full Pack carries a development toolset and a Kali/Parrot-style security learning toolset, built entirely from packages Debian itself ships.</p>
-<div class="callout warn"><svg class="icon"><use href="#i-shield"/></svg><p><strong>Kali and Parrot repositories are deliberately not added.</strong> Kali’s own documentation warns that adding Kali repositories to a Debian system will break it. Bishal OS stays pure Debian and installs the security tools Debian ships, which covers most of the classic toolset. Use security tools only on systems and networks you own or have explicit permission to test.</p></div>
+<p class="lead" style="margin:0">The Full Pack carries a development toolset and a security learning toolset, built entirely from packages Debian itself ships.</p>
+<div class="callout warn"><svg class="icon"><use href="#i-shield"/></svg><p><strong>Third-party distribution repositories are deliberately not added.</strong> Mixing foreign package repositories into a Debian system breaks package consistency. Bishal OS stays pure Debian and installs the security tools Debian ships, which covers most of the classic toolset. Use security tools only on systems and networks you own or have explicit permission to test.</p></div>
 <h2>Development tools (109 packages)</h2>
 <table><tr><th>Category</th><th>Examples</th></tr>
 <tr><td>Compilers &amp; build</td><td>gcc, g++, clang, cmake, ninja, meson, gdb, valgrind</td></tr>
@@ -140,9 +140,9 @@ body.drawer-open{overflow:hidden}
 <a href="https://github.com/mrbishalbaniya/bishal-os/issues" target="_blank" rel="noopener">Issues</a></nav>
 </div>
 <div class="footer-base"><span>© <span id="year">2026</span> Bishal Baniya · Bishal OS</span>
-<span>Independent project, not affiliated with Debian, Kali Linux or Parrot OS.</span></div>
+<span>Independent project, not affiliated with the Debian project.</span></div>
 </div></footer>
-<script src="../app.js?v=20261221h" defer></script><script data-drawer>/* Side drawer menu: built from the existing nav links */
+<script src="../app.js?v=20261221i" defer></script><script data-drawer>/* Side drawer menu: built from the existing nav links */
 (function () {
   var toggle = document.getElementById("navToggle");
   var nav = document.getElementById("siteNav");

@@ -168,15 +168,15 @@ OpenJDK 17, Go, Rust, PHP, Ruby, Docker, PostgreSQL, MariaDB, Redis,
 Ansible, Kubernetes and cloud CLIs, and editors from Neovim to
 Qt Creator. The security list covers network scanning, web testing,
 wireless tools, password auditing, forensics and hardening utilities
-in the spirit of Kali and Parrot — Nmap, Wireshark, SQLMap, John,
+— Nmap, Wireshark, SQLMap, John,
 Hashcat, Hydra, Aircrack-ng, Binwalk, Tor, ClamAV, Lynis and many
 more. The full categorised list, including what was deliberately
 excluded and why, is in [docs/TOOLS.md](docs/TOOLS.md).
 
 Every package name was verified against the Debian 12 Bookworm
-indexes before being added. **Kali and Parrot repositories are not
-added to the base.** Mixing them into Debian breaks package
-consistency, as Kali's own documentation warns, so Kali-only tools
+indexes before being added. **Third-party distribution repositories are not
+added to the base.** Mixing foreign repositories into Debian breaks
+package consistency, so tools that exist only in those repositories
 such as Metasploit Framework and Burp Suite are excluded rather than
 forced in. Use the security tools only on systems you own or have
 permission to test.
@@ -611,7 +611,7 @@ performance, hardware, and only then polish:
    session exists.
 
 The phased plan is [docs/engineering/ROADMAP.md](docs/engineering/ROADMAP.md);
-non-goals include mixing Kali/Parrot repositories into the base, a
+non-goals include mixing third-party repositories into the base, a
 custom kernel, and chasing benchmark numbers at the cost of
 stability.
 
