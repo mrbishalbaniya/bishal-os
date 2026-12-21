@@ -136,6 +136,14 @@ def context_label(messages, model=None):
 
 
 # ------------------------------------------------------------------ GUI
+def mountain_points(width, height):
+    """Subtle Himalaya mark: three peaks + sun, as fractions of box."""
+    peaks = [(0.02, 0.92), (0.30, 0.28), (0.46, 0.66), (0.62, 0.12),
+             (0.80, 0.58), (0.98, 0.92)]
+    return ([(x * width, y * height) for x, y in peaks],
+            (0.82 * width, 0.24 * height, max(3.0, 0.07 * height)))
+
+
 def layout_mode(width):
     """Responsive breakpoint: narrow windows collapse the sidebar."""
     return "narrow" if width < 760 else "wide"
@@ -143,59 +151,67 @@ def layout_mode(width):
 
 CSS = b"""
 * { font-family: "Inter", "Cantarell", "DejaVu Sans", sans-serif; }
-window { background-image: linear-gradient(145deg, #05080f 0%, #0a1224 48%, #101a33 100%);
+window { background-image: linear-gradient(150deg, #04070e 0%, #081020 46%, #0d1730 78%, #101b36 100%);
          color: #eef2fa; }
-headerbar { background-image: linear-gradient(90deg, rgba(16,24,44,.92), rgba(10,16,30,.88));
-            color: #f7f9fd; border-bottom: 1px solid rgba(255,255,255,.08);
-            box-shadow: 0 8px 28px rgba(0,0,0,.28); padding: 7px 12px; }
-headerbar .title { font-size: 15px; font-weight: 750; letter-spacing: .15px; }
-headerbar .subtitle { font-size: 11px; color: rgba(210,221,240,.62); }
+headerbar { background-image: linear-gradient(90deg, rgba(13,20,38,.94), rgba(8,13,26,.90));
+            color: #f7f9fd; border-bottom: 1px solid rgba(255,255,255,.07);
+            box-shadow: 0 10px 32px rgba(0,0,0,.32); padding: 6px 14px; }
+headerbar .title { font-size: 14px; font-weight: 760; letter-spacing: .2px; }
+headerbar .subtitle { font-size: 11px; color: rgba(210,221,240,.58); }
 .glass, .sidebar, .card, .chat-card, .composer {
-  background-image: linear-gradient(155deg, rgba(255,255,255,.085), rgba(255,255,255,.028) 55%, rgba(120,160,255,.045));
+  background-image: linear-gradient(158deg, rgba(255,255,255,.085), rgba(255,255,255,.026) 52%, rgba(110,150,255,.05));
   border: 1px solid rgba(255,255,255,.11);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.10), 0 18px 44px rgba(0,0,0,.30);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.11), 0 22px 52px rgba(0,0,0,.34);
 }
-.sidebar { border-radius: 0 22px 22px 0; border-left: none; padding: 24px 18px; }
-.card { border-radius: 16px; padding: 16px; }
-.card-title { color: rgba(255,255,255,.92); font-size: 11px; font-weight: 750;
-              letter-spacing: 1.1px; }
-.muted { color: rgba(198,211,233,.58); font-size: 11px; }
-.body { color: rgba(222,232,248,.82); font-size: 12px; line-height: 1.45; }
-.brand { color: #ffffff; font-size: 20px; font-weight: 820; letter-spacing: -.3px; }
+.sidebar { border-radius: 0 26px 26px 0; border-left: none; padding: 26px 20px 20px; }
+.card { border-radius: 16px; padding: 15px 16px; }
+.card-title { color: rgba(255,255,255,.54); font-size: 10px; font-weight: 800;
+              letter-spacing: 1.6px; }
+.muted { color: rgba(198,211,233,.52); font-size: 11px; }
+.body { color: rgba(222,232,248,.84); font-size: 12px; line-height: 1.5; }
+.eyebrow { color: #ff9a3d; font-size: 10px; font-weight: 800; letter-spacing: 2.2px; }
+.brand { color: #ffffff; font-size: 21px; font-weight: 840; letter-spacing: -.5px; }
 .accent { color: #ff9a3d; }
-.chat-card { border-radius: 22px; padding: 8px; }
+.chat-card { border-radius: 26px; padding: 6px; }
 textview, textview text { background-color: transparent; color: #edf2fb;
-                          font-size: 13.5px; line-height: 1.55; }
-.composer { border-radius: 999px; padding: 6px; }
-entry { background-color: rgba(255,255,255,.045); color: #f4f7fc;
-        border-radius: 999px; border: 1px solid rgba(255,255,255,.09);
-        padding: 11px 17px; caret-color: #ff9a3d; }
-entry:focus { border-color: rgba(255,154,61,.72);
-              box-shadow: 0 0 0 3px rgba(255,138,42,.16); }
-button { background-image: linear-gradient(180deg, rgba(255,255,255,.09), rgba(255,255,255,.035));
+                          font-size: 14px; line-height: 1.62; }
+.composer { border-radius: 28px; padding: 7px; }
+entry { background-color: rgba(255,255,255,.04); color: #f4f7fc;
+        border-radius: 22px; border: 1px solid rgba(255,255,255,.08);
+        padding: 13px 18px; font-size: 14px; caret-color: #ff9a3d; }
+entry:focus { border-color: rgba(255,154,61,.75);
+              box-shadow: 0 0 0 3px rgba(255,138,42,.15); }
+button { background-image: linear-gradient(180deg, rgba(255,255,255,.09), rgba(255,255,255,.032));
          color: rgba(235,242,252,.88); border-radius: 999px;
-         border: 1px solid rgba(255,255,255,.11); padding: 7px 14px; font-size: 12px;
+         border: 1px solid rgba(255,255,255,.11); padding: 8px 15px; font-size: 12px;
          box-shadow: inset 0 1px 0 rgba(255,255,255,.08); }
 button:hover { background-color: rgba(255,255,255,.10);
-               border-color: rgba(255,255,255,.20); }
+               border-color: rgba(255,255,255,.22); }
 button:active, button:checked { background-color: rgba(255,138,42,.16);
-                                border-color: rgba(255,154,61,.45); }
+                                border-color: rgba(255,154,61,.48); }
+button.ghost { background-image: none; background-color: transparent;
+               border-color: transparent; box-shadow: none;
+               color: rgba(205,219,240,.62); padding: 6px 10px; font-size: 11.5px; }
+button.ghost:hover { background-color: rgba(255,255,255,.06); color: #ffffff; }
+button.newchat { padding: 11px 16px; font-weight: 720; color: #ffffff;
+                 border-color: rgba(255,154,61,.38);
+                 background-image: linear-gradient(180deg, rgba(255,154,61,.20), rgba(255,138,42,.08)); }
 button.send { background-image: linear-gradient(180deg, #ffa04d, #f5821f);
-              color: #ffffff; font-weight: 750; border: 1px solid rgba(255,255,255,.18);
-              padding: 11px 24px; box-shadow: 0 10px 26px rgba(245,130,31,.28); }
+              color: #ffffff; font-weight: 780; border: 1px solid rgba(255,255,255,.20);
+              padding: 12px 26px; box-shadow: 0 12px 30px rgba(245,130,31,.32); }
 button.send:hover { background-image: linear-gradient(180deg, #ffab5e, #ff8f33); }
 button.send:disabled { background-image: none; background-color: rgba(255,255,255,.08);
                        color: rgba(255,255,255,.42); box-shadow: none; }
-checkbutton { color: rgba(210,221,240,.72); font-size: 12px; }
+checkbutton { color: rgba(210,221,240,.66); font-size: 11.5px; }
 separator { background-color: rgba(255,255,255,.08); min-height: 1px; }
 scrollbar { background-color: transparent; border: none; }
-.chatrow { padding: 9px 11px; border-radius: 12px; }
+.chatrow { padding: 10px 12px; border-radius: 13px; }
 row { background-color: transparent; }
-row:hover { background-color: rgba(255,255,255,.05); border-radius: 12px; }
-row:selected { background-color: rgba(255,138,42,.14); border-radius: 12px;
-               box-shadow: inset 0 0 0 1px rgba(255,154,61,.28); }
+row:hover { background-color: rgba(255,255,255,.05); border-radius: 13px; }
+row:selected { background-color: rgba(255,138,42,.15); border-radius: 13px;
+               box-shadow: inset 0 0 0 1px rgba(255,154,61,.32); }
 combobox, combobox button { color: rgba(235,242,252,.9); }
-scrollbar slider { background-color: rgba(255,255,255,.18); border-radius: 999px;
+scrollbar slider { background-color: rgba(255,255,255,.16); border-radius: 999px;
                    min-width: 6px; min-height: 6px; }
 scrollbar slider:hover { background-color: rgba(255,255,255,.30); }
 """
@@ -223,6 +239,25 @@ def _label(Gtk, text, cls=None, wrap=True, selectable=False):
     return lab
 
 
+def _mountain_area(Gtk):
+    """Small painted Himalaya accent for the sidebar brand block."""
+    area = Gtk.DrawingArea()
+    area.set_size_request(56, 32)
+    def draw(_w, cr):
+        alloc = _w.get_allocation()
+        peaks, (sx, sy, sr) = mountain_points(alloc.width, alloc.height)
+        cr.set_source_rgba(0.62, 0.74, 0.95, 0.92)
+        cr.move_to(*peaks[0])
+        for pt in peaks[1:]:
+            cr.line_to(*pt)
+        cr.close_path(); cr.fill()
+        cr.set_source_rgba(1.0, 0.60, 0.24, 0.98)
+        cr.arc(sx, sy, sr, 0, 6.2832); cr.fill()
+        return False
+    area.connect("draw", draw)
+    return area
+
+
 def build_window(Gtk, GLib):
     from gi.repository import Gdk
     win = Gtk.Window(title="Sagarmatha AI \u2014 Bishal OS")
@@ -245,27 +280,43 @@ def build_window(Gtk, GLib):
              "mode": "wide"}
 
     # --- sidebar: new chat, history, model, status
-    side = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
+    side = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14)
     side.get_style_context().add_class("sidebar")
-    side.set_size_request(280, -1)
-    side.pack_start(_label(Gtk, "Sagarmatha AI", "brand", wrap=False),
-                    False, False, 0)
+    side.set_size_request(296, -1)
+    brand_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
+    brand_row.pack_start(_mountain_area(Gtk), False, False, 0)
+    brand_text = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=1)
+    brand_text.pack_start(_label(Gtk, "BISHAL OS", "eyebrow", wrap=False),
+                          False, False, 0)
+    brand_text.pack_start(_label(Gtk, "Sagarmatha AI", "brand", wrap=False),
+                          False, False, 0)
+    brand_row.pack_start(brand_text, False, False, 0)
+    side.pack_start(brand_row, False, False, 0)
     new_btn = Gtk.Button(label="+  New chat")
+    new_btn.get_style_context().add_class("newchat")
     side.pack_start(new_btn, False, False, 0)
     chat_list = Gtk.ListBox()
     chat_list.set_selection_mode(Gtk.SelectionMode.SINGLE)
     list_scroll = Gtk.ScrolledWindow()
     list_scroll.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
     list_scroll.add(chat_list)
+    side.pack_start(_label(Gtk, "CHATS", "card-title", wrap=False),
+                    False, False, 0)
     side.pack_start(list_scroll, True, True, 0)
     del_btn = Gtk.Button(label="Delete chat")
+    del_btn.get_style_context().add_class("ghost")
     side.pack_start(del_btn, False, False, 0)
-    side.pack_start(_label(Gtk, "Model", "card-title", wrap=False),
+    side.pack_start(_label(Gtk, "MODEL", "card-title", wrap=False),
                     False, False, 0)
     model_combo = Gtk.ComboBoxText()
     side.pack_start(model_combo, False, False, 0)
+    status_card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
+    status_card.get_style_context().add_class("card")
+    status_card.pack_start(_label(Gtk, "STATUS", "card-title", wrap=False),
+                           False, False, 0)
     status_label = _label(Gtk, "", "body", selectable=True)
-    side.pack_start(status_label, False, False, 0)
+    status_card.pack_start(status_label, False, False, 0)
+    side.pack_start(status_card, False, False, 0)
     root.pack_start(side, False, False, 0)
 
     toggle = Gtk.ToggleButton(label="Panel")
@@ -281,29 +332,48 @@ def build_window(Gtk, GLib):
     toggle.connect("toggled", lambda b: side.set_visible(b.get_active()))
 
     # --- main
-    main_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
-    main_box.set_border_width(20)
+    main_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14)
+    main_box.set_border_width(24)
     main_box.get_style_context().add_class("glass-main")
     root.pack_start(main_box, True, True, 0)
     history = Gtk.TextView(editable=False, cursor_visible=False,
                            wrap_mode=Gtk.WrapMode.WORD_CHAR)
-    history.set_left_margin(14); history.set_right_margin(14)
-    history.set_top_margin(12); history.set_bottom_margin(12)
+    history.set_left_margin(24); history.set_right_margin(24)
+    history.set_top_margin(20); history.set_bottom_margin(20)
     buf = history.get_buffer()
     tags = {
-        "user": buf.create_tag("user", foreground="#ffb26b", weight=700),
-        "assistant": buf.create_tag("assistant", foreground="#ffffff",
-                                    weight=700),
-        "error": buf.create_tag("error", foreground="#ff7a7a", weight=700),
-        "body": buf.create_tag("body", foreground="#dbe6f5"),
+        "user": buf.create_tag("user", foreground="#ffab5e", weight=800,
+                               scale=0.78, pixels_above_lines=14,
+                               pixels_below_lines=4, justification=Gtk.Justification.RIGHT),
+        "assistant": buf.create_tag("assistant", foreground="rgba(198,211,233,.55)",
+                                    weight=800, scale=0.78,
+                                    pixels_above_lines=14,
+                                    pixels_below_lines=4),
+        "error": buf.create_tag("error", foreground="#ff8a8a", weight=800,
+                                scale=0.78, pixels_above_lines=14,
+                                pixels_below_lines=4),
+        "body": buf.create_tag("body", foreground="#e3ecf9",
+                               pixels_below_lines=2),
+        "user_body": buf.create_tag("user_body", foreground="#ffffff",
+                                    paragraph_background="#21335c",
+                                    left_margin=140, right_margin=6,
+                                    pixels_above_lines=3,
+                                    pixels_below_lines=3,
+                                    justification=Gtk.Justification.RIGHT),
         "heading": buf.create_tag("heading", foreground="#ffffff",
-                                  weight=800, scale=1.15),
-        "bold": buf.create_tag("bold", foreground="#ffffff", weight=700),
+                                  weight=820, scale=1.18,
+                                  pixels_above_lines=8,
+                                  pixels_below_lines=4),
+        "bold": buf.create_tag("bold", foreground="#ffffff", weight=740),
         "code": buf.create_tag("code", foreground="#9fe8a9",
                                family="Monospace",
-                               paragraph_background="#0a1424"),
-        "inline_code": buf.create_tag("inline_code", foreground="#9fe8a9",
-                                      family="Monospace"),
+                               paragraph_background="#081120",
+                               left_margin=10, right_margin=10,
+                               pixels_above_lines=4,
+                               pixels_below_lines=4),
+        "inline_code": buf.create_tag("inline_code", foreground="#a9ecb2",
+                                      family="Monospace",
+                                      background="#0d1a30"),
     }
     scroll = Gtk.ScrolledWindow()
     scroll.set_policy(Gtk.PolicyType.AUTOMATIC, Gtk.PolicyType.AUTOMATIC)
@@ -311,18 +381,22 @@ def build_window(Gtk, GLib):
     scroll.add(history)
     main_box.pack_start(scroll, True, True, 0)
     token_label = _label(Gtk, "", "muted", wrap=False)
+    token_label.set_xalign(1.0)
     main_box.pack_start(token_label, False, False, 0)
 
-    def render_markdown(text):
+    def render_markdown(text, role="assistant"):
         for kind, chunk in parse_markdown(text):
-            tag = tags.get(kind, tags["body"])
+            if role == "user" and kind == "plain":
+                tag = tags["user_body"]
+            else:
+                tag = tags.get(kind, tags["body"])
             buf.insert_with_tags(buf.get_end_iter(), chunk, tag)
         buf.insert(buf.get_end_iter(), "\n\n")
         mark = buf.create_mark(None, buf.get_end_iter(), False)
         history.scroll_to_mark(mark, 0.0, False, 0.0, 1.0)
 
     def append(role, text, stream=False):
-        label = "You" if role == "user" else "Sagarmatha AI"
+        label = "YOU" if role == "user" else "SAGARMATHA AI"
         buf.insert_with_tags(buf.get_end_iter(), label + "\n",
                              tags["error" if role == "error" else role])
         if stream and role == "assistant":
@@ -333,12 +407,13 @@ def build_window(Gtk, GLib):
                     if i[0] >= len(chunks):
                         buf.insert(buf.get_end_iter(), "\n\n")
                     return False
-                buf.insert(buf.get_end_iter(), chunks[i[0]])
+                buf.insert_with_tags(buf.get_end_iter(), chunks[i[0]],
+                                     tags["body"])
                 i[0] += 1
                 return True
             GLib.timeout_add(18, step)
         else:
-            render_markdown(text)
+            render_markdown(text, role)
 
     def current_model():
         return model_combo.get_active_text()
@@ -530,8 +605,35 @@ def build_window(Gtk, GLib):
                                           else result), False)[-1])
         threading.Thread(target=job, daemon=True).start()
 
+
+    def on_speak(_w=None):
+        text = state["last_answer"]
+        if not text:
+            return
+        def job():
+            try:
+                out = ai.speak(text)
+                ai.play_wav(out["wav"])
+            except Exception as exc:
+                GLib.idle_add(lambda: (append("error", format_error(exc)), False)[-1])
+        threading.Thread(target=job, daemon=True).start()
+
+    def on_mic(_w=None):
+        # Opt-in only: records 5s after this click, nothing before.
+        append("assistant", "Listening 5s…")
+        def job():
+            try:
+                wav = ai.record(5)
+                text = ai.transcribe(wav)["text"]
+                GLib.idle_add(lambda: (entry.set_text(text),
+                                       entry.grab_focus(), False)[-1])
+            except Exception as exc:
+                GLib.idle_add(lambda: (append("error", format_error(exc)), False)[-1])
+        threading.Thread(target=job, daemon=True).start()
+
     def pill(label, handler):
         btn = Gtk.Button(label=label)
+        btn.get_style_context().add_class("ghost")
         btn.connect("clicked", handler)
         return btn
 
@@ -539,6 +641,7 @@ def build_window(Gtk, GLib):
     for label, handler in [("Copy", on_copy), ("Regenerate", on_regenerate),
                            ("Edit", on_edit), ("Export", on_export),
                            ("Attach", on_attach),
+                           ("Mic", on_mic), ("Speak", on_speak),
                            ("Diagnose", on_diagnose)]:
         controls.pack_start(pill(label, handler), False, False, 0)
     remember_check = Gtk.CheckButton(label="Remember")
@@ -552,6 +655,7 @@ def build_window(Gtk, GLib):
     entry = Gtk.Entry(placeholder_text="Ask\u2026")
     entry.connect("activate", on_send)
     stop_btn = Gtk.Button(label="Stop")
+    stop_btn.get_style_context().add_class("ghost")
     stop_btn.set_sensitive(False)
     stop_btn.connect("clicked", on_stop)
     send_btn = Gtk.Button(label="Send")

@@ -91,3 +91,13 @@ def test_dark_premium_glass():
                    ".composer", "border-radius: 22px",
                    "box-shadow: inset 0 1px 0"):
         assert needle in src, needle
+
+def test_artist_polish():
+    peaks, sun = gui.mountain_points(64, 34)
+    assert len(peaks) == 6 and sun[2] >= 3
+    assert peaks[3][1] < peaks[0][1]  # tallest peak above base
+    src = open(os.path.join(lib, "sagarmatha_ai_gui.py")).read()
+    for needle in ("_mountain_area", "user_body", "paragraph_background",
+                   "button.ghost", "button.newchat", ".eyebrow",
+                   "border-radius: 26px", "SAGARMATHA AI"):
+        assert needle in src, needle
