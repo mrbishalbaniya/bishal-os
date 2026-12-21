@@ -645,3 +645,7 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:1;opac
 /* Polish 23 */
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.35s}
 a,button{-webkit-tap-highlight-color:transparent}
+
+/* Polish 24 */
+.footer-links a{transition:color .2s,transform .2s;display:inline-block}
+.footer-links a:hover{transform:translateX(2px)}
