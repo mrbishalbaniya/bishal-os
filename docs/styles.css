@@ -754,3 +754,17 @@ html{scroll-padding-top:110px}
 .site-nav a::after{display:none!important;content:none!important}
 .site-nav a{text-decoration:none!important;padding:7px 12px;border-radius:999px;transition:background .18s ease,color .18s ease}
 .site-nav a:hover{background:var(--surface-2);color:var(--text)}
+
+/* Footer wordmark: animated gradient + hover (21st-style) */
+.footer-wordmark{
+  background:linear-gradient(100deg,rgba(148,197,255,.16),rgba(34,211,238,.55),rgba(45,212,191,.45),rgba(251,146,60,.5),rgba(148,197,255,.16));
+  background-size:220% 100%;
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  animation:wordmarkShift 7s ease-in-out infinite alternate;
+  transition:filter .35s ease,letter-spacing .35s ease;cursor:default}
+.footer-wordmark:hover{filter:drop-shadow(0 0 26px rgba(34,211,238,.45));letter-spacing:0}
+@keyframes wordmarkShift{from{background-position:0% 50%}to{background-position:100% 50%}}
+:root[data-theme="light"] .footer-wordmark{
+  background:linear-gradient(100deg,rgba(10,25,50,.14),rgba(2,132,199,.55),rgba(13,148,136,.5),rgba(234,88,12,.5),rgba(10,25,50,.14));
+  background-size:220% 100%;-webkit-background-clip:text;background-clip:text}
+@media(prefers-reduced-motion:reduce){.footer-wordmark{animation:none}}
