@@ -113,6 +113,10 @@ async function bootOS(){
   patch("[CPUid]","[System]");
   patch("[Calc]","[Calc]");
   patch("path=file managers/eolite","path=file managers/eolite");
+  patch("Attachment=1","Attachment=0");
+  patch("PanelHeight=28","PanelHeight=28");
+  patch("ButtonsStyle=0","ButtonsStyle=1");
+  patch("H 00112266 003b82f6","H 000b1026 002565eb");
   new V86({
     wasm_path:"https://cdn.jsdelivr.net/npm/v86@0.5.424/build/v86.wasm",
     memory_size:128*1024*1024,
