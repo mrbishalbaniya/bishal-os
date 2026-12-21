@@ -84,3 +84,10 @@ def test_gui_feature_source():
                    "Export", "Attach", "Stop", "key-press-event",
                    "chunk_text", "Clipboard"):
         assert needle in src, needle
+
+def test_dark_premium_glass():
+    src = open(os.path.join(lib, "sagarmatha_ai_gui.py")).read()
+    for needle in ("linear-gradient", "rgba(255,255,255,.085)",
+                   ".composer", "border-radius: 22px",
+                   "box-shadow: inset 0 1px 0"):
+        assert needle in src, needle

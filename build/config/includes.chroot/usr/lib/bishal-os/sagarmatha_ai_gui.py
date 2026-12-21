@@ -143,44 +143,61 @@ def layout_mode(width):
 
 CSS = b"""
 * { font-family: "Inter", "Cantarell", "DejaVu Sans", sans-serif; }
-window { background-color: #0b1220; color: #e8eef8; }
-headerbar { background-color: #0b1220; color: #f4f7fc;
-            border-bottom: 1px solid #1e2a44; box-shadow: none;
-            padding: 6px 10px; }
-headerbar .title { font-size: 15px; font-weight: 700; letter-spacing: .2px; }
-headerbar .subtitle { font-size: 11px; color: #8fa3c0; }
-.sidebar { background-color: #0e1729; border-right: 1px solid #1c2942;
-           padding: 22px 16px; }
-.card { background-color: #131f36; border: 1px solid #223254;
-        border-radius: 16px; padding: 16px; }
-.card-title { color: #ffffff; font-size: 13px; font-weight: 700;
-              letter-spacing: .6px; }
-.muted { color: #93a6c4; font-size: 11px; }
-.body { color: #c9d6ea; font-size: 12px; }
-.brand { color: #ffffff; font-size: 19px; font-weight: 800; }
-.accent { color: #ff8a2a; }
-.chat-card { background-color: #0f1930; border: 1px solid #1e2c49;
-             border-radius: 16px; padding: 6px; }
-textview, textview text { background-color: #0f1930; color: #e6edf8;
-                          font-size: 13px; }
-entry { background-color: #131f36; color: #eef3fb; border-radius: 999px;
-        border: 1px solid #26365a; padding: 10px 16px; caret-color: #ff8a2a; }
-entry:focus { border-color: #ff8a2a; box-shadow: 0 0 0 2px rgba(255,138,42,.25); }
-button { background-color: #16233d; color: #dbe6f5; border-radius: 999px;
-         border: 1px solid #26365a; padding: 7px 14px; font-size: 12px; }
-button:hover { background-color: #1b2c4d; border-color: #33507f; }
-button.send { background-color: #f5821f; color: #ffffff; font-weight: 700;
-              border: none; padding: 10px 22px; }
-button.send:hover { background-color: #ff8f33; }
-button.send:disabled { background-color: #6b4a2c; color: #cbb49c; }
-checkbutton { color: #a9bcd8; font-size: 12px; }
-separator { background-color: #1e2c49; min-height: 1px; }
+window { background-image: linear-gradient(145deg, #05080f 0%, #0a1224 48%, #101a33 100%);
+         color: #eef2fa; }
+headerbar { background-image: linear-gradient(90deg, rgba(16,24,44,.92), rgba(10,16,30,.88));
+            color: #f7f9fd; border-bottom: 1px solid rgba(255,255,255,.08);
+            box-shadow: 0 8px 28px rgba(0,0,0,.28); padding: 7px 12px; }
+headerbar .title { font-size: 15px; font-weight: 750; letter-spacing: .15px; }
+headerbar .subtitle { font-size: 11px; color: rgba(210,221,240,.62); }
+.glass, .sidebar, .card, .chat-card, .composer {
+  background-image: linear-gradient(155deg, rgba(255,255,255,.085), rgba(255,255,255,.028) 55%, rgba(120,160,255,.045));
+  border: 1px solid rgba(255,255,255,.11);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.10), 0 18px 44px rgba(0,0,0,.30);
+}
+.sidebar { border-radius: 0 22px 22px 0; border-left: none; padding: 24px 18px; }
+.card { border-radius: 16px; padding: 16px; }
+.card-title { color: rgba(255,255,255,.92); font-size: 11px; font-weight: 750;
+              letter-spacing: 1.1px; }
+.muted { color: rgba(198,211,233,.58); font-size: 11px; }
+.body { color: rgba(222,232,248,.82); font-size: 12px; line-height: 1.45; }
+.brand { color: #ffffff; font-size: 20px; font-weight: 820; letter-spacing: -.3px; }
+.accent { color: #ff9a3d; }
+.chat-card { border-radius: 22px; padding: 8px; }
+textview, textview text { background-color: transparent; color: #edf2fb;
+                          font-size: 13.5px; line-height: 1.55; }
+.composer { border-radius: 999px; padding: 6px; }
+entry { background-color: rgba(255,255,255,.045); color: #f4f7fc;
+        border-radius: 999px; border: 1px solid rgba(255,255,255,.09);
+        padding: 11px 17px; caret-color: #ff9a3d; }
+entry:focus { border-color: rgba(255,154,61,.72);
+              box-shadow: 0 0 0 3px rgba(255,138,42,.16); }
+button { background-image: linear-gradient(180deg, rgba(255,255,255,.09), rgba(255,255,255,.035));
+         color: rgba(235,242,252,.88); border-radius: 999px;
+         border: 1px solid rgba(255,255,255,.11); padding: 7px 14px; font-size: 12px;
+         box-shadow: inset 0 1px 0 rgba(255,255,255,.08); }
+button:hover { background-color: rgba(255,255,255,.10);
+               border-color: rgba(255,255,255,.20); }
+button:active, button:checked { background-color: rgba(255,138,42,.16);
+                                border-color: rgba(255,154,61,.45); }
+button.send { background-image: linear-gradient(180deg, #ffa04d, #f5821f);
+              color: #ffffff; font-weight: 750; border: 1px solid rgba(255,255,255,.18);
+              padding: 11px 24px; box-shadow: 0 10px 26px rgba(245,130,31,.28); }
+button.send:hover { background-image: linear-gradient(180deg, #ffab5e, #ff8f33); }
+button.send:disabled { background-image: none; background-color: rgba(255,255,255,.08);
+                       color: rgba(255,255,255,.42); box-shadow: none; }
+checkbutton { color: rgba(210,221,240,.72); font-size: 12px; }
+separator { background-color: rgba(255,255,255,.08); min-height: 1px; }
 scrollbar { background-color: transparent; border: none; }
-.chatrow { padding: 8px 10px; border-radius: 10px; }
-row:selected { background-color: #1b2c4d; border-radius: 10px; }
-combobox { color: #dbe6f5; }
-scrollbar slider { background-color: #2a3d63; border-radius: 999px;
+.chatrow { padding: 9px 11px; border-radius: 12px; }
+row { background-color: transparent; }
+row:hover { background-color: rgba(255,255,255,.05); border-radius: 12px; }
+row:selected { background-color: rgba(255,138,42,.14); border-radius: 12px;
+               box-shadow: inset 0 0 0 1px rgba(255,154,61,.28); }
+combobox, combobox button { color: rgba(235,242,252,.9); }
+scrollbar slider { background-color: rgba(255,255,255,.18); border-radius: 999px;
                    min-width: 6px; min-height: 6px; }
+scrollbar slider:hover { background-color: rgba(255,255,255,.30); }
 """
 
 
@@ -265,7 +282,8 @@ def build_window(Gtk, GLib):
 
     # --- main
     main_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
-    main_box.set_border_width(18)
+    main_box.set_border_width(20)
+    main_box.get_style_context().add_class("glass-main")
     root.pack_start(main_box, True, True, 0)
     history = Gtk.TextView(editable=False, cursor_visible=False,
                            wrap_mode=Gtk.WrapMode.WORD_CHAR)
@@ -529,8 +547,9 @@ def build_window(Gtk, GLib):
     attach_label = _label(Gtk, "", "muted", wrap=False)
     main_box.pack_start(attach_label, False, False, 0)
 
-    input_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
-    entry = Gtk.Entry(placeholder_text="Ask\u2026  (Ctrl+N new, Ctrl+L focus)")
+    input_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+    input_row.get_style_context().add_class("composer")
+    entry = Gtk.Entry(placeholder_text="Ask\u2026")
     entry.connect("activate", on_send)
     stop_btn = Gtk.Button(label="Stop")
     stop_btn.set_sensitive(False)
