@@ -25,6 +25,8 @@ button{background:#2563eb;color:#fff;border:0;padding:10px 22px;border-radius:8p
 <p id="status">Yo dummy haina — real Linux boot huncha, real terminal command chalcha.<br>
 Sano web edition ho, full Bishal OS download page bata paucha.<br><br>
 <button id="boot-btn">Boot Mini Bishal OS</button></p>
+<link rel="preload" href="https://cdn.jsdelivr.net/npm/v86@0.5.424/build/v86.wasm" as="fetch" crossorigin>
+<link rel="prefetch" href="https://k.copy.sh/linux4.iso">
 <script src="https://cdn.jsdelivr.net/npm/v86@0.5.424/build/libv86.js"></script>
 <script>
 document.getElementById("boot-btn").onclick=function(){
@@ -32,7 +34,7 @@ document.getElementById("boot-btn").onclick=function(){
   document.getElementById("status").firstChild.textContent="Booting real Linux... 15-40 second lagna sakcha. ";
   new V86({
     wasm_path:"https://cdn.jsdelivr.net/npm/v86@0.5.424/build/v86.wasm",
-    memory_size:256*1024*1024,
+    memory_size:128*1024*1024,
     vga_memory_size:8*1024*1024,
     screen_container:document.getElementById("screen"),
     bios:{url:"https://raw.githubusercontent.com/copy/v86/master/bios/seabios.bin"},
