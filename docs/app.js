@@ -313,3 +313,24 @@
     a.insertAdjacentHTML('beforeend','<svg class="ext-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M7 17 17 7M9 7h8v8"/></svg>');
   });
 })();
+
+/* Polish 17: lightbox arrow-key + swipe navigation */
+(function(){
+  var shots=[...document.querySelectorAll('.shot')];if(!shots.length)return;
+  var idx=-1;
+  shots.forEach(function(s,i){s.addEventListener('click',function(){idx=i})});
+  function nav(d){if(idx<0)return;idx=(idx+d+shots.length)%shots.length;shots[idx].click()}
+  addEventListener('keydown',function(e){
+    var lb=document.querySelector('.lightbox.open,[class*="lightbox"]:not([hidden])');
+    if(!lb||getComputedStyle(lb).display==='none')return;
+    if(e.key==='ArrowRight')nav(1);if(e.key==='ArrowLeft')nav(-1);
+  });
+  var x0=null;
+  addEventListener('touchstart',function(e){x0=e.touches[0].clientX},{passive:true});
+  addEventListener('touchend',function(e){
+    if(x0===null||idx<0)return;var dx=e.changedTouches[0].clientX-x0;
+    var lb=document.querySelector('.lightbox');
+    if(lb&&getComputedStyle(lb).display!=='none'&&Math.abs(dx)>60)nav(dx<0?1:-1);
+    x0=null;
+  },{passive:true});
+})();
