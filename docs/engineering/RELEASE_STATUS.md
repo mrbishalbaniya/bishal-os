@@ -1,9 +1,10 @@
 # Bishal OS — Release Status (single source of truth)
 
-Last updated: 2026-12-19 (Asia/Kathmandu)
-Verdict: **NOT READY — Gate 1 passed and both editions (Full Pack
-runs #32/#33, Light run #35) are clean-install-proven in QEMU/BIOS;
-UEFI, VirtualBox, physical hardware, security proof and publication
+Last updated: 2026-12-21 (Asia/Kathmandu)
+Verdict: **NOT READY — Gate 1 passed, both editions are
+clean-install-proven in QEMU/BIOS, and Light UEFI is
+clean-install-proven in QEMU/OVMF (runs #7/#9); Secure Boot,
+VirtualBox, physical hardware, security proof and publication
 are still unproven.**
 Rule: never close a bug because code changed; close only after reproducing
 the original failure and demonstrating corrected behaviour. Never optimize
@@ -170,3 +171,41 @@ Gate 1 PASSED: run #32 ISO, one uninterrupted clean install, zero manual repair,
   VirtualBox, physical hardware, full security proof and permanent
   publication remain unproven. Overall verdict still **NOT READY**
   for release.
+
+## Update 2026-12-20/21 — UEFI Light proven, Plymouth v4 gate pending
+- Separate manual UEFI workflow (debian:bookworm container, modern
+  live-build, dual BIOS+UEFI, firmware-binary true) added via the
+  GitHub web UI as `731071a`; proven BIOS workflow untouched.
+  Bootloader fix: no grub package ships in the live filesystem;
+  grub-pc and grub-efi come from separate ISO pool lists, so neither
+  firmware's installer must purge the other bootloader.
+- **UEFI Light run #7 PASS 2026-12-20**: uninterrupted clean install
+  on fresh 20 GB OVMF disk, zero manual repair, GRUB EFI passed,
+  installation complete, disk-only UEFI boot, branded greeter,
+  login with forced password change, XFCE desktop.
+- **UEFI Light run #8 PARTIAL 2026-12-20**: host restart killed the
+  VM during finish-install; installation-complete never seen.
+  Disk-only UEFI boot proved panel logo/title, MOTD and greeter
+  branding fixes; Plymouth logo not visible (defect).
+- **UEFI Light run #9 PASS 2026-12-20** (attempt 2): uninterrupted
+  installation complete, disk-only UEFI boot, Plymouth logo visible,
+  branded greeter/panel/MOTD/desktop. Caveat: zeroed OVMF_VARS meant
+  no NVRAM entry at first; entry created and normal reboot proven.
+- Plymouth premium v4 (approved by Bishal) pushed as `4ba15ef`;
+  UEFI Light run #13 ISO downloaded and checksum-verified
+  (2,120,302,592 bytes). Install gate **not started** as of
+  2026-12-21: host RAM below the >2.5 GiB needed for a QEMU gate
+  run, so v4 is unproven in a booted ISO.
+- Icon system + macOS profile v2 pushed 2026-12-21 as `808330d`
+  (CI success): Numix Circle default in all editions, pinned
+  checksum-verified free icon packs per profile. Unproven in a
+  rebuilt ISO.
+- Official website live on GitHub Pages from `docs/` on main;
+  every push to main redeploys it.
+- Web run (Codespaces, emulated, private, temporary): install to
+  "Installation complete" and disk-only boot to desktop proven
+  2026-12-21. Permanent public link still needs a KVM host.
+- Still unproven: Secure Boot, VirtualBox, physical hardware,
+  BIOS regression install after the pool-only bootloader change,
+  full security runtime proof, permanent ISO hosting.
+  Overall verdict still **NOT READY** for release.
