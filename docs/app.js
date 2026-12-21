@@ -209,3 +209,28 @@
     if (e.key === "Escape") setOpen(false);
   });
 })();
+
+/* Polish: scroll progress, back to top, gallery arrows */
+(function(){
+  var bar=document.createElement('div');bar.id='scroll-progress';document.body.appendChild(bar);
+  var top=document.createElement('button');top.id='to-top';top.type='button';top.setAttribute('aria-label','Back to top');
+  top.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>';
+  document.body.appendChild(top);
+  top.addEventListener('click',function(){window.scrollTo({top:0,behavior:'smooth'})});
+  function onScroll(){
+    var h=document.documentElement, max=h.scrollHeight-h.clientHeight;
+    bar.style.width=(max>0?(h.scrollTop/max)*100:0)+'%';
+    top.classList.toggle('show',h.scrollTop>600);
+  }
+  addEventListener('scroll',onScroll,{passive:true});onScroll();
+  document.querySelectorAll('.gallery-rail').forEach(function(rail){
+    var wrap=document.createElement('div');wrap.className='rail-wrap';
+    rail.parentNode.insertBefore(wrap,rail);wrap.appendChild(rail);
+    [['prev','Scroll gallery back','m15 6-6 6 6 6'],['next','Scroll gallery forward','m9 6 6 6-6 6']].forEach(function(cfg){
+      var b=document.createElement('button');b.type='button';b.className='rail-btn '+cfg[0];b.setAttribute('aria-label',cfg[1]);
+      b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="'+cfg[2]+'"/></svg>';
+      b.addEventListener('click',function(){rail.scrollBy({left:(cfg[0]==='next'?1:-1)*rail.clientWidth*0.8,behavior:'smooth'})});
+      wrap.appendChild(b);
+    });
+  });
+})();
