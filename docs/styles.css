@@ -567,3 +567,9 @@ p{text-wrap:pretty}
 /* Polish 5 */
 .skip-link{position:fixed;top:-60px;left:16px;z-index:200;background:#2563eb;color:#fff;padding:10px 16px;border-radius:10px;transition:top .25s}
 .skip-link:focus{top:14px}
+
+/* Polish 6 */
+.t-cursor{display:inline-block;width:8px;height:15px;background:#38bdf8;vertical-align:-2px;margin-left:4px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.dock span{transition:transform .25s cubic-bezier(.2,.8,.2,1)}
+.dock span:hover{transform:translateY(-6px) scale(1.12)}

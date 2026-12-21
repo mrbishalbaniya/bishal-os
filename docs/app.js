@@ -260,3 +260,9 @@
   var main=document.querySelector('main');if(main&&!main.id)main.id='main';
   document.querySelectorAll('img').forEach(function(i){i.decoding='async'});
 })();
+
+/* Polish 6: terminal cursor */
+(function(){
+  var code=document.querySelector('.terminal code');
+  if(code){var c=document.createElement('span');c.className='t-cursor';code.appendChild(c)}
+})();
