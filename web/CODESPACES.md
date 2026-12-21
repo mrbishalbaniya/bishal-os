@@ -7,8 +7,8 @@ For Bishal: you already have the only account this needs — GitHub.
 1. Open <https://github.com/mrbishalbaniya/bishal-os> → green **Code**
    button → **Codespaces** tab → **Create codespace on main**.
 2. Wait. The setup script runs automatically: it downloads the run #9
-   ISO (UEFI gate PASS, 2026-12-20) using your GitHub login, builds the
-   Bishal OS Web container, and starts it.
+   ISO (UEFI gate PASS, 2026-12-20) using your GitHub login, installs the
+   VM stack (QEMU/nginx/noVNC, no Docker) and starts Bishal OS Web.
 3. Port **8080** forwards automatically and opens in your browser.
    Login is printed at the end of the setup log
    (`bishal` / generated password, also in `web/.web-password`).
@@ -21,7 +21,7 @@ For Bishal: you already have the only account this needs — GitHub.
   runs. Stop/delete the codespace when done.
 - **Free quota:** personal GitHub Free includes 120 Codespaces
   core-hours/month (about 30 hours on the 4-core machine this config
-  requests) and 15 GB-month storage. Delete the codespace after the
+  requests) and storage quota (64 GB machine requested). Delete the codespace after the
   session so storage stops counting.
 - **Slow.** Codespaces has no `/dev/kvm`, so QEMU emulates (TCG) — same
   speed class as the Muse sandbox, not a real PC. Boot takes minutes.
