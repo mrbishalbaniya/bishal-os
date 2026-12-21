@@ -234,3 +234,21 @@
     });
   });
 })();
+
+/* Polish 2: nav state, stagger, count-up */
+(function(){
+  addEventListener('scroll',function(){document.body.classList.toggle('scrolled',scrollY>40)},{passive:true});
+  document.querySelectorAll('.reveal').forEach(function(el,i){el.style.setProperty('--i',i%6)});
+  var nums=document.querySelectorAll('.stat-num,[data-count]');
+  if('IntersectionObserver' in window&&nums.length){
+    var io=new IntersectionObserver(function(es){es.forEach(function(e){
+      if(!e.isIntersecting)return;io.unobserve(e.target);
+      var el=e.target,raw=el.textContent.trim(),m=raw.match(/^([\d.]+)(.*)$/);
+      if(!m)return;var end=parseFloat(m[1]),suffix=m[2]||'',dec=(m[1].split('.')[1]||'').length,t0=null;
+      function step(t){if(!t0)t0=t;var p=Math.min((t-t0)/1100,1),v=end*(1-Math.pow(1-p,3));
+        el.textContent=v.toFixed(dec)+suffix;if(p<1)requestAnimationFrame(step)}
+      requestAnimationFrame(step);
+    })},{threshold:.5});
+    nums.forEach(function(n){io.observe(n)});
+  }
+})();

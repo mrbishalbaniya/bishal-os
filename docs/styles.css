@@ -525,3 +525,13 @@ html{scrollbar-color:#2a3a5f #05070d}
 #to-top svg{width:20px;height:20px;transform:rotate(-90deg)}
 #scroll-progress{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,#38bdf8,#818cf8,#f59e0b);z-index:120}
 @media (max-width:640px){.rail-btn{display:none}#to-top{right:14px;bottom:14px}}
+
+/* Polish 2 */
+.nav-shell{transition:padding .3s,background .3s,box-shadow .3s}
+body.scrolled .nav-shell{box-shadow:0 12px 40px rgba(0,0,0,.45)}
+.reveal{transition-delay:calc(var(--i,0)*70ms)}
+img{opacity:1}
+.gallery-rail figure,.shot{overflow:hidden}
+.btn,.nav-cta{transition:transform .2s,box-shadow .2s,background .2s}
+.btn:hover,.nav-cta:hover{transform:translateY(-1px);box-shadow:0 10px 28px rgba(37,99,235,.35)}
+.btn:active,.nav-cta:active{transform:translateY(0) scale(.98)}
