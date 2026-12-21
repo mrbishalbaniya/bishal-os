@@ -117,6 +117,11 @@ async function bootOS(){
   patch("PanelHeight=28","PanelHeight=28");
   patch("ButtonsStyle=0","ButtonsStyle=1");
   patch("H 00112266 003b82f6","H 000b1026 002565eb");
+  patch("location=2","location=1");
+  patch("x=68\ny=0","x=0\ny=204");
+  patch("x=136\ny=0","x=0\ny=272");
+  patch("x=68\ny=68","x=0\ny=340");
+  patch("x=136\ny=68","x=0\ny=408");
   new V86({
     wasm_path:"https://cdn.jsdelivr.net/npm/v86@0.5.424/build/v86.wasm",
     memory_size:128*1024*1024,
