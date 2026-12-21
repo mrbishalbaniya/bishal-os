@@ -738,3 +738,8 @@ html{scroll-padding-top:110px}
 @media(max-width:1120px){
   .nav-actions .pref-btns{display:none}
 }
+
+/* Pref buttons: sidebar only, navbar clean at every width */
+.nav-actions .pref-btns{display:none!important}
+.nav-pill{max-width:1120px}
+@media(max-width:1020px){.drawer .pref-btns{display:flex!important}}
