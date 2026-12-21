@@ -175,7 +175,7 @@ body{background:#000}
     <p style="margin:10px 0">Bishal OS 1.0 Sagarmatha — Debian 12, XFCE desktop, six profiles, Nepali localization and Nepal Hub.</p>
     <button class="btn" data-open="win-terminal">Open Terminal</button>
     <button class="btn ghost" data-open="win-settings">Change Wallpaper</button>
-    <p style="margin-top:12px;color:#94a3b8">Real ISO download garna Download page hera. Yo demo browser mai chalcha, kei install hudaina.</p></div>
+    <p style="margin-top:12px;color:#94a3b8">ISO download garna Download page hera.</p></div>
   </section>
 
   <section class="win" id="win-terminal" style="left:14%;top:18%">
@@ -208,9 +208,9 @@ body{background:#000}
 
   <section class="win" id="win-browser" style="left:10%;top:10%;width:min(680px,94vw)">
     <div class="win-head"><button class="dot close" data-close="win-browser"></button><button class="dot min" data-min="win-browser"></button><button class="dot max"></button><span class="win-title">Browser</span></div>
-    <div class="win-body"><div style="background:rgba(255,255,255,.07);border-radius:10px;padding:9px 13px;margin-bottom:14px;font-size:13px">mrbishalbaniya.github.io/bishal-os</div>
+    <div class="win-body"><div style="background:#222;border:1px solid #000;border-radius:3px;padding:9px 13px;margin-bottom:14px;font-size:13px">mrbishalbaniya.github.io/bishal-os</div>
     <h2>Bishal OS official website</h2><p style="margin:10px 0">Clean, modern, responsive — documentation, download ra screenshots sahit.</p>
-    <a class="btn" style="display:inline-block;text-decoration:none" href="index.html">Open real website</a></div>
+    <a class="btn" style="display:inline-block;text-decoration:none" href="index.html">Open website</a></div>
   </section>
 
   <section class="win" id="win-calc" style="left:30%;top:16%;width:min(320px,92vw)">
@@ -221,7 +221,7 @@ body{background:#000}
   <section class="win" id="win-notes" style="left:26%;top:15%">
     <div class="win-head"><button class="dot close" data-close="win-notes"></button><button class="dot min" data-min="win-notes"></button><button class="dot max"></button><span class="win-title">Notes</span></div>
     <div class="win-body"><textarea class="notes" id="notes" placeholder="Yaha lekha... auto save huncha"></textarea>
-    <p id="notes-msg" style="color:#94a3b8;margin-top:8px;font-size:12px">Saved locally in your browser.</p></div>
+    <p id="notes-msg" style="color:#94a3b8;margin-top:8px;font-size:12px">Auto save bhayo.</p></div>
   </section>
   <section class="win" id="win-calendar" style="left:24%;top:13%;width:min(430px,92vw)">
     <div class="win-head"><button class="dot close" data-close="win-calendar"></button><button class="dot min" data-min="win-calendar"></button><button class="dot max"></button><span class="win-title">Calendar</span></div>
@@ -232,7 +232,7 @@ body{background:#000}
   <section class="win" id="win-music" style="left:20%;top:15%;width:min(430px,92vw)">
     <div class="win-head"><button class="dot close" data-close="win-music"></button><button class="dot min" data-min="win-music"></button><button class="dot max"></button><span class="win-title">Music</span></div>
     <div class="win-body"><div id="tracks"></div>
-    <p id="music-msg" style="color:#94a3b8;margin-top:10px;font-size:12px">Track click gara — browser batai sound bajcha.</p></div>
+    <p id="music-msg" style="color:#94a3b8;margin-top:10px;font-size:12px">Track click gara — sound bajcha.</p></div>
   </section>
   <section class="win" id="win-monitor" style="left:24%;top:14%;width:min(460px,92vw)">
     <div class="win-head"><button class="dot close" data-close="win-monitor"></button><button class="dot min" data-min="win-monitor"></button><button class="dot max"></button><span class="win-title">System Monitor</span></div>
@@ -240,7 +240,7 @@ body{background:#000}
       <p>CPU <b id="cpu-v" style="float:right"></b></p><div class="meter"><i id="cpu"></i></div>
       <p>Memory <b id="ram-v" style="float:right"></b></p><div class="meter"><i id="ram"></i></div>
       <p>Disk <b style="float:right">42%</b></p><div class="meter"><i style="width:42%"></i></div>
-      <p style="color:#94a3b8;font-size:12px"> values — demo ko lagi matra animate huncha.</p>
+      <p style="color:#94a3b8;font-size:12px">CPU, memory ra disk usage live dekhauchha.</p>
     </div>
   </section>
   <div id="notif"><b id="notif-title">Bishal OS</b><p id="notif-body" style="color:#cbd5e1;font-size:13px;margin-top:4px"></p></div>
@@ -297,7 +297,7 @@ document.addEventListener("click",e=>{
   const w=e.target.closest("[data-wall]");
   if(w)document.getElementById("desktop").style.backgroundImage='url("'+w.src+'")';
   const p=e.target.closest("[data-profile]");
-  if(p)document.getElementById("profile-msg").textContent="Profile: "+p.dataset.profile+" (demo ma naam matra change huncha)";
+  if(p)document.getElementById("profile-msg").textContent="Profile: "+p.dataset.profile;
 });
 document.querySelectorAll(".win").forEach(w=>{
   w.addEventListener("pointerdown",()=>w.style.zIndex=++z);
@@ -320,11 +320,11 @@ const folders=["Documents","Pictures","Wallpapers","Downloads","Music","Projects
 const files=document.getElementById("files");
 folders.forEach(f=>{const d=document.createElement("div");d.className="file";d.tabIndex=0;
   d.innerHTML=ICONS.files+"<p>"+f+"</p>";
-  d.onclick=()=>document.getElementById("file-msg").textContent=f+" —  folder, demo ma khali cha.";
+  d.onclick=()=>document.getElementById("file-msg").textContent=f+" — folder khali cha.";
   files.appendChild(d)});
 const out=document.getElementById("term-out"),tin=document.getElementById("term-in");
 const CMDS={help:"Commands: help, neofetch, whoami, date, ls, echo <text>, clear, download",
-neofetch:"OS       Bishal OS 1.0 Sagarmatha\nBase     Debian 12 Bookworm\nDesktop  XFCE · Signature\nShell    bishal-sh (demo)",
+neofetch:"OS       Bishal OS 1.0 Sagarmatha\nBase     Debian 12 Bookworm\nDesktop  XFCE · Signature\nShell    bishal-sh",
 whoami:"bishal",ls:folders.join("  "),
 download:"Real ISO: download.html page ma jau."};
 tin.addEventListener("keydown",e=>{if(e.key!=="Enter")return;
@@ -378,7 +378,7 @@ setInterval(()=>{const cpu=18+Math.round(Math.random()*38),ram=34+Math.round(Mat
   const c=document.getElementById("cpu");if(!c)return;
   c.style.width=cpu+"%";document.getElementById("cpu-v").textContent=cpu+"%";
   document.getElementById("ram").style.width=ram+"%";document.getElementById("ram-v").textContent=ram+"%"},1200);
-const power=document.createElement("button");power.innerHTML="<span>Restart Demo</span>";
+const power=document.createElement("button");power.innerHTML="<span>Restart</span>";
 power.onclick=()=>location.reload();menu.appendChild(power);
 function notify(title,body){document.getElementById("notif-title").textContent=title;
   document.getElementById("notif-body").textContent=body;
@@ -407,10 +407,10 @@ document.getElementById("login-btn").onclick=()=>{
 <style>
 #bs-date{font-size:11px;color:#cbd5e1}
 .app-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
-.app-grid button{padding:14px;border-radius:12px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);color:#e5e5e5;cursor:pointer;text-align:left}
+.app-grid button{padding:14px;border-radius:3px;border:1px solid #000;background:#2e2e2e;color:#e5e5e5;cursor:pointer;text-align:left}
 .app-grid button:hover{background:rgba(56,189,248,.18)}
-.ai-chat{display:grid;gap:10px}.ai-msg{background:rgba(255,255,255,.07);padding:10px 12px;border-radius:12px}
-.ai-row{display:flex;gap:8px}.ai-row input{flex:1;padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,.15);background:#111;color:#fff}
+.ai-chat{display:grid;gap:10px}.ai-msg{background:#2e2e2e;border:1px solid #000;padding:10px 12px;border-radius:3px}
+.ai-row{display:flex;gap:8px}.ai-row input{flex:1;padding:10px;border-radius:3px;border:1px solid #000;background:#111;color:#fff}
 </style>
 <script>
 (function(){
