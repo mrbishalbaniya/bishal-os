@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Bishal OS local AI engine (Phase 1 skeleton, advisory only).
+"""Bishal OS local AI engine (Phase 1, advisory only).
 
 No model weights bundled. Inference via llama-server (llama.cpp)
 on 127.0.0.1 when installed+running; otherwise honest error.
@@ -7,13 +7,19 @@ on 127.0.0.1 when installed+running; otherwise honest error.
 import hashlib, json, os, sys, urllib.request
 
 MODELS = [
-    # Curated placeholders: sha256 MUST be filled from the official
-    # release before any download is allowed (manager refuses empty).
-    {"id": "small-1b", "tier": "small", "params_b": 1.0, "quant": "Q4_K_M",
-     "approx_mb": 700, "licence": "VERIFY-PER-MODEL", "url": "", "sha256": ""},
-    {"id": "medium-3b", "tier": "medium", "params_b": 3.0, "quant": "Q4_K_M",
-     "approx_mb": 2000, "licence": "VERIFY-PER-MODEL", "url": "", "sha256": ""},
-    {"id": "large-7b", "tier": "large", "params_b": 7.0, "quant": "Q4_K_M",
+    # Pinned 2026-12-21 from official Qwen HF repos (lfs sha256 +
+    # X-Linked-ETag cross-checked); licence from model card.
+    {"id": "qwen2.5-0.5b", "tier": "small", "params_b": 0.5, "quant": "Q4_K_M",
+     "approx_mb": 469, "licence": "Apache-2.0",
+     "url": "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/resolve/main/qwen2.5-0.5b-instruct-q4_k_m.gguf",
+     "sha256": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db"},
+    {"id": "qwen2.5-1.5b", "tier": "medium", "params_b": 1.5, "quant": "Q4_K_M",
+     "approx_mb": 1066, "licence": "Apache-2.0",
+     "url": "https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/main/qwen2.5-1.5b-instruct-q4_k_m.gguf",
+     "sha256": "6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e"},
+    # Large tier deliberately unpinned: Qwen2.5-3B is qwen-research
+    # (non-commercial) and 7B GGUF is split-file; manager refuses it.
+    {"id": "large-unpinned", "tier": "large", "params_b": 7.0, "quant": "Q4_K_M",
      "approx_mb": 4200, "licence": "VERIFY-PER-MODEL", "url": "", "sha256": ""},
 ]
 SERVER = os.environ.get("BISHAL_AI_SERVER", "http://127.0.0.1:8080")
@@ -39,7 +45,7 @@ def route(ram_mb, task="simple"):
     order = ["small", "medium", "large"]
     for tier in reversed(order[: order.index(want) + 1]):
         m = next(x for x in MODELS if x["tier"] == tier)
-        if m["approx_mb"] * 1.4 <= budget:  # weights + KV/runtime headroom
+        if m["url"] and m["sha256"] and m["approx_mb"] * 1.4 <= budget:  # weights + KV/runtime headroom
             return m
     return None
 
