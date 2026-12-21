@@ -252,3 +252,11 @@
     nums.forEach(function(n){io.observe(n)});
   }
 })();
+
+/* Polish 5: skip link + async image decoding */
+(function(){
+  var a=document.createElement('a');a.className='skip-link';a.href='#main';a.textContent='Skip to content';
+  document.body.insertBefore(a,document.body.firstChild);
+  var main=document.querySelector('main');if(main&&!main.id)main.id='main';
+  document.querySelectorAll('img').forEach(function(i){i.decoding='async'});
+})();

@@ -563,3 +563,7 @@ p{text-wrap:pretty}
   .gallery-rail figure{flex-basis:82%}
   #to-top{bottom:calc(14px + env(safe-area-inset-bottom))}
 }
+
+/* Polish 5 */
+.skip-link{position:fixed;top:-60px;left:16px;z-index:200;background:#2563eb;color:#fff;padding:10px 16px;border-radius:10px;transition:top .25s}
+.skip-link:focus{top:14px}
