@@ -749,3 +749,8 @@ html{scroll-padding-top:110px}
 .site-nav a:focus-visible,.pref-btn:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
 .nav-pill{transition:box-shadow .25s ease,background .25s ease}
 .pref-footer{margin-top:18px}
+
+/* Nav hover: no underline, clean pill */
+.site-nav a::after{display:none!important;content:none!important}
+.site-nav a{text-decoration:none!important;padding:7px 12px;border-radius:999px;transition:background .18s ease,color .18s ease}
+.site-nav a:hover{background:var(--surface-2);color:var(--text)}
