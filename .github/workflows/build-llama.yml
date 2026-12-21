@@ -1,0 +1,31 @@
+name: Build llama-server (experimental)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container: debian:bookworm
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install build dependencies
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends ca-certificates curl cmake g++ make libssl-dev
+
+      - name: Build llama-server
+        run: sh scripts/build-llama.sh /tmp/llama-out
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: llama-server-bookworm-amd64
+          path: /tmp/llama-out/
+          retention-days: 30
