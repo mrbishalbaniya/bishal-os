@@ -1,4 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://mrbishalbaniya.github.io/bishal-os/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>
+  <url><loc>https://mrbishalbaniya.github.io/bishal-os/documentation.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://mrbishalbaniya.github.io/bishal-os/guide/getting-started.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://mrbishalbaniya.github.io/bishal-os/guide/install.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://mrbishalbaniya.github.io/bishal-os/guide/editions.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://mrbishalbaniya.github.io/bishal-os/guide/profiles-themes.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://mrbishalbaniya.github.io/bishal-os/guide/tools.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://mrbishalbaniya.github.io/bishal-os/guide/building.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://mrbishalbaniya.github.io/bishal-os/guide/troubleshooting.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://mrbishalbaniya.github.io/bishal-os/guide/release-status.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
 </urlset>

@@ -40,3 +40,13 @@ border-beam desktop mockup, spotlight hover cards, pricing-style
 edition cards — implemented in dependency-free HTML/CSS/JS so it
 publishes directly from `docs/` with no build step. All icons are
 inline SVG (Lucide-style stroke icons); no emoji in the UI.
+
+## Documentation pages
+
+`documentation.html` is the hub (with search); guides live in
+`guide/` — getting-started, install, editions, profiles-themes,
+tools, building, troubleshooting, release-status. They are generated
+by `generate_docs.py` in the website source folder from the
+repository's own documents; edit that script and re-run it, then push.
+Asset URLs carry a `?v=` cache-bust version — bump it whenever
+`styles.css` or `app.js` changes, or phones will serve stale CSS.
