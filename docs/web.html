@@ -35,7 +35,7 @@ button:hover{filter:brightness(1.12)}
 <div id="screen-wrap"><div id="screen"><div style="white-space:pre;font:14px monospace;line-height:14px"></div><canvas style="display:none"></canvas></div></div>
 <p id="status"><button id="boot-btn">Boot</button></p>
 <link rel="preload" href="https://cdn.jsdelivr.net/npm/v86@0.5.424/build/v86.wasm" as="fetch" crossorigin>
-<link rel="prefetch" href="https://cdn.jsdelivr.net/gh/copy/images@master/linux.iso">
+<link rel="prefetch" href="https://cdn.jsdelivr.net/gh/copy/images@master/kolibri.img">
 <script src="https://cdn.jsdelivr.net/npm/v86@0.5.424/build/libv86.js"></script>
 <script>
 function bootOS(){
@@ -43,12 +43,12 @@ function bootOS(){
   
   new V86({
     wasm_path:"https://cdn.jsdelivr.net/npm/v86@0.5.424/build/v86.wasm",
-    memory_size:64*1024*1024,
+    memory_size:128*1024*1024,
     vga_memory_size:8*1024*1024,
     screen_container:document.getElementById("screen"),
     bios:{url:"https://cdn.jsdelivr.net/gh/copy/v86@master/bios/seabios.bin"},
     vga_bios:{url:"https://cdn.jsdelivr.net/gh/copy/v86@master/bios/vgabios.bin"},
-    cdrom:{url:"https://cdn.jsdelivr.net/gh/copy/images@master/linux.iso"},
+    fda:{url:"https://cdn.jsdelivr.net/gh/copy/images@master/kolibri.img"},
     autostart:true
   });
 }
