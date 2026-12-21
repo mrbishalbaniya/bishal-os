@@ -280,3 +280,22 @@
     pre.appendChild(b);
   });
 })();
+
+/* Polish 9: scrollspy + "/" focuses docs search */
+(function(){
+  var links=document.querySelectorAll('.site-nav a[href^="#"]');
+  var secs=[...links].map(function(a){return document.querySelector(a.getAttribute('href'))}).filter(Boolean);
+  if(secs.length&&'IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(es){es.forEach(function(e){
+      if(e.isIntersecting){links.forEach(function(a){
+        a.classList.toggle('active',a.getAttribute('href')==='#'+e.target.id)})}
+    })},{rootMargin:'-40% 0px -55% 0px'});
+    secs.forEach(function(s){io.observe(s)});
+  }
+  addEventListener('keydown',function(e){
+    if(e.key==='/'&&!/input|textarea/i.test(document.activeElement.tagName)){
+      var s=document.querySelector('input[type="search"],.doc-search input,#doc-search');
+      if(s){e.preventDefault();s.focus()}
+    }
+  });
+})();
