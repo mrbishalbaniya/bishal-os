@@ -724,3 +724,17 @@ input[type="search"]:focus{border-color:#38bdf8;box-shadow:0 0 0 4px rgba(56,189
 .bento-card:hover{transform:translateY(-4px);border-color:rgba(34,211,238,.45)}
 html{scroll-padding-top:110px}
 ::selection{background:rgba(34,211,238,.35)}
+
+/* Nav responsive fix: pref buttons */
+.nav-pill{gap:16px}
+.site-nav{gap:18px}
+.site-nav a{white-space:nowrap}
+.pref-btn{white-space:nowrap}
+@media(max-width:1280px){
+  .site-nav{gap:12px}.site-nav a{font-size:.88rem}
+  .pref-btn{padding:6px 9px;font-size:.8rem}
+  .nav-github span{display:none}
+}
+@media(max-width:1120px){
+  .nav-actions .pref-btns{display:none}
+}
