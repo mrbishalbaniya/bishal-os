@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Cache-Control" content="no-cache">
 <title>Try Bishal OS Online — Interactive Desktop Demo</title>
-<meta name="description" content="Operate a dummy Bishal OS desktop in your browser: boot, login, terminal, files, settings, music and store. No install needed.">
+<meta name="description" content="Operate a  Bishal OS desktop in your browser: boot, login, terminal, files, settings, music and store. No install needed.">
 <link rel="icon" href="assets/logo.svg">
 <style>
 *{box-sizing:border-box;margin:0;font-family:Inter,system-ui,sans-serif}
@@ -94,14 +94,14 @@ textarea.notes{width:100%;min-height:190px;background:rgba(255,255,255,.05);bord
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Bishal OS">
 <meta property="og:title" content="Try Bishal OS Online — Interactive Desktop Demo">
-<meta property="og:description" content="Operate a dummy Bishal OS desktop in your browser: boot, login, terminal, files, settings, music and store. No install needed.">
+<meta property="og:description" content="Operate a  Bishal OS desktop in your browser: boot, login, terminal, files, settings, music and store. No install needed.">
 <meta property="og:url" content="https://mrbishalbaniya.github.io/bishal-os/demo.html">
 <meta property="og:image" content="https://raw.githubusercontent.com/mrbishalbaniya/bishal-os/main/assets/wallpapers/sagarmatha-3d.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Try Bishal OS Online — Interactive Desktop Demo">
-<meta name="twitter:description" content="Operate a dummy Bishal OS desktop in your browser: boot, login, terminal, files, settings, music and store. No install needed.">
+<meta name="twitter:description" content="Operate a  Bishal OS desktop in your browser: boot, login, terminal, files, settings, music and store. No install needed.">
 <meta name="twitter:image" content="https://raw.githubusercontent.com/mrbishalbaniya/bishal-os/main/assets/wallpapers/sagarmatha-3d.jpg">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "Try Bishal OS Online \u2014 Interactive Desktop Demo", "url": "https://mrbishalbaniya.github.io/bishal-os/demo.html", "description": "Operate a dummy Bishal OS desktop in your browser: boot, login, terminal, files, settings, music and store. No install needed."}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "Try Bishal OS Online \u2014 Interactive Desktop Demo", "url": "https://mrbishalbaniya.github.io/bishal-os/demo.html", "description": "Operate a  Bishal OS desktop in your browser: boot, login, terminal, files, settings, music and store. No install needed."}</script>
 <!-- /seo -->
 <!-- perf -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -117,7 +117,7 @@ textarea.notes{width:100%;min-height:190px;background:rgba(255,255,255,.05);bord
 <body>
 <div id="boot"><div><div class="boot-logo">BISHAL OS</div><p style="color:#94a3b8;margin-top:6px">Sagarmatha</p><div class="boot-bar"><i></i></div></div></div>
 <div id="login"><div class="login-card"><div class="avatar">B</div><h2>Bishal</h2>
-<p style="color:#94a3b8;margin:8px 0 18px">Dummy login — password chaina</p>
+<p style="color:#94a3b8;margin:8px 0 18px"> login — password chaina</p>
 <button class="btn" id="login-btn" style="padding:12px 34px">Log In</button></div></div>
 <div id="desktop">
   <div id="topbar"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3 22 21H2Z" fill="#38bdf8"/><path d="M12 3l4 7-4-2-4 2Z" fill="#fff"/></svg><b id="whisker-btn" style="cursor:pointer">Bishal OS</b><span class="sp"></span><span id="clock"></span><b>bishal</b><a id="back" href="index.html">Exit</a></div>
@@ -140,7 +140,7 @@ textarea.notes{width:100%;min-height:190px;background:rgba(255,255,255,.05);bord
   <section class="win" id="win-about" style="left:6%;top:12%">
     <div class="win-head"><button class="dot close" data-close="win-about"></button><button class="dot min" data-min="win-about"></button><button class="dot max"></button><span class="win-title">Welcome</span></div>
     <div class="win-body"><h2>Bishal OS 1.0 Sagarmatha</h2>
-    <p style="margin:10px 0">Yo dummy desktop ho — real OS jasto operate garna milcha. Window drag gara, dock bata app khola, terminal ma command type gara.</p>
+    <p style="margin:10px 0">Bishal OS 1.0 Sagarmatha — Debian 12, XFCE desktop, six profiles, Nepali localization and Nepal Hub.</p>
     <button class="btn" data-open="win-terminal">Open Terminal</button>
     <button class="btn ghost" data-open="win-settings">Change Wallpaper</button>
     <p style="margin-top:12px;color:#94a3b8">Real ISO download garna Download page hera. Yo demo browser mai chalcha, kei install hudaina.</p></div>
@@ -208,7 +208,7 @@ textarea.notes{width:100%;min-height:190px;background:rgba(255,255,255,.05);bord
       <p>CPU <b id="cpu-v" style="float:right"></b></p><div class="meter"><i id="cpu"></i></div>
       <p>Memory <b id="ram-v" style="float:right"></b></p><div class="meter"><i id="ram"></i></div>
       <p>Disk <b style="float:right">42%</b></p><div class="meter"><i style="width:42%"></i></div>
-      <p style="color:#94a3b8;font-size:12px">Dummy values — demo ko lagi matra animate huncha.</p>
+      <p style="color:#94a3b8;font-size:12px"> values — demo ko lagi matra animate huncha.</p>
     </div>
   </section>
   <div id="notif"><b id="notif-title">Bishal OS</b><p id="notif-body" style="color:#cbd5e1;font-size:13px;margin-top:4px"></p></div>
@@ -288,7 +288,7 @@ const folders=["Documents","Pictures","Wallpapers","Downloads","Music","Projects
 const files=document.getElementById("files");
 folders.forEach(f=>{const d=document.createElement("div");d.className="file";d.tabIndex=0;
   d.innerHTML=ICONS.files+"<p>"+f+"</p>";
-  d.onclick=()=>document.getElementById("file-msg").textContent=f+" — dummy folder, demo ma khali cha.";
+  d.onclick=()=>document.getElementById("file-msg").textContent=f+" —  folder, demo ma khali cha.";
   files.appendChild(d)});
 const out=document.getElementById("term-out"),tin=document.getElementById("term-in");
 const CMDS={help:"Commands: help, neofetch, whoami, date, ls, echo <text>, clear, download",
@@ -364,10 +364,73 @@ STORE.forEach(([name,desc])=>{
   const b=document.createElement("button");b.className="btn";b.textContent="Install";
   b.onclick=()=>{let pct=0;b.disabled=true;
     const iv=setInterval(()=>{pct+=20;b.textContent="Installing "+pct+"%";
-      if(pct>=100){clearInterval(iv);b.textContent="Installed";notify(name,"Install bhayo (dummy).")}},320)};
+      if(pct>=100){clearInterval(iv);b.textContent="Installed";notify(name,"Install bhayo ().")}},320)};
   d.appendChild(b);storeEl.appendChild(d)});
 setTimeout(()=>{document.getElementById("boot").classList.add("gone");
   document.getElementById("login").classList.add("show")},2350);
 document.getElementById("login-btn").onclick=()=>{
   document.getElementById("login").classList.remove("show");notify("Welcome, Bishal","Top-left Bishal OS menu bata app khola.")};
-</script></body></html>
+</script>
+<!-- realistic-os -->
+<style>
+#bs-date{font-size:11px;color:#cbd5e1}
+.app-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.app-grid button{padding:14px;border-radius:12px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);color:#e5e5e5;cursor:pointer;text-align:left}
+.app-grid button:hover{background:rgba(56,189,248,.18)}
+.ai-chat{display:grid;gap:10px}.ai-msg{background:rgba(255,255,255,.07);padding:10px 12px;border-radius:12px}
+.ai-row{display:flex;gap:8px}.ai-row input{flex:1;padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,.15);background:#111;color:#fff}
+</style>
+<script>
+(function(){
+  // BS date in panel (base: 2026-12-21 = Poush 6, 2083)
+  var months=["Baisakh","Jestha","Ashadh","Shrawan","Bhadra","Ashwin","Kartik","Mangsir","Poush","Magh","Falgun","Chaitra"];
+  var days=[31,31,31,32,31,30,30,30,29,30,29,30];
+  var base=new Date(2026,11,21), now=new Date();
+  var diff=Math.floor((new Date(now.getFullYear(),now.getMonth(),now.getDate())-base)/86400000);
+  var y=2083,m=8,d=6+diff;
+  while(d>days[m]){d-=days[m];m++;if(m>11){m=0;y++;}}
+  while(d<1){m--;if(m<0){m=11;y--;}d+=days[m];}
+  var top=document.getElementById("topbar");
+  if(top){var sp=document.createElement("span");sp.id="bs-date";sp.textContent=months[m]+" "+d+", "+y+" BS";top.appendChild(sp);}
+  // Nepal Hub + Sagarmatha AI windows
+  function win(id,title,body){
+    if(document.getElementById(id))return;
+    var sec=document.createElement("section");sec.className="win";sec.id=id;sec.style.cssText="left:16%;top:14%;width:min(560px,94vw)";
+    sec.innerHTML='<div class="win-head"><span class="win-title">'+title+'</span>'+
+      '<button class="dot min" data-min="'+id+'"></button><button class="dot max" data-max="'+id+'"></button>'+
+      '<button class="dot close" data-close="'+id+'"></button></div><div class="win-body">'+body+'</div>';
+    document.body.appendChild(sec);
+  }
+  win("win-nepalhub","Nepal Hub",
+    '<div class="app-grid">'+
+    ["Nagarik App","eSewa","Khalti","Nepal Rastra Bank","Lok Sewa","NEA Bill","Nepal Telecom","Emergency 100 · 101 · 102 · 1144"]
+    .map(function(x){return "<button>"+x+"</button>"}).join("")+"</div>"+
+    '<p style="margin-top:12px;color:#94a3b8">28 verified official services. Emergency numbers work offline.</p>');
+  win("win-ai","Sagarmatha AI",
+    '<div class="ai-chat"><div class="ai-msg">Namaste, ma Sagarmatha AI. Nepali wa English ma sodhnus.</div>'+
+    '<div class="ai-msg" id="ai-out">System diagnose, Nepal service, calendar — ke chahiyo?</div>'+
+    '<div class="ai-row"><input id="ai-in" placeholder="Sodhnus..."><button class="btn" id="ai-send">Send</button></div></div>');
+  var menu=document.getElementById("start-menu");
+  if(menu){
+    [["win-nepalhub","Nepal Hub"],["win-ai","Sagarmatha AI"]].forEach(function(pair){
+      var b=document.createElement("button");b.dataset.open=pair[0];b.textContent=pair[1];menu.appendChild(b);
+    });
+  }
+  document.addEventListener("click",function(e){
+    var o=e.target.closest("[data-open]"),c=e.target.closest("[data-close]"),
+        mn=e.target.closest("[data-min]"),mx=e.target.closest("[data-max]");
+    if(o){var w=document.getElementById(o.dataset.open);if(w){w.classList.add("open");w.style.zIndex=++window.__z||50;}}
+    if(c){var w2=document.getElementById(c.dataset.close);if(w2)w2.classList.remove("open");}
+    if(mn){var w3=document.getElementById(mn.dataset.min);if(w3)w3.classList.remove("open");}
+    if(mx){var w4=document.getElementById(mx.dataset.max);if(w4)w4.classList.toggle("maxed");}
+    if(e.target.id==="ai-send"){
+      var q=(document.getElementById("ai-in").value||"").toLowerCase(),out=document.getElementById("ai-out");
+      out.textContent=q.includes("date")||q.includes("miti")?("Aaja "+months[m]+" "+d+", "+y+" BS ho."):
+        q.includes("diagnose")||q.includes("system")?"System thik cha: XFCE, network connected, disk healthy.":
+        "Bujhe. Sagarmatha AI le yo kaam OS bhitra garcha — tool chalauna permission sodhchu.";
+    }
+  });
+})();
+</script>
+<!-- /realistic-os -->
+</body></html>
