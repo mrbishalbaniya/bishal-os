@@ -71,6 +71,10 @@ body.drawer-open{overflow:hidden}
 <link rel="dns-prefetch" href="https://api.github.com">
 <link rel="dns-prefetch" href="https://raw.githubusercontent.com">
 <!-- /perf -->
+<!-- hreflang -->
+<link rel="alternate" hreflang="en" href="https://mrbishalbaniya.github.io/bishal-os/guide/profiles-themes.html">
+<link rel="alternate" hreflang="x-default" href="https://mrbishalbaniya.github.io/bishal-os/guide/profiles-themes.html">
+<!-- /hreflang -->
 </head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
 <defs>
@@ -111,7 +115,7 @@ body.drawer-open{overflow:hidden}
 </svg>
 <a class="skip" href="#main">Skip to content</a>
 <header class="nav-shell"><div class="nav-pill">
-<a class="brand" href="../index.html"><img src="../assets/logo.svg" alt="" width="34" height="34"><span>Bishal OS</span><span class="brand-ver">1.0</span></a>
+<a class="brand" href="../index.html"><img src="../assets/logo.svg" alt="Bishal OS logo" width="34" height="34"><span>Bishal OS</span><span class="brand-ver">1.0</span></a>
 <nav class="site-nav" id="siteNav" aria-label="Primary">
 <a href="../index.html#features">Features</a><a href="../index.html#editions">Editions</a>
 <a href="../download.html">Download</a><a href="../screenshots.html">Screenshots</a><a href="../documentation.html">Documentation</a>
@@ -159,10 +163,13 @@ bishal-theme menu</code></pre>
 
 <p class="doc-source">Source of truth: <a href="https://github.com/mrbishalbaniya/bishal-os/blob/main/docs/THEMES.md" target="_blank" rel="noopener">this document in the GitHub repository</a>. If this page and the repository ever disagree, the repository wins.</p>
 <nav class="doc-pager" aria-label="Documentation pages"><a href="editions.html"><small>Previous</small><strong>Editions</strong></a><a class="next" href="tools.html"><small>Next</small><strong>Tools</strong></a></nav>
-</article></div></main>
+</article></div><!-- related -->
+<nav aria-label="Related" style="margin:28px 0;display:flex;gap:10px;flex-wrap:wrap"><a href="../download.html">Download Bishal OS</a><a href="../demo.html">Try the online demo</a><a href="../screenshots.html">Screenshots and wallpapers</a><a href="../guide/install.html">Install guide</a></nav>
+<!-- /related -->
+</main>
 <footer class="site-footer"><div class="wrap">
 <div class="footer-grid">
-<div><a class="brand" href="../index.html"><img src="../assets/logo.svg" alt="" width="36" height="36"><span>Bishal OS</span><span class="brand-ver">1.0</span></a>
+<div><a class="brand" href="../index.html"><img src="../assets/logo.svg" alt="Bishal OS logo" width="36" height="36"><span>Bishal OS</span><span class="brand-ver">1.0</span></a>
 <p>A Debian-based Linux distribution by Bishal Baniya, Kathmandu, Nepal. Built in the open, verified gate by gate.</p></div>
 <nav aria-label="Documentation"><h3>Documentation</h3>
 <a href="../documentation.html">Overview</a><a href="../guide/install.html">Install guide</a>
@@ -200,7 +207,7 @@ bishal-theme menu</code></pre>
   });
   drawer.innerHTML =
     '<div class="drawer-head"><a class="brand" href="' + prefix + 'index.html">' +
-    '<img src="' + prefix + 'assets/logo.svg" alt="" width="34" height="34"><span>Bishal OS</span>' +
+    '<img src="' + prefix + 'assets/logo.svg" alt="Bishal OS logo" width="34" height="34"><span>Bishal OS</span>' +
     '<span class="brand-ver">1.0</span></a>' +
     '<button class="drawer-close" aria-label="Close menu"><svg class="icon"><use href="#i-close"/></svg></button></div>' +
     '<nav class="drawer-nav">' + links + "</nav>" +

@@ -20,7 +20,7 @@ it says so plainly.
 ![Desktop](https://img.shields.io/badge/desktop-XFCE%204.18-lightgrey)
 ![Status](https://img.shields.io/badge/status-NOT%20READY-orange)
 
-**[Official website](https://mrbishalbaniya.github.io/bishal-os/)** · **[Documentation](https://mrbishalbaniya.github.io/bishal-os/documentation.html)** · **[Install guide](https://mrbishalbaniya.github.io/bishal-os/guide/install.html)**
+**[Official website](https://mrbishalbaniya.github.io/bishal-os/)** · **[Documentation](https://mrbishalbaniya.github.io/bishal-os/documentation.html)** · **[Install guide](https://mrbishalbaniya.github.io/bishal-os/guide/install.html)** · **[Download Bishal OS](https://mrbishalbaniya.github.io/bishal-os/download.html)** · **[Try Bishal OS online demo](https://mrbishalbaniya.github.io/bishal-os/demo.html)** · **[Screenshots](https://mrbishalbaniya.github.io/bishal-os/screenshots.html)**
 
 ![Sagarmatha at dawn — the Bishal OS 3D wallpaper](assets/wallpapers/sagarmatha-3d.jpg)
 

@@ -74,6 +74,10 @@ body.drawer-open{overflow:hidden}
 <!-- faq-schema -->
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is Bishal OS free?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Bishal OS is a free, open-source project built on Debian. The source, build configuration and documentation are public on GitHub."}}, {"@type": "Question", "name": "Light or Full Pack \u2014 which should I download?", "acceptedAnswer": {"@type": "Answer", "text": "Start with Light. It is the everyday desktop at 1.56 GB. Choose Full Pack when you want LibreOffice, GIMP, development tools, the security learning set and Wine/QEMU/Flatpak in one image."}}, {"@type": "Question", "name": "Why is the download on GitHub Actions, not a direct link?", "acceptedAnswer": {"@type": "Answer", "text": "The Full ISO is 4.60 GB, larger than GitHub\u2019s 2 GiB release-asset limit, so ISOs are published as build artifacts. Artifacts expire, so always take the newest successful run and verify the SHA-256."}}, {"@type": "Question", "name": "Can I install it on my real laptop?", "acceptedAnswer": {"@type": "Answer", "text": "Not yet as a daily driver. The verdict is NOT READY: Secure Boot, VirtualBox and physical hardware are unproven. Test in a virtual machine first."}}, {"@type": "Question", "name": "How does this website stay in sync with GitHub?", "acceptedAnswer": {"@type": "Answer", "text": "The site lives in the repository\u2019s docs/ folder and is published by GitHub Pages from the main branch \u2014 every push redeploys it. The live panels also read the GitHub API directly in your browser."}}]}</script>
 <!-- /faq-schema -->
+<!-- hreflang -->
+<link rel="alternate" hreflang="en" href="https://mrbishalbaniya.github.io/bishal-os/">
+<link rel="alternate" hreflang="x-default" href="https://mrbishalbaniya.github.io/bishal-os/">
+<!-- /hreflang -->
 </head>
 <body>
 <!-- SVG icon sprite (Lucide-style stroke icons, no emoji) -->
@@ -120,7 +124,7 @@ body.drawer-open{overflow:hidden}
 <header class="nav-shell">
   <div class="nav-pill">
     <a class="brand" href="#top" aria-label="Bishal OS home">
-      <img src="assets/logo.svg" alt="" width="34" height="34">
+      <img src="assets/logo.svg" alt="Bishal OS logo" width="34" height="34">
       <span>Bishal OS</span><span class="brand-ver">1.0</span>
     </a>
     <nav class="site-nav" id="siteNav" aria-label="Primary">
@@ -170,7 +174,7 @@ body.drawer-open{overflow:hidden}
       <div class="desktop-glow" aria-hidden="true"></div>
       <div class="desktop" id="desktopCard" aria-label="Preview of the Bishal OS desktop">
         <div class="desktop-topbar">
-          <span class="desktop-brand"><img src="assets/logo.svg" alt="" width="17" height="17">Bishal OS</span>
+          <span class="desktop-brand"><img src="assets/logo.svg" alt="Bishal OS logo" width="17" height="17">Bishal OS</span>
           <span class="desktop-clock" id="desktopClock">Kathmandu</span>
           <span class="desktop-icons" aria-hidden="true">
             <svg class="icon icon-sm"><use href="#i-wifi"/></svg>
@@ -509,7 +513,7 @@ bishal-theme list</code></pre>
   <div class="hero-grid-bg" aria-hidden="true"></div>
   <div class="spotlight spotlight-c" aria-hidden="true"></div>
   <div class="wrap cta-inner reveal">
-    <img src="assets/logo.svg" alt="" width="68" height="68">
+    <img src="assets/logo.svg" alt="Bishal OS logo" width="68" height="68">
     <h2>From Kathmandu,<br><span class="gradient-text">for everyone.</span></h2>
     <p>Download the Light edition, boot it in a VM, and watch a Nepalese distribution climb — one verified gate at a time.</p>
     <div class="hero-actions center">
@@ -524,7 +528,7 @@ bishal-theme list</code></pre>
   <div class="wrap">
     <div class="footer-grid">
       <div>
-        <a class="brand" href="#top"><img src="assets/logo.svg" alt="" width="36" height="36"><span>Bishal OS</span><span class="brand-ver">1.0</span></a>
+        <a class="brand" href="#top"><img src="assets/logo.svg" alt="Bishal OS logo" width="36" height="36"><span>Bishal OS</span><span class="brand-ver">1.0</span></a>
         <p>A Debian-based Linux distribution by Bishal Baniya, Kathmandu, Nepal. Built in the open, verified gate by gate.</p>
       </div>
       <nav aria-label="Project">
@@ -572,7 +576,7 @@ bishal-theme list</code></pre>
   });
   drawer.innerHTML =
     '<div class="drawer-head"><a class="brand" href="' + prefix + 'index.html">' +
-    '<img src="' + prefix + 'assets/logo.svg" alt="" width="34" height="34"><span>Bishal OS</span>' +
+    '<img src="' + prefix + 'assets/logo.svg" alt="Bishal OS logo" width="34" height="34"><span>Bishal OS</span>' +
     '<span class="brand-ver">1.0</span></a>' +
     '<button class="drawer-close" aria-label="Close menu"><svg class="icon"><use href="#i-close"/></svg></button></div>' +
     '<nav class="drawer-nav">' + links + "</nav>" +
