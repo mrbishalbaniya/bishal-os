@@ -1,0 +1,185 @@
+{
+  "assistant": "Sagarmatha AI",
+  "tools": [
+    {
+      "id": "app.open",
+      "risk": "low",
+      "desc": "Open an allowlisted desktop application",
+      "desc_ne": "एप खोल्ने",
+      "timeout_s": 5,
+      "args": {
+        "app": {
+          "type": "str",
+          "required": true
+        }
+      }
+    },
+    {
+      "id": "appearance.profile",
+      "risk": "low",
+      "desc": "Apply a Bishal OS desktop profile",
+      "desc_ne": "डेस्कटप profile बदल्ने",
+      "timeout_s": 30,
+      "args": {
+        "profile": {
+          "type": "str",
+          "required": true
+        }
+      }
+    },
+    {
+      "id": "disk.usage",
+      "risk": "read-only",
+      "desc": "Disk usage for a path (home or /)",
+      "desc_ne": "डिस्क प्रयोग",
+      "timeout_s": 5,
+      "args": {
+        "path": {
+          "type": "str",
+          "required": false
+        }
+      }
+    },
+    {
+      "id": "files.duplicates",
+      "risk": "read-only",
+      "desc": "Find likely duplicate files under home",
+      "desc_ne": "दोहोरिएका फाइल खोज्ने",
+      "timeout_s": 60,
+      "args": {
+        "path": {
+          "type": "str",
+          "required": false
+        }
+      }
+    },
+    {
+      "id": "files.large",
+      "risk": "read-only",
+      "desc": "Find large files under home",
+      "desc_ne": "ठूला फाइल खोज्ने",
+      "timeout_s": 30,
+      "args": {
+        "path": {
+          "type": "str",
+          "required": false
+        },
+        "min_mb": {
+          "type": "int",
+          "required": false
+        },
+        "limit": {
+          "type": "int",
+          "required": false
+        }
+      }
+    },
+    {
+      "id": "firewall.change",
+      "risk": "high",
+      "desc": "Change firewall rules (never auto-run)",
+      "desc_ne": "Firewall बदल्ने (आफै चल्दैन)",
+      "timeout_s": 5,
+      "args": {
+        "rule": {
+          "type": "str",
+          "required": true
+        }
+      }
+    },
+    {
+      "id": "journal.errors",
+      "risk": "read-only",
+      "desc": "Recent error-level journal lines",
+      "desc_ne": "हालका error log",
+      "timeout_s": 10,
+      "args": {
+        "lines": {
+          "type": "int",
+          "required": false
+        }
+      }
+    },
+    {
+      "id": "network.status",
+      "risk": "read-only",
+      "desc": "Network interfaces and DNS",
+      "desc_ne": "नेटवर्क अवस्था",
+      "timeout_s": 5,
+      "args": {}
+    },
+    {
+      "id": "package.install",
+      "risk": "high",
+      "desc": "Install a package (explained, never auto-run)",
+      "desc_ne": "प्याकेज install (आफै चल्दैन)",
+      "timeout_s": 5,
+      "args": {
+        "package": {
+          "type": "str",
+          "required": true
+        }
+      }
+    },
+    {
+      "id": "package.remove",
+      "risk": "high",
+      "desc": "Remove a package (explained, never auto-run)",
+      "desc_ne": "प्याकेज हटाउने (आफै चल्दैन)",
+      "timeout_s": 5,
+      "args": {
+        "package": {
+          "type": "str",
+          "required": true
+        }
+      }
+    },
+    {
+      "id": "package.search",
+      "risk": "read-only",
+      "desc": "Search Debian package names (apt-cache)",
+      "desc_ne": "प्याकेज खोज्ने",
+      "timeout_s": 15,
+      "args": {
+        "query": {
+          "type": "str",
+          "required": true
+        }
+      }
+    },
+    {
+      "id": "process.top",
+      "risk": "read-only",
+      "desc": "Top processes by memory + load average",
+      "desc_ne": "मेमोरी बढी खाने process",
+      "timeout_s": 10,
+      "args": {
+        "limit": {
+          "type": "int",
+          "required": false
+        }
+      }
+    },
+    {
+      "id": "service.status",
+      "risk": "read-only",
+      "desc": "systemd unit active state",
+      "desc_ne": "सेवाको अवस्था",
+      "timeout_s": 5,
+      "args": {
+        "unit": {
+          "type": "str",
+          "required": true
+        }
+      }
+    },
+    {
+      "id": "system.info",
+      "risk": "read-only",
+      "desc": "OS, kernel, CPU, RAM, uptime",
+      "desc_ne": "OS, kernel, CPU, RAM जानकारी",
+      "timeout_s": 5,
+      "args": {}
+    }
+  ]
+}

@@ -1,0 +1,105 @@
+#!/usr/bin/env python3
+"""Sagarmatha AI — native local assistant for Bishal OS.
+
+chat/tools/diagnose/memory/knowledge/status. Safe tools only: low/high
+risk need --yes, high-risk privileged actions are explained and refused
+(no root execution). Memory is local sqlite, stored only with
+--remember, deletable any time. Inference is local llama-server when
+the engine+model are installed; otherwise an honest error.
+"""
+import json, os, sys
+sys.path.insert(0, "/usr/lib/bishal-os")
+sys.path.insert(0, os.path.join(os.path.dirname(__file__),
+                                "../../lib/bishal-os"))
+import sagarmatha_ai as ai
+
+
+def parse_kv(items):
+    args = {}
+    for it in items:
+        if "=" not in it:
+            raise ai.ToolError(f"expected key=value, got {it}")
+        k, v = it.split("=", 1)
+        args[k] = int(v) if v.isdigit() else v
+    return args
+
+
+def main(a):
+    cmd = a[0] if a else "status"
+    rest = a[1:]
+    yes = "--yes" in rest
+    rest = [x for x in rest if x != "--yes"]
+    if cmd == "status":
+        print(json.dumps(ai.status(), indent=2, ensure_ascii=False))
+    elif cmd == "tools":
+        for t in ai.tool_catalogue():
+            print(f"{t['id']:22} [{t['risk']}] {t['desc']} / {t['desc_ne']}")
+    elif cmd == "tool" and rest:
+        result = ai.run_tool(rest[0], parse_kv(rest[1:]), confirmed=yes)
+        print(json.dumps(result, indent=2, ensure_ascii=False))
+    elif cmd == "diagnose":
+        print(json.dumps(ai.diagnose(), indent=2, ensure_ascii=False))
+    elif cmd == "chat" and rest:
+        remember = "--remember" in rest
+        text = " ".join(x for x in rest if x != "--remember")
+        out = ai.chat(text, remember=remember)
+        if "answer" in out:
+            print(out["answer"])
+            if out["sources"]:
+                print("Sources:", ", ".join(out["sources"]))
+        else:
+            print(json.dumps(out["result"], indent=2, ensure_ascii=False))
+    elif cmd == "memory" and rest:
+        sub = rest[0]
+        if sub == "list":
+            for r in ai.memory_list():
+                print(f"#{r['id']} [{r['role']}/{r['lang']}] {r['text'][:120]}")
+        elif sub == "delete" and len(rest) > 1:
+            if rest[1] == "--all":
+                if not yes:
+                    print("Deleting ALL memory needs --yes"); return 1
+                print("Deleted", ai.memory_delete(all_rows=True), "rows")
+            else:
+                print("Deleted", ai.memory_delete(int(rest[1])), "rows")
+        elif sub == "pref" and len(rest) > 1:
+            if len(rest) > 2:
+                print(ai.preference(rest[1], " ".join(rest[2:])))
+            else:
+                print(ai.preference(rest[1]))
+        else:
+            print("memory list | delete <id>|--all --yes | pref <k> [v]")
+            return 1
+    elif cmd == "knowledge" and rest:
+        sub = rest[0]
+        if sub == "index" and len(rest) > 1:
+            print(json.dumps(ai.knowledge_index(rest[1]),
+                             ensure_ascii=False))
+        elif sub == "search" and len(rest) > 1:
+            for hit in ai.knowledge_search(" ".join(rest[1:])):
+                print(f"{hit['source']}\n  {hit['snippet']}")
+        elif sub == "delete" and len(rest) > 1:
+            if rest[1] == "--all":
+                if not yes:
+                    print("Deleting ALL knowledge needs --yes"); return 1
+                print("Deleted", ai.knowledge_delete(all_rows=True))
+            else:
+                print("Deleted", ai.knowledge_delete(rest[1]))
+        else:
+            print("knowledge index <file> | search <words> | "
+                  "delete <file>|--all --yes")
+            return 1
+    else:
+        print(__doc__)
+        print("Commands: status | tools | tool <id> [k=v ...] [--yes] | "
+              "diagnose | chat [--remember] <words...> | memory ... | "
+              "knowledge ...")
+        return 1 if cmd not in ("-h", "--help") else 0
+    return 0
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main(sys.argv[1:]))
+    except ai.ToolError as e:
+        print("Sagarmatha AI:", e)
+        sys.exit(1)
