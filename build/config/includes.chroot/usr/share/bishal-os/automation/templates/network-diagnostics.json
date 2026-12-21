@@ -1,0 +1,1 @@
+{"id":"network-diagnostics","name":"Network diagnostics","version":1,"trigger":{"type":"manual"},"steps":[{"type":"tool","id":"net","tool":"network.status"},{"type":"tool","id":"err","tool":"journal.errors","args":{"lines":20},"retry":1}]}

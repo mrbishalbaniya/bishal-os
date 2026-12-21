@@ -1,0 +1,1 @@
+{"id":"dev-setup","name":"Daily development setup","name_ne":"दैनिक डेभलपमेन्ट सेटअप","version":1,"trigger":{"type":"schedule","on_calendar":"Mon,Tue,Wed,Thu,Fri 09:00"},"steps":[{"type":"approval","message":"Open development applications?"},{"type":"tool","tool":"app.open","args":{"app":"terminal"}},{"type":"tool","tool":"app.open","args":{"app":"firefox"}}]}

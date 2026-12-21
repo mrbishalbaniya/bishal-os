@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Sagarmatha Automation
+Name[ne]=सगरमाथा अटोमेसन
+Comment=Safe structured workflows: templates, schedules, history
+Exec=xfce4-terminal --hold -e "sagarmatha-auto templates"
+Icon=bishal-os
+Categories=Utility;System;
+Terminal=false

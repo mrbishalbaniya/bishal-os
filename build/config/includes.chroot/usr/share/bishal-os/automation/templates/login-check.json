@@ -1,0 +1,1 @@
+{"id":"login-check","name":"Health check after login","version":1,"trigger":{"type":"login"},"steps":[{"type":"tool","id":"sys","tool":"system.info"},{"type":"tool","id":"disk","tool":"disk.usage","args":{"path":"/"}}]}

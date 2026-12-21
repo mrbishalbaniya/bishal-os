@@ -1,0 +1,99 @@
+#!/usr/bin/env python3
+"""Sagarmatha Automation — structured workflows, safe tools only.
+
+templates | preview <id|file> | validate <file> | run <id|file>
+[--yes] [--dry-run] | parse "<words>" [--save --yes] [--run --yes] |
+import <file> [--yes] | schedule <id|file> [--install] [--enable]
+--yes | history | cancel
+No shell actions exist. Low/high-risk steps need --yes after preview;
+high-risk registry tools still refuse privileged execution.
+"""
+import json, os, sys
+sys.path.insert(0, "/usr/lib/bishal-os")
+sys.path.insert(0, os.path.join(os.path.dirname(__file__),
+                                "../../lib/bishal-os"))
+import sagarmatha_automation as auto
+
+
+def main(a):
+    cmd = a[0] if a else "templates"
+    rest = a[1:]
+    yes = "--yes" in rest
+    rest = [x for x in rest if x != "--yes"]
+    if cmd == "templates":
+        for t in auto.list_templates():
+            print(f"{t['id']:22} {t['name']}")
+    elif cmd == "preview" and rest:
+        print(auto.preview(auto.load(rest[0])))
+    elif cmd == "validate" and rest:
+        wf = auto.load(rest[0])
+        print("valid:", wf["id"], "risks:", ", ".join(auto.risks(wf)))
+    elif cmd == "run" and rest:
+        dry = "--dry-run" in rest
+        wf = auto.load([x for x in rest if x != "--dry-run"][0])
+        if not yes and not dry:
+            print(auto.preview(wf))
+            print("\nRe-run with --yes to execute.")
+            return 1 if auto.risks(wf) != ["read-only"] else _run(
+                wf, yes, dry)
+        return _run(wf, yes, dry)
+    elif cmd == "parse" and rest:
+        save = "--save" in rest
+        run = "--run" in rest
+        text = " ".join(x for x in rest if x not in ("--save", "--run"))
+        wf = auto.parse_natural(text)
+        print(auto.preview(wf))
+        if save:
+            print("Saved:", auto.save(wf, confirmed=yes))
+        if run:
+            if not yes:
+                print("\nRe-run parse with --run --yes to execute.")
+                return 1
+            return _run(wf, yes, False)
+        if not save:
+            print("\nPreview only. Add --save --yes or --run --yes.")
+    elif cmd == "import" and rest:
+        out = auto.import_workflow(rest[0], confirmed=yes)
+        print(out.get("preview", ""))
+        print(json.dumps({k: v for k, v in out.items()
+                          if k != "preview"}, ensure_ascii=False))
+    elif cmd == "schedule" and rest:
+        install = "--install" in rest
+        enable = "--enable" in rest
+        wf = auto.load([x for x in rest
+                        if x not in ("--install", "--enable")][0])
+        service, timer = auto.systemd_units(wf)
+        print(service + "\n" + timer)
+        if install:
+            print(json.dumps(auto.install_schedule(
+                wf, confirmed=yes, enable=enable), ensure_ascii=False))
+        else:
+            print("Preview only. Add --install --yes [--enable].")
+    elif cmd == "history":
+        for r in auto.history():
+            print(r["workflow"], "ok" if r["ok"] else
+                  f"FAILED {r.get('error', '')}",
+                  "dry-run" if r["dry_run"] else "")
+    elif cmd == "cancel":
+        path = os.path.join(auto.user_dir(), "CANCEL")
+        open(path, "w").close()
+        print("Cancellation requested; running workflow stops at "
+              "the next step boundary.")
+    else:
+        print(__doc__)
+        return 1 if cmd not in ("-h", "--help") else 0
+    return 0
+
+
+def _run(wf, yes, dry):
+    record = auto.run_workflow(wf, confirmed=yes, dry_run=dry)
+    print(json.dumps(record, indent=2, ensure_ascii=False))
+    return 0 if record["ok"] else 1
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main(sys.argv[1:]))
+    except (auto.WorkflowError, json.JSONDecodeError) as e:
+        print("Sagarmatha Automation:", e)
+        sys.exit(1)

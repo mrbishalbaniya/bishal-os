@@ -1,0 +1,1 @@
+{"id":"downloads-review","name":"Downloads review (report only, deletes nothing)","version":1,"trigger":{"type":"schedule","on_calendar":"weekly"},"steps":[{"type":"tool","id":"dup","tool":"files.duplicates","args":{"path":"~/Downloads"}},{"type":"tool","id":"big","tool":"files.large","args":{"path":"~/Downloads","min_mb":100}}]}
