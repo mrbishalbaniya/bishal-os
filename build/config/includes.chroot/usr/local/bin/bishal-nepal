@@ -1,0 +1,109 @@
+#!/usr/bin/env python3
+"""Bishal OS Nepal: BS calendar, public holidays, regional formatting.
+Offline. Holiday data: Ministry of Home Affairs gazette notices."""
+import os, subprocess, sys
+sys.path.insert(0, "/usr/lib/bishal-os")
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../../lib/bishal-os"))
+from datetime import date, datetime
+from zoneinfo import ZoneInfo
+import nepali_calendar as cal
+import nepal_integration as np_
+
+CONF = os.path.expanduser("~/.config/bishal-os/nepal.conf")
+DEFAULTS = {"categories": "national,festival", "notify": "off", "notify_days": "3"}
+
+def load():
+    c = dict(DEFAULTS)
+    try:
+        for line in open(CONF):
+            if "=" in line:
+                k, v = line.strip().split("=", 1); c[k] = v
+    except OSError:
+        pass
+    return c
+
+def save(c):
+    os.makedirs(os.path.dirname(CONF), exist_ok=True)
+    open(CONF, "w").write("".join(f"{k}={v}\n" for k, v in c.items()))
+
+def cats(c):
+    return set(c["categories"].split(",")) if c["categories"] else set()
+
+def main(a):
+    c = load()
+    cmd = a[0] if a else "today"
+    if cmd == "today":
+        d = date.today()
+        print("🇳🇵", cal.format_bs(d), "|", d.strftime("%A, %B %-d, %Y"))
+        for e in np_.holidays_on(d, cats(c)):
+            print("Holiday:", np_.format_holiday(e))
+        n = np_.next_holiday(d, cats(c))
+        if n:
+            print("Next:", np_.format_holiday(n))
+    elif cmd == "upcoming":
+        days = int(a[1]) if len(a) > 1 else 30
+        for e in np_.upcoming(days, categories=cats(c)):
+            print(np_.format_holiday(e))
+    elif cmd == "holidays":
+        year = int(a[1]) if len(a) > 1 else None
+        for e in np_.holidays(year):
+            print(np_.format_holiday(e))
+        ds = np_.load_dataset()
+        if ds.get("undated_in_notice"):
+            print("Undated in official notice (no date invented):",
+                  ", ".join(ds["undated_in_notice"]))
+    elif cmd == "next":
+        n = np_.next_holiday(categories=cats(c))
+        print(np_.format_holiday(n) if n else "No dated holiday in dataset; update dataset from MoHA notice.")
+    elif cmd == "clock":
+        now = datetime.now(ZoneInfo("Asia/Kathmandu"))
+        print(now.strftime("%Y-%m-%d %H:%M:%S %Z (UTC+05:45)"), "|", cal.format_bs(now.date()))
+    elif cmd == "format" and len(a) > 2:
+        if a[1] == "npr":
+            print(np_.format_npr(float(a[2])))
+        elif a[1] == "phone":
+            print(np_.format_phone(a[2]))
+        else:
+            return 1
+    elif cmd == "profile":
+        print("🇳🇵 Nepal (नेपाल) | Capital: Kathmandu | Locale: ne_NP.UTF-8")
+        print("Timezone: Asia/Kathmandu (UTC+05:45) | Currency: NPR (रु) | Calling code: +977")
+        print("Calendar: Bikram Sambat | Weekend: Saturday | Accents: crimson #DC143C, blue #003893")
+    elif cmd == "categories":
+        if len(a) > 2 and a[1] in ("enable", "disable"):
+            s = cats(c)
+            (s.add if a[1] == "enable" else s.discard)(a[2])
+            c["categories"] = ",".join(sorted(s)); save(c)
+        print("Enabled categories:", c["categories"] or "(none)")
+    elif cmd == "notify":
+        if len(a) > 1 and a[1] in ("on", "off"):
+            c["notify"] = a[1]; save(c)
+        print("Holiday notifications:", c["notify"], f"({c['notify_days']} days ahead)")
+    elif cmd == "notify-check":
+        # Opt-in only; called by user autostart, never runs by default.
+        if c["notify"] != "on":
+            print("notifications off"); return 0
+        for e in np_.upcoming(int(c["notify_days"]), categories=cats(c)):
+            msg = np_.format_holiday(e)
+            print(msg)
+            subprocess.run(["notify-send", "Nepal public holiday", msg], check=False)
+    elif cmd == "widget":
+        # XFCE genmon: one line, BS date + next holiday. Optional plugin.
+        d = date.today()
+        n = np_.next_holiday(d, cats(c))
+        line = cal.format_bs(d)
+        if np_.holidays_on(d, cats(c)):
+            line += " 🎉"
+        elif n:
+            line += f" | {n['name_en']} {n['ad_start'].strftime('%b %-d')}"
+        print(line)
+    else:
+        print(__doc__)
+        print("usage: today|upcoming [days]|holidays [BS-year]|next|clock|"
+              "format npr|phone VALUE|profile|categories [enable|disable NAME]|"
+              "notify [on|off]|notify-check|widget")
+        return 1
+    return 0
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

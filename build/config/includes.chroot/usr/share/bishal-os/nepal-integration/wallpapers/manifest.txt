@@ -1,0 +1,15 @@
+# Optional Nepal wallpapers in /usr/share/backgrounds/bishal-os/
+sagarmatha-3d.jpg
+sagarmatha.svg
+annapurna-rhododendron-3d.jpg
+pokhara-3d.jpg
+pashupatinath-3d.jpg
+bhaktapur-3d.jpg
+boudhanath-3d.jpg
+lumbini-3d.jpg
+rara-lake-3d.jpg
+chitwan-3d.jpg
+kathmandu-night-3d.jpg
+everest-milkyway-3d.jpg
+himalaya-abstract-3d.jpg
+nepal-accent.svg

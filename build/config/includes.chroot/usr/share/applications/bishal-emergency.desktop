@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Nepal Emergency Numbers
+Name[ne]=आपतकालीन नम्बरहरू
+Comment=Police 100, Fire 101, Ambulance 102, Tourist Police 1144 (offline)
+Exec=xfce4-terminal --hold -e "bishal-hub emergency"
+Icon=bishal-os
+Categories=Utility;
+Terminal=false

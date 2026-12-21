@@ -1,0 +1,486 @@
+{
+ "dataset": "Nepal public holidays",
+ "version": "2026-12-21",
+ "offline": true,
+ "sources": [
+  {
+   "bs_year": 2082,
+   "authority": "Ministry of Home Affairs, Government of Nepal, Nepal Gazette Part 5, 2081/11/15",
+   "url": "https://www.collegenp.com/article/list-of-public-holidays-of-nepal-2082",
+   "note": "Transcription of the gazette notice; BS dates as published."
+  },
+  {
+   "bs_year": 2083,
+   "authority": "Ministry of Home Affairs notice published 2082/11/18 (2 Mar 2026), Nepal Rajpatra",
+   "url": "https://pradhanlaw.com/publications/list-of-public-holidays-2083-202627",
+   "note": "BS and AD dates as published; cross-checked against nepinsights 2083 list."
+  }
+ ],
+ "undated_in_notice": [
+  "Eid al-Fitr",
+  "Eid al-Adha",
+  "Siruwa Pawani",
+  "Bhoto Jatra",
+  "Muhammad Jayanti",
+  "Guru Nanak Jayanti"
+ ],
+ "undated_note": "Listed in the official notice as 'on the day it falls' / to be determined. No date is stored until the government announces one.",
+ "years": {
+  "2082": [
+   {
+    "name_en": "Nepali New Year",
+    "name_ne": "नयाँ वर्ष",
+    "category": "national",
+    "scope": "nationwide",
+    "bs_start": "2082-01-01"
+   },
+   {
+    "name_en": "International Workers' Day",
+    "name_ne": "मजदुर दिवस",
+    "category": "national",
+    "scope": "nationwide",
+    "bs_start": "2082-01-18"
+   },
+   {
+    "name_en": "Buddha Jayanti / Chandi Purnima / Ubhauli",
+    "name_ne": "बुद्ध जयन्ती",
+    "category": "festival",
+    "scope": "nationwide",
+    "bs_start": "2082-01-29"
+   },
+   {
+    "name_en": "Republic Day",
+    "name_ne": "गणतन्त्र दिवस",
+    "category": "national",
+    "scope": "nationwide",
+    "bs_start": "2082-02-15"
+   },
+   {
+    "name_en": "Raksha Bandhan / Janai Purnima",
+    "name_ne": "रक्षा बन्धन / जनै पूर्णिमा",
+    "category": "festival",
+    "scope": "nationwide",
+    "bs_start": "2082-04-24"
+   },
+   {
+    "name_en": "Gai Jatra",
+    "name_ne": "गाईजात्रा",
+    "category": "festival",
+    "scope": "newar-kathmandu-valley",
+    "bs_start": "2082-04-25"
+   },
+   {
+    "name_en": "Krishna Janmashtami",
+    "name_ne": "श्रीकृष्ण जन्माष्टमी",
+    "category": "festival",
+    "scope": "nationwide",
+    "bs_start": "2082-04-31"
+   },
+   {
+    "name_en": "Haritalika Teej",
+    "name_ne": "हरितालिका तीज",
+    "category": "festival",
+    "scope": "women",
+    "bs_start": "2082-05-10"
+   },
+   {
+    "name_en": "Gaura Parwa",
+    "name_ne": "गौरा पर्व",
+    "category": "festival",
+    "scope": "observing-communities",
+    "bs_start": "2082-05-15"
+   },
+   {
+    "name_en": "Indra Jatra",
+    "name_ne": "इन्द्रजात्रा",
+    "category": "festival",
+    "scope": "kathmandu-valley",
+    "bs_start": "2082-05-21"
+   },
+   {
+    "name_en": "Constitution Day",
+    "name_ne": "संविधान दिवस",
+    "category": "national",
+    "scope": "nationwide",
+    "bs_start": "2082-06-03"
+   },
+   {
+    "name_en": "Ghatasthapana",
+    "name_ne": "घटस्थापना",
+    "category": "festival",
+    "scope": "nationwide",
+    "bs_start": "2082-06-06"
+   },
+   {
+    "name_en": "Dashain Holiday",
+    "name_ne": "दशैं बिदा",
+    "category": "festival",
+    "scope": "nationwide",
+    "bs_start": "2082-06-13",
+    "bs_end": "2082-06-18"
+   },
+   {
+    "name_en": "Tihar Holiday",
+    "name_ne": "तिहार बिदा",
+    "category": "festival",
+    "scope": "nationwide",
+    "bs_start": "2082-07-03",
+    "bs_end": "2082-07-07"
+   },
+   {
+    "name_en": "Chhath Parwa",
+    "name_ne": "छठ पर्व",
+    "category": "festival",
+    "scope": "nationwide",
+    "bs_start": "2082-07-10"
+   },
+   {
+    "name_en": "Falgunanda Jayanti",
+    "name_ne": "फाल्गुनन्द जयन्ती",
+    "category": "festival",
+    "scope": "kirat",
+    "bs_start": "2082-07-25"
+   },
+   {
+    "name_en": "International Day of Persons with Disabilities",
+    "name_ne": "अपाङ्गता भएका व्यक्तिहरूको अन्तर्राष्ट्रिय दिवस",
+    "category": "national",
+    "scope": "persons-with-disabilities",
+    "bs_start": "2082-08-17"
+   },
+   {
+    "name_en": "Dhanya Purnima / Yomari Punhi / Udhauli",
+    "name_ne": "धान्य पूर्णिमा / योमरी पुन्ही",
+    "category": "festival",
+    "scope": "nationwide",
+    "bs_start": "2082-08-18"
+   },
+   {
+    "name_en": "Christmas Day",
+    "name_ne": "क्रिसमस डे",
+    "category": "festival",
+    "scope": "nationwide",
+    "bs_start": "2082-09-10"
+   },
+   {
+    "name_en": "Tamu Lhosar",
+    "name_ne": "तमू ल्होछार",
+    "category": "festival",
+    "scope": "nationwide",
+    "bs_start": "2082-09-15"
+   },
+   {
+    "name_en": "Prithvi Jayanti / National Unity Day",
+    "name_ne": "पृथ्वी जयन्ती / राष्ट्रिय एकता दिवस",
+    "category": "national",
+    "scope": "nationwide",
+    "bs_start": "2082-09-27"
+   },
+   {
+    "name_en": "Maghe Sankranti / Maghi",
+    "name_ne": "माघे सङ्क्रान्ति / माघी",
+    "category": "festival",
+    "scope": "nationwide",
+    "bs_start": "2082-10-01"
+   },
+   {
+    "name_en": "Sonam Lhosar",
+    "name_ne": "सोनाम ल्होछार",
+    "category": "festival",
+    "scope": "nationwide",
+    "bs_start": "2082-10-05"
+   },
+   {
+    "name_en": "Basanta Panchami",
+    "name_ne": "वसन्त पञ्चमी",
+    "category": "festival",
+    "scope": "educational-institutions",
+    "bs_start": "2082-10-09"
+   },
+   {
+    "name_en": "Martyrs' Day",
+    "name_ne": "शहीद दिवस",
+    "category": "national",
+    "scope": "nationwide",
+    "bs_start": "2082-10-16"
+   },
+   {
+    "name_en": "Maha Shivaratri",
+    "name_ne": "महाशिवरात्रि",
+    "category": "festival",
+    "scope": "nationwide",
+    "bs_start": "2082-11-03"
+   },
+   {
+    "name_en": "Gyalpo Lhosar",
+    "name_ne": "ग्याल्पो ल्होछार",
+    "category": "festival",
+    "scope": "nationwide",
+    "bs_start": "2082-11-06"
+   },
+   {
+    "name_en": "National Democracy Day",
+    "name_ne": "राष्ट्रिय प्रजातन्त्र दिवस",
+    "category": "national",
+    "scope": "nationwide",
+    "bs_start": "2082-11-07"
+   },
+   {
+    "name_en": "Fagu Purnima (Holi)",
+    "name_ne": "फागु पूर्णिमा (होली)",
+    "category": "festival",
+    "scope": "hill-mountain-56-districts",
+    "bs_start": "2082-11-18"
+   },
+   {
+    "name_en": "Terai Holi",
+    "name_ne": "तराई होली",
+    "category": "festival",
+    "scope": "terai-21-districts",
+    "bs_start": "2082-11-19"
+   },
+   {
+    "name_en": "International Women's Day",
+    "name_ne": "अन्तर्राष्ट्रिय नारी दिवस",
+    "category": "national",
+    "scope": "women-employees",
+    "bs_start": "2082-11-24"
+   },
+   {
+    "name_en": "Ghode Jatra",
+    "name_ne": "घोडे जात्रा",
+    "category": "festival",
+    "scope": "kathmandu-valley",
+    "bs_start": "2082-12-04"
+   },
+   {
+    "name_en": "Ram Navami",
+    "name_ne": "राम नवमी",
+    "category": "festival",
+    "scope": "nationwide",
+    "bs_start": "2082-12-13"
+   }
+  ],
+  "2083": [
+   {
+    "name_en": "Nepali New Year",
+    "name_ne": "नयाँ वर्ष",
+    "category": "national",
+    "scope": "nationwide",
+    "bs_start": "2083-01-01"
+   },
+   {
+    "name_en": "Buddha Jayanti / Chandi Purnima / Ubhauli / Workers' Day",
+    "name_ne": "बुद्ध जयन्ती / मजदुर दिवस",
+    "category": "festival",
+    "scope": "nationwide",
+    "bs_start": "2083-01-18"
+   },
+   {
+    "name_en": "Republic Day",
+    "name_ne": "गणतन्त्र दिवस",
+    "category": "national",
+    "scope": "nationwide",
+    "bs_start": "2083-02-15"
+   },
+   {
+    "name_en": "Raksha Bandhan / Janai Purnima",
+    "name_ne": "रक्षा बन्धन / जनै पूर्णिमा",
+    "category": "festival",
+    "scope": "nationwide",
+    "bs_start": "2083-05-12"
+   },
+   {
+    "name_en": "Gai Jatra",
+    "name_ne": "गाईजात्रा",
+    "category": "festival",
+    "scope": "newar-kathmandu-valley",
+    "bs_start": "2083-05-13"
+   },
+   {
+    "name_en": "Krishna Janmashtami / Gaura Parwa",
+    "name_ne": "श्रीकृष्ण जन्माष्टमी / गौरा पर्व",
+    "category": "festival",
+    "scope": "nationwide",
+    "bs_start": "2083-05-19"
+   },
+   {
+    "name_en": "Haritalika Teej",
+    "name_ne": "हरितालिका तीज",
+    "category": "festival",
+    "scope": "women",
+    "bs_start": "2083-05-29"
+   },
+   {
+    "name_en": "Constitution Day",
+    "name_ne": "संविधान दिवस",
+    "category": "national",
+    "scope": "nationwide",
+    "bs_start": "2083-06-03"
+   },
+   {
+    "name_en": "Indra Jatra",
+    "name_ne": "इन्द्रजात्रा",
+    "category": "festival",
+    "scope": "kathmandu-valley",
+    "bs_start": "2083-06-09"
+   },
+   {
+    "name_en": "Jitiya Parwa",
+    "name_ne": "जितिया पर्व",
+    "category": "festival",
+    "scope": "women-observing",
+    "bs_start": "2083-06-18"
+   },
+   {
+    "name_en": "Ghatasthapana",
+    "name_ne": "घटस्थापना",
+    "category": "festival",
+    "scope": "nationwide",
+    "bs_start": "2083-06-25"
+   },
+   {
+    "name_en": "Dashain Holiday",
+    "name_ne": "दशैं बिदा",
+    "category": "festival",
+    "scope": "nationwide",
+    "bs_start": "2083-06-31",
+    "bs_end": "2083-07-06"
+   },
+   {
+    "name_en": "Tihar Holiday",
+    "name_ne": "तिहार बिदा",
+    "category": "festival",
+    "scope": "nationwide",
+    "bs_start": "2083-07-22",
+    "bs_end": "2083-07-26"
+   },
+   {
+    "name_en": "Falgunanda Jayanti",
+    "name_ne": "फाल्गुनन्द जयन्ती",
+    "category": "festival",
+    "scope": "kirat",
+    "bs_start": "2083-07-25"
+   },
+   {
+    "name_en": "Chhath Parwa",
+    "name_ne": "छठ पर्व",
+    "category": "festival",
+    "scope": "nationwide",
+    "bs_start": "2083-07-29"
+   },
+   {
+    "name_en": "International Day of Persons with Disabilities",
+    "name_ne": "अपाङ्गता भएका व्यक्तिहरूको अन्तर्राष्ट्रिय दिवस",
+    "category": "national",
+    "scope": "persons-with-disabilities",
+    "bs_start": "2083-08-17"
+   },
+   {
+    "name_en": "Dhanya Purnima / Udhauli / Yomari Punhi",
+    "name_ne": "धान्य पूर्णिमा / योमरी पुन्ही",
+    "category": "festival",
+    "scope": "nationwide",
+    "bs_start": "2083-09-09"
+   },
+   {
+    "name_en": "Christmas Day",
+    "name_ne": "क्रिसमस डे",
+    "category": "festival",
+    "scope": "nationwide",
+    "bs_start": "2083-09-10"
+   },
+   {
+    "name_en": "Tamu Lhosar",
+    "name_ne": "तमू ल्होछार",
+    "category": "festival",
+    "scope": "nationwide",
+    "bs_start": "2083-09-15"
+   },
+   {
+    "name_en": "Prithvi Jayanti / National Unity Day",
+    "name_ne": "पृथ्वी जयन्ती / राष्ट्रिय एकता दिवस",
+    "category": "national",
+    "scope": "nationwide",
+    "bs_start": "2083-09-27"
+   },
+   {
+    "name_en": "Maghe Sankranti / Maghi",
+    "name_ne": "माघे सङ्क्रान्ति / माघी",
+    "category": "festival",
+    "scope": "nationwide",
+    "bs_start": "2083-10-01"
+   },
+   {
+    "name_en": "Martyrs' Day",
+    "name_ne": "शहीद दिवस",
+    "category": "national",
+    "scope": "nationwide",
+    "bs_start": "2083-10-16"
+   },
+   {
+    "name_en": "Sonam Lhosar",
+    "name_ne": "सोनाम ल्होछार",
+    "category": "festival",
+    "scope": "nationwide",
+    "bs_start": "2083-10-24"
+   },
+   {
+    "name_en": "Basanta Panchami",
+    "name_ne": "वसन्त पञ्चमी",
+    "category": "festival",
+    "scope": "educational-institutions",
+    "bs_start": "2083-10-28"
+   },
+   {
+    "name_en": "National Democracy Day",
+    "name_ne": "राष्ट्रिय प्रजातन्त्र दिवस",
+    "category": "national",
+    "scope": "nationwide",
+    "bs_start": "2083-11-07"
+   },
+   {
+    "name_en": "Maha Shivaratri",
+    "name_ne": "महाशिवरात्रि",
+    "category": "festival",
+    "scope": "nationwide",
+    "bs_start": "2083-11-22"
+   },
+   {
+    "name_en": "International Women's Day",
+    "name_ne": "अन्तर्राष्ट्रिय नारी दिवस",
+    "category": "national",
+    "scope": "women-employees",
+    "bs_start": "2083-11-24"
+   },
+   {
+    "name_en": "Gyalpo Lhosar",
+    "name_ne": "ग्याल्पो ल्होछार",
+    "category": "festival",
+    "scope": "nationwide",
+    "bs_start": "2083-11-25"
+   },
+   {
+    "name_en": "Fagu Purnima (Holi)",
+    "name_ne": "फागु पूर्णिमा (होली)",
+    "category": "festival",
+    "scope": "hill-mountain-56-districts",
+    "bs_start": "2083-12-07"
+   },
+   {
+    "name_en": "Terai Holi",
+    "name_ne": "तराई होली",
+    "category": "festival",
+    "scope": "terai-21-districts",
+    "bs_start": "2083-12-08"
+   },
+   {
+    "name_en": "Ghode Jatra",
+    "name_ne": "घोडे जात्रा",
+    "category": "festival",
+    "scope": "kathmandu-valley",
+    "bs_start": "2083-12-23"
+   }
+  ]
+ }
+}

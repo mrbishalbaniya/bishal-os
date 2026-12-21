@@ -1,0 +1,93 @@
+#!/usr/bin/env python3
+"""Nepal Hub — verified Nepal digital services directory for Bishal OS.
+
+Searchable CLI (no GTK bindings in the image, so no fake GUI). External
+sites open in the default browser only after showing the official domain
+and asking for confirmation. No credentials are collected or stored.
+Emergency numbers work offline; nothing ever places a call.
+"""
+import os, subprocess, sys
+sys.path.insert(0, "/usr/lib/bishal-os")
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../../lib/bishal-os"))
+import nepal_hub as hub
+
+def show(s):
+    print(f"[{s['category']}] {s['name']} / {s['name_ne']}")
+    print(f"  {s['desc']}\n  External: {s['url']}  (id: {s['id']})")
+
+def main(a):
+    cmd = a[0] if a else "list"
+    if cmd == "list":
+        for s in hub.services(a[1] if len(a) > 1 else None):
+            show(s)
+    elif cmd == "search" and len(a) > 1:
+        hits = hub.search(" ".join(a[1:]))
+        for s in hits:
+            show(s)
+        if not hits:
+            print("No matching verified service.")
+    elif cmd == "open" and len(a) > 1:
+        s = hub.get(a[1])
+        if not s or not hub.url_ok(s["url"]):
+            print("Unknown or unverified service id."); return 1
+        print(f"External website: {s['name']}\nDomain: {s['url']}")
+        print("Bishal OS does not collect your credentials; sign in only on that site.")
+        if "--yes" not in a:
+            if input("Open in browser? [y/N] ").strip().lower() != "y":
+                print("Cancelled."); return 0
+        subprocess.run(["xdg-open", s["url"]], check=False)
+    elif cmd == "emergency":
+        print("Nepal emergency numbers (offline; dial yourself, nothing auto-calls):")
+        for e in hub.emergency():
+            print(f"  {e['number']:>5}  {e['name']} / {e['name_ne']}  [{e['source']}]")
+    elif cmd == "forex":
+        data = None
+        if "--refresh" in a:
+            try:
+                data = hub.fetch_forex()
+            except Exception as e:
+                print(f"Fetch failed ({e}); showing cache if any.")
+        data = data or hub.cached_forex()
+        if not data:
+            print("No cached rates. Run: bishal-hub forex --refresh (needs internet)")
+            return 1
+        print(f"Source: {data['source']} | rate date: {data['date']} | "
+              f"fetched: {data.get('fetched_at', 'unknown')} (reference, not live)")
+        want = [x.upper() for x in a[1:] if not x.startswith("-")]
+        for iso, r in sorted(data["rates"].items()):
+            if want and iso not in want:
+                continue
+            print(f"  {iso} {r['name']}: buy {r['buy']} sell {r['sell']} per {r['unit']:g}")
+    elif cmd == "convert" and len(a) == 4:
+        data = hub.cached_forex()
+        if not data:
+            print("No cached rates. Run: bishal-hub forex --refresh"); return 1
+        amt = float(a[1])
+        print(f"{amt:g} {a[2].upper()} = {hub.convert(amt, a[2], a[3], data):,.2f} "
+              f"{a[3].upper()} (NRB {data['date']} mid-rate, reference only)")
+    elif cmd == "calc" and len(a) >= 2:
+        kind, nums = a[1], [float(x) for x in a[2:]]
+        if kind == "emi" and len(nums) == 3:
+            print(f"Monthly EMI: NPR {hub.emi(*nums):,.2f}")
+        elif kind == "compound" and len(nums) == 3:
+            print(f"Future value: NPR {hub.compound(*nums):,.2f}")
+        elif kind == "vat" and nums:
+            total, tax = hub.vat(nums[0], nums[1] if len(nums) > 1 else 13.0)
+            print(f"With VAT: NPR {total:,.2f} (tax NPR {tax:,.2f})")
+        elif kind == "tola" and len(nums) == 1:
+            print(f"{nums[0]:g} tola = {hub.tola_to_grams(nums[0]):.3f} grams")
+        else:
+            print("calc emi <principal> <rate%> <months> | compound <p> <rate%> <years>"
+                  " | vat <amount> [rate%] | tola <n>"); return 1
+    else:
+        print(__doc__)
+        print("Commands: list [category] | search <words> | open <id> [--yes] |"
+              " emergency | forex [--refresh] [ISO...] | convert <amt> <FROM> <TO> |"
+              " calc ...")
+    return 0
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main(sys.argv[1:]))
+    except (ValueError, IndexError) as e:
+        print("Error:", e); sys.exit(1)

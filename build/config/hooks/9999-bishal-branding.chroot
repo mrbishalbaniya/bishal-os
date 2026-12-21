@@ -25611,7 +25611,7 @@ chmod +x /usr/local/bin/bishal-theme || true
 chmod +x /usr/local/bin/bishal-profile || true
 chmod +x /usr/local/bin/bishal-ai || true
 chmod +x /usr/local/bin/bishal-icons || true
-chmod +x /usr/local/bin/bishal-region /usr/local/bin/bishal-bs-date || true
+chmod +x /usr/local/bin/bishal-region /usr/local/bin/bishal-bs-date /usr/local/bin/bishal-nepal /usr/local/bin/bishal-hub || true
 # Nepali localization: generate ne_NP.UTF-8 + en_US.UTF-8, Nepal TZ
 locale-gen en_US.UTF-8 ne_NP.UTF-8 >/dev/null 2>&1 || true
 ln -sf /usr/share/zoneinfo/Asia/Kathmandu /etc/localtime || true

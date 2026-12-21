@@ -1,0 +1,23 @@
+{
+ "country": "Nepal",
+ "country_ne": "नेपाल",
+ "iso3166": "NP",
+ "flag": "🇳🇵",
+ "capital": "Kathmandu",
+ "locale": "ne_NP.UTF-8",
+ "timezone": "Asia/Kathmandu",
+ "utc_offset": "+05:45",
+ "currency": "NPR",
+ "currency_symbol": "रु",
+ "calling_code": "+977",
+ "calendar": "bikram-sambat",
+ "weekend": "Saturday",
+ "first_day_of_week": "Sunday",
+ "measurement": "metric",
+ "accent_palette": {
+  "crimson": "#DC143C",
+  "blue": "#003893",
+  "sagarmatha_navy": "#141A2E",
+  "marigold": "#F08C00"
+ }
+}

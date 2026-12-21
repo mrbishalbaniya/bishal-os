@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Nepal Calendar & Holidays
+Name[ne]=नेपाल पात्रो र बिदा
+Comment=Bikram Sambat date, public holidays, Nepal regional info
+Exec=xfce4-terminal --hold -e "bishal-nepal today; bishal-nepal upcoming 60"
+Icon=bishal-os
+Categories=Settings;Utility;
+Terminal=false

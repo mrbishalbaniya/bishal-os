@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Nepal Hub
+Name[ne]=नेपाल हब
+Comment=Verified Nepal government, finance, education, tourism and emergency services
+Exec=xfce4-terminal --hold -e "bishal-hub list"
+Icon=bishal-os
+Categories=Network;Utility;
+Terminal=false
