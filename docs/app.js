@@ -2,6 +2,7 @@
   "use strict";
   var REPO = "mrbishalbaniya/bishal-os";
   var API = "https://api.github.com/repos/" + REPO;
+  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   // Mobile navigation
   var toggle = document.getElementById("navToggle");
@@ -19,16 +20,6 @@
     });
   }
 
-  // Theme toggle
-  var themeBtn = document.getElementById("themeToggle");
-  if (themeBtn) {
-    themeBtn.addEventListener("click", function () {
-      var next = document.documentElement.dataset.theme === "light" ? "dark" : "light";
-      document.documentElement.dataset.theme = next;
-      try { localStorage.setItem("bishal-theme", next); } catch (e) {}
-    });
-  }
-
   // Kathmandu clock in the desktop preview
   var clock = document.getElementById("desktopClock");
   function tick() {
@@ -43,15 +34,39 @@
 
   // Reveal on scroll
   var revealEls = document.querySelectorAll(".reveal");
-  if ("IntersectionObserver" in window) {
+  if ("IntersectionObserver" in window && !reduced) {
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (en) {
         if (en.isIntersecting) { en.target.classList.add("visible"); io.unobserve(en.target); }
       });
-    }, { threshold: 0.12 });
+    }, { threshold: 0.1 });
     revealEls.forEach(function (el) { io.observe(el); });
   } else {
     revealEls.forEach(function (el) { el.classList.add("visible"); });
+  }
+
+  // Spotlight cards: radial highlight follows the cursor (21st-style)
+  if (!reduced && window.matchMedia("(pointer: fine)").matches) {
+    document.querySelectorAll(".spot").forEach(function (card) {
+      card.addEventListener("pointermove", function (e) {
+        var r = card.getBoundingClientRect();
+        card.style.setProperty("--mx", ((e.clientX - r.left) / r.width * 100) + "%");
+        card.style.setProperty("--my", ((e.clientY - r.top) / r.height * 100) + "%");
+      });
+    });
+
+    // Desktop mockup tilt
+    var desk = document.getElementById("desktopCard");
+    if (desk) {
+      var wrap = desk.parentElement;
+      wrap.addEventListener("pointermove", function (e) {
+        var r = wrap.getBoundingClientRect();
+        var x = (e.clientX - r.left) / r.width - 0.5;
+        var y = (e.clientY - r.top) / r.height - 0.5;
+        desk.style.transform = "rotateY(" + (x * 5) + "deg) rotateX(" + (-y * 5) + "deg)";
+      });
+      wrap.addEventListener("pointerleave", function () { desk.style.transform = ""; });
+    }
   }
 
   // Copy checksum buttons
@@ -60,9 +75,9 @@
       var el = document.getElementById(btn.getAttribute("data-copy"));
       if (!el) return;
       var done = function () {
-        var old = btn.textContent;
+        var old = btn.innerHTML;
         btn.textContent = "Copied";
-        setTimeout(function () { btn.textContent = old; }, 1600);
+        setTimeout(function () { btn.innerHTML = old; }, 1600);
       };
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(el.textContent.trim()).then(done).catch(done);
@@ -76,7 +91,7 @@
   // ---- Live GitHub sync -------------------------------------------------
   function relTime(iso) {
     var s = Math.max(1, Math.floor((Date.now() - new Date(iso).getTime()) / 1000));
-    if (s < 3600) return Math.floor(s / 60) + "m ago";
+    if (s < 3600) return Math.max(1, Math.floor(s / 60)) + "m ago";
     if (s < 86400) return Math.floor(s / 3600) + "h ago";
     if (s < 2592000) return Math.floor(s / 86400) + "d ago";
     return new Date(iso).toLocaleDateString();
@@ -92,13 +107,12 @@
   }
   function setText(id, v) { var el = document.getElementById(id); if (el) el.textContent = v; }
 
-  var synced = false;
   getJSON(API).then(function (repo) {
-    synced = true;
     setText("statStars", repo.stargazers_count);
     setText("statForks", repo.forks_count);
     setText("statIssues", repo.open_issues_count);
     setText("statUpdated", relTime(repo.pushed_at));
+    setText("navStars", repo.stargazers_count + " stars");
     setText("syncTitle", "Synced with GitHub");
     setText("syncText", "Repository " + repo.full_name + " · default branch " + repo.default_branch +
       " · last push " + relTime(repo.pushed_at) + ". This site redeploys automatically on every push to main.");
@@ -121,7 +135,7 @@
     }).join("");
   }).catch(function () {
     var list = document.getElementById("commitList");
-    if (list) list.innerHTML = "<li><a href=\"https://github.com/" + REPO + "/commits/main\" target=\"_blank\" rel=\"noopener\">View commits on GitHub →</a></li>";
+    if (list) list.innerHTML = "<li><a href=\"https://github.com/" + REPO + "/commits/main\" target=\"_blank\" rel=\"noopener\">View commits on GitHub</a></li>";
   });
 
   getJSON(API + "/actions/runs?per_page=4").then(function (data) {
@@ -134,6 +148,6 @@
     }).join("");
   }).catch(function () {
     var list = document.getElementById("runList");
-    if (list) list.innerHTML = "<li><a href=\"https://github.com/" + REPO + "/actions\" target=\"_blank\" rel=\"noopener\">View workflow runs on GitHub →</a></li>";
+    if (list) list.innerHTML = "<li><a href=\"https://github.com/" + REPO + "/actions\" target=\"_blank\" rel=\"noopener\">View workflow runs on GitHub</a></li>";
   });
 })();

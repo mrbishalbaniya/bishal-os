@@ -31,3 +31,12 @@ under `/bishal-os/`. Keep download sizes, checksums and release-status
 claims in sync with `README.md` and
 `docs/engineering/RELEASE_STATUS.md` — the site must never claim a
 gate has passed before the evidence exists.
+
+## Design
+
+Modern dark landing design in the 21st.dev component style —
+spotlight hero, floating pill nav, bento feature grid, marquee,
+border-beam desktop mockup, spotlight hover cards, pricing-style
+edition cards — implemented in dependency-free HTML/CSS/JS so it
+publishes directly from `docs/` with no build step. All icons are
+inline SVG (Lucide-style stroke icons); no emoji in the UI.
