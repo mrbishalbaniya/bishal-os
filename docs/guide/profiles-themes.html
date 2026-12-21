@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 <style>.icon{width:19px;height:19px;flex:none}.icon-sm{width:15px;height:15px}</style>
-<link rel="stylesheet" href="../styles.css?v=20261221k">
+<link rel="stylesheet" href="../styles.css?v=20261221l">
 <style data-drawer>/* Side drawer menu (mobile) */
 .drawer-backdrop{position:fixed;inset:0;z-index:90;background:rgba(3,5,10,.62);
   backdrop-filter:blur(6px);opacity:0;pointer-events:none;transition:opacity .3s ease}
@@ -94,7 +94,7 @@ body.drawer-open{overflow:hidden}
 <a class="brand" href="../index.html"><img src="../assets/logo.svg" alt="" width="34" height="34"><span>Bishal OS</span><span class="brand-ver">1.0</span></a>
 <nav class="site-nav" id="siteNav" aria-label="Primary">
 <a href="../index.html#features">Features</a><a href="../index.html#editions">Editions</a>
-<a href="../download.html">Download</a><a href="../documentation.html">Documentation</a>
+<a href="../download.html">Download</a><a href="../screenshots.html">Screenshots</a><a href="../documentation.html">Documentation</a>
 <a href="../index.html#status">Status</a></nav>
 <div class="nav-actions">
 <a class="nav-github" href="https://github.com/mrbishalbaniya/bishal-os" target="_blank" rel="noopener"><svg class="icon"><use href="#i-git"/></svg><span>GitHub</span></a>
@@ -104,7 +104,7 @@ body.drawer-open{overflow:hidden}
 <main id="main"><div class="wrap doc-layout">
 <aside class="doc-sidebar"><h2>Documentation</h2><a href="getting-started.html"><svg class="icon"><use href="#i-zap"/></svg>Getting started</a><a href="install.html"><svg class="icon"><use href="#i-download"/></svg>Install guide</a><a href="editions.html"><svg class="icon"><use href="#i-layers"/></svg>Editions</a><a href="profiles-themes.html" class=active aria-current=page><svg class="icon"><use href="#i-sparkles"/></svg>Profiles & themes</a><a href="tools.html"><svg class="icon"><use href="#i-terminal"/></svg>Tools</a><a href="building.html"><svg class="icon"><use href="#i-code"/></svg>Building the ISO</a><a href="troubleshooting.html"><svg class="icon"><use href="#i-settings"/></svg>Troubleshooting</a><a href="release-status.html"><svg class="icon"><use href="#i-shield"/></svg>Release status</a></aside>
 <article class="doc-content">
-<p class="breadcrumb"><a href="../index.html">Home</a> / <a href="../documentation.html">Documentation</a> / <span>Profiles & themes</span></p>
+<p class="breadcrumb"><a href="../index.html">Home</a> / <a href="../screenshots.html">Screenshots</a><a href="../documentation.html">Documentation</a> / <span>Profiles & themes</span></p>
 <h1>Profiles & themes</h1>
 
 <p class="lead" style="margin:0">One XFCE desktop, six personalities. Profiles change the layout; themes change the colours, icons and fonts. Both switch per user, without root.</p>
@@ -155,7 +155,7 @@ bishal-theme menu</code></pre>
 <div class="footer-base"><span>© <span id="year">2026</span> Bishal Baniya · Bishal OS</span>
 <span>Independent project, not affiliated with the Debian project.</span></div>
 </div></footer>
-<script src="../app.js?v=20261221k" defer></script><script data-drawer>
+<script src="../app.js?v=20261221l" defer></script><script data-drawer>
 /* Side drawer menu: built from the existing nav links */
 (function () {
   var toggle = document.getElementById("navToggle");
@@ -163,7 +163,7 @@ bishal-theme menu</code></pre>
   if (!toggle || !nav) return;
   if (document.querySelector(".drawer")) return; /* inline copy already built it */
   var icons = { Features: "i-sparkles", Editions: "i-layers", Download: "i-download",
-    Docs: "i-book", Documentation: "i-book", Status: "i-shield" };
+    Docs: "i-book", Documentation: "i-book", Screenshots: "i-layout", Status: "i-shield" };
   var prefix = location.pathname.indexOf("/guide/") !== -1 ? "../" : "";
   var backdrop = document.createElement("div");
   backdrop.className = "drawer-backdrop";

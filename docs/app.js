@@ -161,7 +161,7 @@
   if (!toggle || !nav) return;
   if (document.querySelector(".drawer")) return; /* inline copy already built it */
   var icons = { Features: "i-sparkles", Editions: "i-layers", Download: "i-download",
-    Docs: "i-book", Documentation: "i-book", Status: "i-shield" };
+    Docs: "i-book", Documentation: "i-book", Screenshots: "i-layout", Status: "i-shield" };
   var prefix = location.pathname.indexOf("/guide/") !== -1 ? "../" : "";
   var backdrop = document.createElement("div");
   backdrop.className = "drawer-backdrop";
