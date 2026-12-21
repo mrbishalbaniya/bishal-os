@@ -637,3 +637,7 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:1;opac
 .hero-cta .btn-primary{box-shadow:0 14px 38px rgba(37,99,235,.45)}
 .live-dot{animation:pulseDot 2s ease-in-out infinite}
 @keyframes pulseDot{50%{opacity:.45}}
+
+/* Polish 22 */
+.bento-card img,.gallery-rail img{border-radius:inherit}
+.section-head .eyebrow{color:#7dd3fc}
