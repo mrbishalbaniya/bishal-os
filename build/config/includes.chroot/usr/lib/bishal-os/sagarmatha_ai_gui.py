@@ -20,6 +20,7 @@ import threading
 sys.path.insert(0, "/usr/lib/bishal-os")
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import sagarmatha_ai as ai
+import sagarmatha_ai_plus as plus
 
 
 # ---------------------------------------------------------- pure helpers
@@ -135,6 +136,41 @@ def context_label(messages, model=None):
     return f"~{total} tokens (est.)" + (f" · {model}" if model else "")
 
 
+
+PLUS_BUTTONS = ("Files", "Index", "Web", "Artifacts", "Prompts", "Profile")
+
+
+def format_rag_hits(hits, stats=None):
+    if not hits:
+        n = (stats or {}).get("chunks", 0)
+        return (f"No local matches. Indexed chunks: {n}. "
+                "Use Index to add a folder.")
+    return "\n\n".join(
+        f"[{h['cite']}] {h['source']}:{h['lines']}\n{h['snippet']}"
+        for h in hits)
+
+
+def format_web_hits(hits):
+    if not hits:
+        return "No web results."
+    return "\n\n".join(
+        f"[{h['cite']}] {h['title']}\n{h['url']}\n{h['snippet']}"
+        for h in hits)
+
+
+def format_artifacts(rows):
+    if not rows:
+        return "No artifacts yet."
+    return "\n".join(f"#{r['id']} {r['name']}.{r['kind']}" for r in rows)
+
+
+def web_context(hits):
+    if not hits:
+        return ""
+    return "Web sources (cite as [n]):\n" + "\n".join(
+        f"[{h['cite']}] {h['title']} {h['url']}\n{h['snippet']}"
+        for h in hits) + "\n"
+
 # ------------------------------------------------------------------ GUI
 def mountain_points(width, height):
     """Subtle Himalaya mark: three peaks + sun, as fractions of box."""
@@ -214,6 +250,8 @@ combobox, combobox button { color: rgba(235,242,252,.9); }
 scrollbar slider { background-color: rgba(255,255,255,.16); border-radius: 999px;
                    min-width: 6px; min-height: 6px; }
 scrollbar slider:hover { background-color: rgba(255,255,255,.30); }
+dialog { background-image: linear-gradient(158deg, #0b1428, #081020); color: #eef2fa; }
+button.plus-on { border-color: rgba(255,154,61,.65); color: #ffb066; }
 """
 
 
@@ -277,7 +315,7 @@ def build_window(Gtk, GLib):
 
     state = {"chat_id": None, "busy": False, "cancel": False,
              "last_answer": "", "last_prompt": "", "attachment": None,
-             "mode": "wide"}
+             "mode": "wide", "web": False}
 
     # --- sidebar: new chat, history, model, status
     side = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14)
@@ -500,9 +538,14 @@ def build_window(Gtk, GLib):
         remember = remember_check.get_active()
         model = current_model()
         set_busy(True); state["cancel"] = False
+        web_on = state["web"]
         def job():
             try:
-                out = ai.chat(prompt_for_engine or text,
+                prompt = prompt_for_engine or text
+                if web_on:
+                    hits = plus.web_search(text, online=True)
+                    prompt = web_context(hits) + prompt
+                out = ai.chat(prompt,
                               remember=remember, history=history_msgs,
                               model=model)
                 result, error = format_chat_result(out), None
@@ -631,6 +674,111 @@ def build_window(Gtk, GLib):
                 GLib.idle_add(lambda: (append("error", format_error(exc)), False)[-1])
         threading.Thread(target=job, daemon=True).start()
 
+
+    def run_bg(fn, render):
+        if state["busy"]:
+            return
+        set_busy(True)
+        def job():
+            try:
+                result, error = render(fn()), None
+            except Exception as exc:
+                result, error = None, exc
+            GLib.idle_add(lambda: (set_busy(False),
+                                   append("error" if error else "assistant",
+                                          format_error(error) if error
+                                          else result), False)[-1])
+        threading.Thread(target=job, daemon=True).start()
+
+    def on_files(_w=None):
+        query = entry.get_text().strip() or state["last_prompt"]
+        if not query:
+            append("assistant", format_rag_hits([], plus.rag_stats()))
+            return
+        run_bg(lambda: plus.rag_search(query),
+               lambda hits: format_rag_hits(hits, plus.rag_stats()))
+
+    def on_index(_w=None):
+        dlg = Gtk.FileChooserDialog(
+            title="Index folder", transient_for=win,
+            action=Gtk.FileChooserAction.SELECT_FOLDER)
+        dlg.add_buttons("Cancel", Gtk.ResponseType.CANCEL,
+                        "Index", Gtk.ResponseType.OK)
+        path = dlg.get_filename() if dlg.run() == Gtk.ResponseType.OK else None
+        dlg.destroy()
+        if path:
+            run_bg(lambda: plus.rag_index(path),
+                   lambda r: f"Indexed {r['files_indexed']} files, "
+                             f"{r['chunks']} chunks.")
+
+    def on_web(btn):
+        state["web"] = btn.get_active()
+        ctx = btn.get_style_context()
+        (ctx.add_class if state["web"] else ctx.remove_class)("plus-on")
+
+    def _dialog(title):
+        dlg = Gtk.Dialog(title=title, transient_for=win, modal=True)
+        dlg.set_default_size(440, 380)
+        box = dlg.get_content_area()
+        box.set_spacing(10); box.set_border_width(16)
+        return dlg, box
+
+    def on_artifacts(_w=None):
+        dlg, box = _dialog("Artifacts")
+        lab = _label(Gtk, format_artifacts(plus.artifact_list()), "body",
+                     selectable=True)
+        box.pack_start(lab, True, True, 0)
+        save = Gtk.Button(label="Save last answer")
+        save.set_sensitive(bool(state["last_answer"]))
+        def do_save(_b):
+            try:
+                r = plus.artifact_save("answer", state["last_answer"])
+                lab.set_text(format_artifacts(plus.artifact_list())
+                             + f"\nSaved {r['path']}")
+            except Exception as exc:
+                lab.set_text(format_error(exc))
+        save.connect("clicked", do_save)
+        box.pack_start(save, False, False, 0)
+        dlg.add_button("Close", Gtk.ResponseType.CLOSE)
+        dlg.show_all(); dlg.run(); dlg.destroy()
+
+    def on_prompts(_w=None):
+        dlg, box = _dialog("Prompts")
+        names = sorted(plus.prompt_list())
+        combo = Gtk.ComboBoxText()
+        for n in names:
+            combo.append_text(n)
+        combo.set_active(0)
+        box.pack_start(combo, False, False, 0)
+        dlg.add_buttons("Cancel", Gtk.ResponseType.CANCEL,
+                        "Use", Gtk.ResponseType.OK)
+        if dlg.run() == Gtk.ResponseType.OK and combo.get_active_text():
+            entry.set_text(plus.prompt_use(
+                combo.get_active_text(), entry.get_text().strip()))
+            entry.grab_focus()
+        dlg.destroy()
+
+    def on_profile(_w=None):
+        dlg, box = _dialog("Profile")
+        current = plus.profile_get()
+        fields = {}
+        for key in plus.PROFILE_KEYS:
+            box.pack_start(_label(Gtk, key.capitalize(), "card-title",
+                                  wrap=False), False, False, 0)
+            e = Gtk.Entry(text=current.get(key) or "")
+            fields[key] = e
+            box.pack_start(e, False, False, 0)
+        dlg.add_buttons("Cancel", Gtk.ResponseType.CANCEL,
+                        "Save", Gtk.ResponseType.OK)
+        if dlg.run() == Gtk.ResponseType.OK:
+            try:
+                for key, e in fields.items():
+                    plus.profile_set(key, e.get_text().strip())
+                append("assistant", "Profile saved.")
+            except Exception as exc:
+                append("error", format_error(exc))
+        dlg.destroy()
+
     def pill(label, handler):
         btn = Gtk.Button(label=label)
         btn.get_style_context().add_class("ghost")
@@ -647,6 +795,21 @@ def build_window(Gtk, GLib):
     remember_check = Gtk.CheckButton(label="Remember")
     controls.pack_end(remember_check, False, False, 0)
     main_box.pack_start(controls, False, False, 0)
+    plus_row = Gtk.FlowBox()
+    plus_row.set_selection_mode(Gtk.SelectionMode.NONE)
+    plus_row.set_max_children_per_line(10)
+    plus_row.set_column_spacing(8); plus_row.set_row_spacing(6)
+    for label, handler in [("Files", on_files), ("Index", on_index),
+                           ("Artifacts", on_artifacts),
+                           ("Prompts", on_prompts),
+                           ("Profile", on_profile)]:
+        plus_row.add(pill(label, handler))
+    web_btn = Gtk.ToggleButton(label="Web")
+    web_btn.get_style_context().add_class("ghost")
+    web_btn.set_active(False)  # off by default (privacy)
+    web_btn.connect("toggled", on_web)
+    plus_row.add(web_btn)
+    main_box.pack_start(plus_row, False, False, 0)
     attach_label = _label(Gtk, "", "muted", wrap=False)
     main_box.pack_start(attach_label, False, False, 0)
 

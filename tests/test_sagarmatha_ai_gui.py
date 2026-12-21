@@ -101,3 +101,28 @@ def test_artist_polish():
                    "button.ghost", "button.newchat", ".eyebrow",
                    "border-radius: 26px", "SAGARMATHA AI"):
         assert needle in src, needle
+
+def test_plus_gui():
+    assert gui.PLUS_BUTTONS == ("Files", "Index", "Web", "Artifacts",
+                                "Prompts", "Profile")
+    hits = [{"cite": 1, "source": "/tmp/a.md", "lines": "1-3",
+             "snippet": "namaste"}]
+    assert "[1] /tmp/a.md:1-3" in gui.format_rag_hits(hits)
+    assert "Indexed chunks: 0" in gui.format_rag_hits([], {"chunks": 0})
+    web = [{"cite": 1, "title": "T", "url": "https://x.example",
+            "snippet": "s"}]
+    assert "https://x.example" in gui.format_web_hits(web)
+    assert "cite as [n]" in gui.web_context(web)
+    assert gui.format_artifacts([]) == "No artifacts yet."
+    assert "#2 note.md" in gui.format_artifacts(
+        [{"id": 2, "name": "note", "kind": "md"}])
+    # real plus store round-trip through GUI module
+    gui.plus.profile_set("language", "Nepali")
+    assert gui.plus.profile_get()["language"] == "Nepali"
+    assert "explain" in gui.plus.prompt_list()
+    src = open(os.path.join(lib, "sagarmatha_ai_gui.py")).read()
+    for needle in ("on_files", "on_index", "on_artifacts", "on_prompts",
+                   "on_profile", "ToggleButton(label=\"Web\")",
+                   "set_active(False)", "plus.web_search(text, online=True)",
+                   "FlowBox", "plus-on"):
+        assert needle in src, needle
