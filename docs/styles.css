@@ -743,3 +743,9 @@ html{scroll-padding-top:110px}
 .nav-actions .pref-btns{display:none!important}
 .nav-pill{max-width:1120px}
 @media(max-width:1020px){.drawer .pref-btns{display:flex!important}}
+
+/* Polish: nav finish */
+.site-nav a{padding:6px 2px;border-radius:6px}
+.site-nav a:focus-visible,.pref-btn:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.nav-pill{transition:box-shadow .25s ease,background .25s ease}
+.pref-footer{margin-top:18px}
