@@ -11,18 +11,18 @@ gui.ai.DATA_HOME = tempfile.mkdtemp(prefix="sagarmatha-gui-test-")
 def test_status_lines_real():
     lines = gui.status_lines(gui.ai.status())
     text = "\n".join(lines)
-    assert "Sagarmatha AI" in text and "Safe tools: 14" in text
-    assert "Models:" in text and "Inference:" in text
+    assert "Tools  14" in text and "Voice" in text
+    assert "Inference" not in text and "Assistant" not in text
 
 def test_chat_tool_and_honest_error():
     out = gui.ai.chat("disk usage")
     assert "[tool:disk.usage]" in gui.format_chat_result(out)
     err = gui.format_error(gui.ai.ToolError("engine not reachable"))
-    assert "could not answer" in err and "No fake answer" in err
+    assert err == "engine not reachable"
 
 def test_diagnose_and_memory_format():
-    assert "read-only" in gui.format_diagnose(gui.ai.diagnose())
-    assert "Memory is empty" in gui.format_memory([])
+    assert "read-only" not in gui.format_diagnose(gui.ai.diagnose())
+    assert gui.format_memory([]) == "Empty."
     rid = gui.ai.memory_add("user", "namaste")
     assert "namaste" in gui.format_memory(gui.ai.memory_list())
     assert gui.ai.memory_delete(rid) == 1

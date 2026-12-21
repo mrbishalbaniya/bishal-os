@@ -24,28 +24,23 @@ import sagarmatha_ai as ai
 # ---------------------------------------------------------- pure helpers
 def status_lines(status):
     """Human-readable status panel lines from ai.status()."""
-    lines = [f"Assistant: {status.get('assistant', 'Sagarmatha AI')}",
-             f"Safe tools: {status.get('tools', 0)}"]
+    lines = [f"Tools  {status.get('tools', 0)}"]
     hw = status.get("hardware") or {}
     if hw:
-        lines.append(f"RAM: {hw.get('ram_mb', '?')} MB")
-        lines.append(f"CPU cores: {hw.get('cpus', '?')}")
-        lines.append(f"GPU: {'yes' if hw.get('gpu') else 'no'}")
+        lines.append(f"RAM  {hw.get('ram_mb', '?')} MB")
+        lines.append(f"CPU  {hw.get('cpus', '?')} cores")
+        lines.append(f"GPU  {'yes' if hw.get('gpu') else 'no'}")
     else:
-        lines.append("Hardware: unknown (engine module missing)")
+        lines.append("Hardware  ?")
     models = status.get("models") or []
     if models:
-        lines.append("Models:")
         for m in models:
-            pinned = "pinned" if m.get("pinned") else "not pinned yet"
-            lines.append(f"  {m.get('id')} ({m.get('tier')}, {pinned})")
+            lines.append(f"{m.get('id')}  ·  {m.get('tier')}")
     else:
-        lines.append("Models: none registered")
+        lines.append("Model  none")
     speech = status.get("speech") or {}
-    lines.append("Voice: " + ("available" if speech.get("tts_espeak_ng")
-                              or speech.get("stt_whisper")
-                              else "not installed (no microphone use)"))
-    lines.append(f"Inference: {status.get('inference', '')}")
+    lines.append("Voice  " + ("on" if speech.get("tts_espeak_ng")
+                              or speech.get("stt_whisper") else "off"))
     return lines
 
 
@@ -63,33 +58,29 @@ def format_chat_result(out):
 
 def format_error(exc):
     """Honest error text — never replaced by a made-up answer."""
-    return ("Sagarmatha AI could not answer: " + str(exc) +
-            "\n(No fake answer was generated. Install/start the local "
-            "engine and model, or ask a system question like "
-            "'disk usage'.)")
+    return str(exc)
 
 
 def format_diagnose(report):
-    lines = ["Diagnosis (read-only, no changes made):"]
+    lines = []
     for f in report.get("findings", []):
         lines.append(f"- [{f.get('severity')}] {f.get('area')}: "
                      f"{f.get('explain')}")
-        lines.append(f"  Next: {f.get('propose')}")
+        if f.get('propose') and f['propose'] != "Nothing required.":
+            lines.append(f"  {f['propose']}")
     return "\n".join(lines)
 
 
 def format_memory(rows):
     if not rows:
-        return "Memory is empty. Nothing is stored unless you tick " \
-               "'Remember' when chatting."
+        return "Empty."
     return "\n".join(
         f"#{r['id']} [{r['role']}/{r['lang']}] {r['text'][:200]}"
         for r in rows)
 
 
 def tool_lines(catalogue):
-    return [f"{t['id']} [{t['risk']}] — {t['desc']}"
-            for t in catalogue]
+    return [t['id'] for t in catalogue]
 
 
 # ------------------------------------------------------------------ GUI
@@ -107,9 +98,9 @@ headerbar { background-color: #0b1220; color: #f4f7fc;
 headerbar .title { font-size: 15px; font-weight: 700; letter-spacing: .2px; }
 headerbar .subtitle { font-size: 11px; color: #8fa3c0; }
 .sidebar { background-color: #0e1729; border-right: 1px solid #1c2942;
-           padding: 18px 14px; }
+           padding: 22px 16px; }
 .card { background-color: #131f36; border: 1px solid #223254;
-        border-radius: 14px; padding: 14px; }
+        border-radius: 16px; padding: 16px; }
 .card-title { color: #ffffff; font-size: 13px; font-weight: 700;
               letter-spacing: .6px; }
 .muted { color: #93a6c4; font-size: 11px; }
@@ -173,7 +164,7 @@ def build_window(Gtk, GLib):
         Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
 
     header = Gtk.HeaderBar(title="Sagarmatha AI",
-                           subtitle="Local \u00b7 private \u00b7 Bishal OS")
+                           subtitle=None)
     header.set_show_close_button(True)
     win.set_titlebar(header)
 
@@ -192,14 +183,12 @@ def build_window(Gtk, GLib):
     brand_col = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=1)
     brand_col.pack_start(_label(Gtk, "Sagarmatha AI", "brand", wrap=False),
                          False, False, 0)
-    brand_col.pack_start(_label(Gtk, "Nothing leaves this machine.",
-                                "muted"), False, False, 0)
     brand_row.pack_start(brand_col, True, True, 0)
     side.pack_start(brand_row, False, False, 0)
 
     status_card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
     status_card.get_style_context().add_class("card")
-    status_card.pack_start(_label(Gtk, "STATUS", "card-title", wrap=False),
+    status_card.pack_start(_label(Gtk, "Status", "card-title", wrap=False),
                            False, False, 0)
     status_label = _label(Gtk, "", "body", selectable=True)
     status_card.pack_start(status_label, False, False, 0)
@@ -207,7 +196,7 @@ def build_window(Gtk, GLib):
 
     tools_card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
     tools_card.get_style_context().add_class("card")
-    tools_card.pack_start(_label(Gtk, "SAFE TOOLS", "card-title", wrap=False),
+    tools_card.pack_start(_label(Gtk, "Tools", "card-title", wrap=False),
                           False, False, 0)
     tools_label = _label(Gtk, "", "body")
     tools_scroll = Gtk.ScrolledWindow()
@@ -243,8 +232,8 @@ def build_window(Gtk, GLib):
                    lambda btn: side.set_visible(btn.get_active()))
 
     # --- main column
-    main_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
-    main_box.set_border_width(16)
+    main_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14)
+    main_box.set_border_width(20)
     root.pack_start(main_box, True, True, 0)
 
     history = Gtk.TextView(editable=False, cursor_visible=False,
@@ -293,7 +282,7 @@ def build_window(Gtk, GLib):
             return
         busy["on"] = True
         send_btn.set_sensitive(False)
-        send_btn.set_label("Working\u2026")
+        send_btn.set_label("\u2026")
 
         def job():
             try:
@@ -324,7 +313,7 @@ def build_window(Gtk, GLib):
                       else format_chat_result(out)))
 
     def on_diagnose(_widget=None):
-        append("system", "Running read-only diagnosis\u2026")
+        append("system", "Diagnosing\u2026")
         run_async(ai.diagnose,
                   lambda rep, err: append(
                       "error" if err else "assistant",
@@ -383,7 +372,7 @@ def build_window(Gtk, GLib):
     main_box.pack_start(controls, False, False, 0)
 
     input_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
-    entry = Gtk.Entry(placeholder_text="Ask anything \u2014 try \u2018disk usage\u2019")
+    entry = Gtk.Entry(placeholder_text="Ask\u2026")
     entry.connect("activate", on_send)
     send_btn = Gtk.Button(label="Send")
     send_btn.get_style_context().add_class("send")
@@ -393,9 +382,7 @@ def build_window(Gtk, GLib):
     main_box.pack_start(input_row, False, False, 0)
 
     refresh_status()
-    append("system", "Namaste. Local engine answers when installed; "
-                     "system questions work through safe read-only tools. "
-                     "No engine, honest error \u2014 never a made-up answer.")
+    append("assistant", "Namaste.")
     return win
 
 
