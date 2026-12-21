@@ -38,7 +38,7 @@ button:hover{filter:brightness(1.12)}
 <link rel="prefetch" href="https://cdn.jsdelivr.net/gh/copy/images@master/linux.iso">
 <script src="https://cdn.jsdelivr.net/npm/v86@0.5.424/build/libv86.js"></script>
 <script>
-document.getElementById("boot-btn").onclick=function(){
+function bootOS(){
   this.disabled=true;this.textContent="Booting...";
   
   new V86({
@@ -51,6 +51,8 @@ document.getElementById("boot-btn").onclick=function(){
     cdrom:{url:"https://cdn.jsdelivr.net/gh/copy/images@master/linux.iso"},
     autostart:true
   });
-};
+}
+document.getElementById("boot-btn").onclick=bootOS;
+window.addEventListener("load",function(){setTimeout(bootOS,300);});
 </script>
 </body></html>
