@@ -70,6 +70,28 @@ async function bootOS(){
   patch("name=KFM","name=FILES");
   patch("name=SHELL","name=TERMINAL");
   patch("name=CALC","name=CALC");
+  patch("#/SYS/@DOCKY","/SYS/@DOCKY ");
+  patch("ClnDesktButton=0,128,255","ClnDesktButton=37,99,235");
+  patch("Clock=0,128,255","Clock=56,189,248   ");
+  patch("CpuUsage=0,100,0","CpuUsage=56,189,248");
+  patch("ChangeLang=0,128,255","ChangeLang=37,99,235");
+  patch("AltTab=255,128,0","AltTab=56,189,248");
+  patch("Games              >","Games              >");
+  patch("name=TINYPAD","name=NOTES  ");
+  patch("name=EOLITE","name=FILES  ");
+  patch("name=KFAR","name=FILES");
+  patch("name=ANIMAGE","name=PHOTOS ");
+  patch("name=KPACK","name=STORE");
+  patch("name=DOCPACK","name=DOCS   ");
+  patch("[Eolite]","[Files] ");
+  patch("[KFAR]","[Files]");
+  patch("[KFM]","[Files]");
+  patch("[TinyPad]","[Notes]  ");
+  patch("[Animage]","[Photos] ");
+  patch("[Shell]","[Terminal]");
+  patch("[Settings]","[Settings]");
+  patch("KolibriOS","BishalOS ");
+  patch("KOLIBRI","BISHAL ");
   new V86({
     wasm_path:"https://cdn.jsdelivr.net/npm/v86@0.5.424/build/v86.wasm",
     memory_size:128*1024*1024,
