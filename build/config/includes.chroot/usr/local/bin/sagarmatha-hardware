@@ -1,0 +1,98 @@
+#!/usr/bin/env python3
+"""Sagarmatha Hardware Manager — detection and diagnostics.
+
+overview | gpu | storage | network | audio | battery | usb
+drivers | firmware | smart <device> | diagnose | explain <words...>
+report
+Read-only: no driver install, no firmware flash, no stress test.
+"""
+import json
+import os
+import sys
+
+sys.path.insert(0, "/usr/lib/bishal-os")
+sys.path.insert(0, os.path.join(os.path.dirname(__file__),
+                                "../../lib/bishal-os"))
+import sagarmatha_hardware as hw
+
+
+def _gb(n):
+    return "%.1f GB" % (n / 1e9) if n else "?"
+
+
+def main(a):
+    cmd = a[0] if a else "overview"
+    rest = a[1:]
+    if cmd == "overview":
+        o = hw.overview()
+        print("CPU:", o["cpu"]["model"], "| cores:",
+              o["cpu"]["logical_cores"])
+        print("RAM:", _gb(o["memory"]["total_bytes"]), "total,",
+              o["memory"]["used_percent"], "% used")
+        m = o["machine"]
+        print("Machine:", m["vendor"], m["product"],
+              "| BIOS:", m["bios_version"], "| UEFI:", m["uefi"])
+        print("GPU:", [(g["vendor"], g["driver"])
+                        for g in o["gpu"]["gpus"]] or "none")
+        print("Storage:", [(d["device"], d["type"],
+                             _gb(d["size_bytes"]))
+                            for d in o["storage"]] or "none")
+        print("Network:", [(n["interface"], n["type"],
+                             n["operstate"])
+                            for n in o["network"]] or "none")
+        print("Audio cards:", [c["id"] for c in o["audio"]["cards"]]
+              or "none")
+        print("Battery:", [(s["name"], s["capacity_percent"])
+                            for s in o["power"]["supplies"]
+                            if s["type"] == "Battery"] or "none")
+        print("USB devices:", len(o["usb"]),
+              "| PCI without driver:",
+              len(o["drivers"]["pci_without_driver"]))
+        print(o["note"])
+    elif cmd == "gpu":
+        print(json.dumps(hw.gpu_info(), indent=2))
+    elif cmd == "storage":
+        print(json.dumps(hw.storage_devices(), indent=2))
+    elif cmd == "network":
+        print(json.dumps({"network": hw.network_devices(),
+                          "bluetooth": hw.bluetooth_info()},
+                         indent=2))
+    elif cmd == "audio":
+        print(json.dumps(hw.audio_info(), indent=2))
+    elif cmd == "battery":
+        print(json.dumps(hw.power_info(), indent=2))
+    elif cmd == "usb":
+        print(json.dumps({"usb": hw.usb_devices(),
+                          "input": hw.input_devices()}, indent=2))
+    elif cmd == "drivers":
+        print(json.dumps(hw.driver_status(), indent=2))
+    elif cmd == "firmware":
+        print(json.dumps({"status": hw.firmware_status(),
+                          "missing": hw.missing_firmware()},
+                         indent=2))
+    elif cmd == "smart" and rest:
+        print(json.dumps(hw.smart_status(rest[0]), indent=2))
+    elif cmd == "diagnose":
+        d = hw.diagnose()
+        for f in d["findings"]:
+            print("[%s] %s — %s" % (f["severity"], f["title"],
+                                     f["evidence"]))
+            print("    ", f["suggestion"])
+        print(d["note"])
+    elif cmd == "explain":
+        print(hw.explain(" ".join(rest)))
+    elif cmd == "report":
+        print(json.dumps(hw.overview(), indent=2,
+                         ensure_ascii=False))
+    else:
+        print(__doc__)
+        return 1 if cmd not in ("-h", "--help") else 0
+    return 0
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main(sys.argv[1:]))
+    except hw.HardwareError as e:
+        print("Sagarmatha Hardware:", e)
+        sys.exit(1)

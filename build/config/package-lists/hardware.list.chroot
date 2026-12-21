@@ -28,3 +28,12 @@ blueman
 upower
 thermald
 power-profiles-daemon
+
+# Hardware Manager tools: PCI/USB listing, SMART health,
+# fwupd firmware status (preview only in our tool), ALSA listing.
+# Standard Debian main packages; build verifies availability.
+pciutils
+usbutils
+smartmontools
+fwupd
+alsa-utils

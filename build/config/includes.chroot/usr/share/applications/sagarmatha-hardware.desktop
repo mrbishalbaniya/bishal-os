@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Sagarmatha Hardware Manager
+Name[ne]=सगरमाथा हार्डवेयर प्रबन्धक
+Comment=CPU, GPU, storage, network, battery, drivers, diagnostics
+Exec=xfce4-terminal --hold -e "sagarmatha-hardware overview"
+Icon=bishal-os
+Categories=Utility;System;HardwareSettings;
+Terminal=false
