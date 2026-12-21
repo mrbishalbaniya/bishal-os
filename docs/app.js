@@ -11,6 +11,8 @@
     toggle.addEventListener("click", function () {
       var open = nav.classList.toggle("open");
       toggle.setAttribute("aria-expanded", String(open));
+    drawer.setAttribute("aria-hidden", String(!open));
+    if (open) drawer.querySelector(".drawer-close").focus();
     });
     nav.addEventListener("click", function (e) {
       if (e.target.tagName === "A") {
@@ -166,6 +168,7 @@
   var drawer = document.createElement("aside");
   drawer.className = "drawer";
   drawer.setAttribute("aria-label", "Menu");
+  drawer.setAttribute("aria-hidden", "true");
   var links = "";
   nav.querySelectorAll("a").forEach(function (a) {
     var label = a.textContent.trim();
@@ -191,6 +194,8 @@
     backdrop.classList.toggle("show", open);
     document.body.classList.toggle("drawer-open", open);
     toggle.setAttribute("aria-expanded", String(open));
+    drawer.setAttribute("aria-hidden", String(!open));
+    if (open) drawer.querySelector(".drawer-close").focus();
   }
   toggle.addEventListener("click", function () {
     setOpen(!drawer.classList.contains("open"));

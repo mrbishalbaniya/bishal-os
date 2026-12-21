@@ -20,10 +20,13 @@ it says so plainly.
 ![Desktop](https://img.shields.io/badge/desktop-XFCE%204.18-lightgrey)
 ![Status](https://img.shields.io/badge/status-NOT%20READY-orange)
 
+**[Official website](https://mrbishalbaniya.github.io/bishal-os/)** · **[Documentation](https://mrbishalbaniya.github.io/bishal-os/documentation.html)** · **[Install guide](https://mrbishalbaniya.github.io/bishal-os/guide/install.html)**
+
 ![Sagarmatha at dawn — the Bishal OS 3D wallpaper](assets/wallpapers/sagarmatha-3d.jpg)
 
 ## Contents
 
+- [Website & documentation](https://mrbishalbaniya.github.io/bishal-os/documentation.html)
 - [Project status](#project-status)
 - [Download the ISO](#download-the-iso)
 - [What Bishal OS is](#what-bishal-os-is)

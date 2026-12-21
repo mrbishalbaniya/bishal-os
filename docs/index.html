@@ -21,7 +21,7 @@
 <link rel="preconnect" href="https://raw.githubusercontent.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 <style>.icon{width:19px;height:19px;flex:none}.icon-sm{width:15px;height:15px}</style>
-<link rel="stylesheet" href="styles.css?v=20261221i">
+<link rel="stylesheet" href="styles.css?v=20261221j">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"SoftwareApplication","name":"Bishal OS","operatingSystem":"Linux","applicationCategory":"OperatingSystem","softwareVersion":"1.0 Sagarmatha","url":"https://mrbishalbaniya.github.io/bishal-os/","downloadUrl":"https://github.com/mrbishalbaniya/bishal-os","author":{"@type":"Person","name":"Bishal Baniya"}}
 </script>
@@ -525,7 +525,7 @@ bishal-theme list</code></pre>
     </div>
   </div>
 </footer>
-<script src="app.js?v=20261221i" defer></script>
+<script src="app.js?v=20261221j" defer></script>
 <script data-drawer>
 /* Side drawer menu: built from the existing nav links */
 (function () {
@@ -541,6 +541,7 @@ bishal-theme list</code></pre>
   var drawer = document.createElement("aside");
   drawer.className = "drawer";
   drawer.setAttribute("aria-label", "Menu");
+  drawer.setAttribute("aria-hidden", "true");
   var links = "";
   nav.querySelectorAll("a").forEach(function (a) {
     var label = a.textContent.trim();
@@ -566,6 +567,8 @@ bishal-theme list</code></pre>
     backdrop.classList.toggle("show", open);
     document.body.classList.toggle("drawer-open", open);
     toggle.setAttribute("aria-expanded", String(open));
+    drawer.setAttribute("aria-hidden", String(!open));
+    if (open) drawer.querySelector(".drawer-close").focus();
   }
   toggle.addEventListener("click", function () {
     setOpen(!drawer.classList.contains("open"));
