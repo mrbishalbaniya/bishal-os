@@ -30,19 +30,17 @@ button:hover{filter:brightness(1.12)}
 <!-- /web-ui -->
 </head>
 <body>
-<header><b>Mini Bishal OS</b><span>Real Linux kernel, booting in your browser</span>
+<header><b>Mini Bishal OS</b>
 <a href="index.html">bishal-os</a></header>
 <div id="screen-wrap"><div id="screen"></div></div>
-<p id="status">Yo dummy haina — real Linux boot huncha, real terminal command chalcha.<br>
-Sano web edition ho, full Bishal OS download page bata paucha.<br><br>
-<button id="boot-btn">Boot Mini Bishal OS</button></p>
+<p id="status"><button id="boot-btn">Boot</button></p>
 <link rel="preload" href="https://cdn.jsdelivr.net/npm/v86@0.5.424/build/v86.wasm" as="fetch" crossorigin>
 <link rel="prefetch" href="https://cdn.jsdelivr.net/gh/copy/images@master/linux.iso">
 <script src="https://cdn.jsdelivr.net/npm/v86@0.5.424/build/libv86.js"></script>
 <script>
 document.getElementById("boot-btn").onclick=function(){
   this.disabled=true;this.textContent="Booting...";
-  document.getElementById("status").firstChild.textContent="Booting real Linux... 15-40 second lagna sakcha. ";
+  
   new V86({
     wasm_path:"https://cdn.jsdelivr.net/npm/v86@0.5.424/build/v86.wasm",
     memory_size:128*1024*1024,
