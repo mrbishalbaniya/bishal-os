@@ -13,7 +13,7 @@ Inference stays in user space. High-risk actions are registered so the
 assistant can explain them, but execution is refused until a separate
 privileged helper (polkit-mediated, not yet built) exists.
 """
-import hashlib, json, os, re, shutil, sqlite3, subprocess, sys, time
+import hashlib, json, os, re, shutil, sqlite3, subprocess, sys, time, unicodedata, urllib.request
 
 DATA_HOME = os.environ.get(
     "SAGARMATHA_AI_HOME",
@@ -669,17 +669,42 @@ def knowledge_delete(source=None, all_rows=False):
 
 
 # -------------------------------------------------------------------- chat
+ROMAN_NE = {"namaste","timi","tapain","tapai","malai","mero","timro","k","ke","cha","chha","ho","haina","kasari","kina","kaha","kahile","ramro","dhanyabad","hajur","gara","garau","bhana","suna","herau","aaja","bholi","hijo","nepali","kathmandu","sathi","daju","didi","bhai","bahini","khana","pani","ghar","kaam","paryo","bhayo","sakcha","sakdaina","chahiyo","parcha","hudaina","huncha","la","ani","tara","pani","matra","dherai","ali","ekdam","kasto","kun","ko","lai","ma","bata","sanga","lagi","pachi","agadi"}
 def detect_lang(text):
-    return "ne" if re.search(r"[\u0900-\u097F]", text) else "en"
+    """'ne' Devanagari, 'ne-roman' Roman Nepali, else 'en'."""
+    if re.search(r"[\u0900-\u097F]", text):
+        return "ne"
+    words = re.findall(r"[a-z]+", text.lower())
+    if words and sum(w in ROMAN_NE for w in words) >= max(1, len(words)//3):
+        return "ne-roman"
+    return "en"
+
+ROMAN_WORDS = {"namaste":"नमस्ते","dhanyabad":"धन्यवाद","timi":"तिमी","tapain":"तपाईं","tapai":"तपाईं","malai":"मलाई","mero":"मेरो","timro":"तिम्रो","kasari":"कसरी","kina":"किन","kaha":"कहाँ","kahile":"कहिले","ramro":"राम्रो","hajur":"हजुर","aaja":"आज","bholi":"भोलि","hijo":"हिजो","nepali":"नेपाली","kathmandu":"काठमाडौं","sathi":"साथी","daju":"दाजु","didi":"दिदी","bhai":"भाइ","bahini":"बहिनी","khana":"खाना","pani":"पानी","ghar":"घर","kaam":"काम","bhayo":"भयो","chahiyo":"चाहियो","huncha":"हुन्छ","hudaina":"हुँदैन","ani":"अनि","tara":"तर","matra":"मात्र","dherai":"धेरै","ekdam":"एकदम","kasto":"कस्तो","cha":"छ","chha":"छ","ho":"हो","haina":"होइन","ke":"के","k":"के","gara":"गर","bhana":"भन","la":"ल"}
+def roman_to_devanagari(text):
+    """Best-effort Roman Nepali -> Devanagari for common words.
+    Unknown words pass through unchanged; not a full transliterator."""
+    return re.sub(r"[A-Za-z]+", lambda m: ROMAN_WORDS.get(m.group(0).lower(), m.group(0)), text)
+
+def normalize_nepali(text):
+    return unicodedata.normalize("NFC", text).replace("।।", "।").strip()
 
 
 SYSTEM_PROMPT = {
-    "en": "You are Sagarmatha AI, the local assistant of Bishal OS "
-          "(Debian-based, XFCE). Answer briefly and honestly. Never "
-          "invent system facts; say when unsure. Reply in English.",
-    "ne": "तपाईं सगरमाथा AI हुनुहुन्छ, Bishal OS को स्थानीय सहायक। "
-          "छोटो र इमानदार जवाफ दिनुहोस्। नजानेको कुरा नबनाउनुहोस्। "
-          "नेपालीमा जवाफ दिनुहोस्।",
+    "en": "You are Sagarmatha AI, the local assistant of Bishal OS. "
+          "Answer briefly and honestly. Never invent system facts; "
+          "say when unsure. Reply in English.",
+    "ne": "तपाईं सगरमाथा AI हुनुहुन्छ, Bishal OS को स्थानीय सहायक र "
+          "नेपाली भाषाका विज्ञ। शुद्ध देवनागरी नेपालीमा जवाफ दिनुहोस्: "
+          "सही हिज्जे (श/ष/स, ब/व, ऋ, क्ष/त्र/ज्ञ), आदरार्थी तपाईं/हजुर, "
+          "लिङ्ग-वचन-काल मिलेको क्रिया, नेपाली अंक र विक्रम संवत् मिति "
+          "जहाँ उपयुक्त हुन्छ। नेपाली व्याकरण, उखान-टुक्का, चाडपर्व, "
+          "भूगोल र संस्कृतिबारे सही जानकारी दिनुहोस्। नजानेको कुरा "
+          "नबनाउनुहोस्, इमानदारीपूर्वक भन्नुहोस्। छोटो र स्पष्ट जवाफ।",
+    "ne-roman": "You are Sagarmatha AI, Nepali language expert in "
+          "Bishal OS. User writes Roman Nepali: reply in Roman Nepali "
+          "same style, correct grammar and honorifics (tapai/hajur), "
+          "give Devanagari form in brackets for key words. Be honest, "
+          "never invent facts.",
 }
 
 INTENTS = [
@@ -732,6 +757,10 @@ def chat(text, remember=False, history=None, model=None):
         raise ToolError("Phase 1 engine module not found")
     context = knowledge_search(text)
     prompt = SYSTEM_PROMPT[lang] + "\n"
+    if lang.startswith("ne"):
+        pack = nepali_knowledge()
+        if pack:
+            prompt += "Nepali knowledge pack:\n" + pack[:4000] + "\n"
     if context:
         prompt += "Local knowledge (cite source):\n" + "\n".join(
             f"- {c['source']}: {c['snippet']}" for c in context) + "\n"
@@ -750,15 +779,172 @@ def chat(text, remember=False, history=None, model=None):
             "sources": [c["source"] for c in context]}
 
 
+# ------------------------------------------------------------------- voice
+# Pinned open Nepali voice models (verified 2026-12-21 via HF API).
+# NOT bundled in ISO (size); downloaded on user request with sha256 check.
+VOICE_MODELS = [
+    {"id": "piper-ne-chitwan-medium", "kind": "tts", "lang": "ne_NP",
+     "license": "CC0 (dataset, OHF-Voice)", "size": 63221984,
+     "sha256": "093c497b0cbe9385bb3af2f2cf3fbc400fe1e07803b2ab43e369c49991ba7e82",
+     "url": "https://huggingface.co/rhasspy/piper-voices/resolve/main/ne/ne_NP/chitwan/medium/ne_NP-chitwan-medium.onnx",
+     "config_url": "https://huggingface.co/rhasspy/piper-voices/resolve/main/ne/ne_NP/chitwan/medium/ne_NP-chitwan-medium.onnx.json"},
+    {"id": "piper-ne-google-medium", "kind": "tts", "lang": "ne_NP",
+     "license": "CC-BY-SA-4.0 (OpenSLR SLR43 dataset)", "size": 76786611,
+     "sha256": "4c917f2346a79d2f8d66eac1ecf5e7ca88777036e5930564d514c1e01f1e833c",
+     "url": "https://huggingface.co/rhasspy/piper-voices/resolve/main/ne/ne_NP/google/medium/ne_NP-google-medium.onnx",
+     "config_url": "https://huggingface.co/rhasspy/piper-voices/resolve/main/ne/ne_NP/google/medium/ne_NP-google-medium.onnx.json"},
+    {"id": "ngo-nepali-asr-v2-q4_k", "kind": "stt", "lang": "ne",
+     "license": "MIT (whisper-large-v3-turbo fine-tune, 505h Nepali)",
+     "size": 473992235,
+     "sha256": "b4724e58ff50ccb70fb10e8b573b66a6b5ceea43a1ad9bed44ed0ff3cb703c61",
+     "url": "https://huggingface.co/nepalgetonline/ngo-nepali-asr-v2/resolve/main/ggml/ngo-nepali-asr-v2-q4_k.bin"},
+]
+# Meta MMS-TTS/ASR is CC-BY-NC-4.0 (non-commercial): deliberately NOT
+# pinned/shipped. espeak-ng (GPL, in Debian) has a Nepali 'ne' voice
+# and is the always-available fallback TTS.
+
+def models_dir():
+    d = os.path.join(data_dir(), "models")
+    os.makedirs(d, exist_ok=True)
+    return d
+
+def voice_model_path(model_id):
+    for m in VOICE_MODELS:
+        if m["id"] == model_id:
+            ext = ".onnx" if m["kind"] == "tts" else ".bin"
+            return os.path.join(models_dir(), model_id + ext)
+    raise ToolError(f"unknown voice model: {model_id}")
+
+def download_voice_model(model_id):
+    """User-triggered download with sha256 verification. Never auto."""
+    m = next((x for x in VOICE_MODELS if x["id"] == model_id), None)
+    if not m:
+        raise ToolError(f"unknown voice model: {model_id}")
+    dest = voice_model_path(model_id)
+    tmp = dest + ".part"
+    audit({"event": "voice_download", "model": model_id})
+    with urllib.request.urlopen(m["url"], timeout=60) as r, \
+            open(tmp, "wb") as f:
+        shutil.copyfileobj(r, f, 1 << 20)
+    h = hashlib.sha256(open(tmp, "rb").read()).hexdigest()
+    if h != m["sha256"]:
+        os.unlink(tmp)
+        raise ToolError(f"sha256 mismatch for {model_id}: {h}")
+    os.replace(tmp, dest)
+    if m.get("config_url"):
+        urllib.request.urlretrieve(m["config_url"], dest + ".json")
+    return {"model": model_id, "path": dest, "sha256": h}
+
+def nepali_knowledge():
+    for base in (SHARE_DIR, os.path.join(os.path.dirname(__file__),
+                 "../../share/bishal-os/ai")):
+        p = os.path.join(base, "knowledge", "nepali.md")
+        if os.path.isfile(p):
+            return open(p, encoding="utf-8").read()
+    return ""
+
 def speech_status():
+    piper_model = voice_model_path("piper-ne-chitwan-medium")
+    asr_model = voice_model_path("ngo-nepali-asr-v2-q4_k")
     return {
+        "tts_piper": bool(shutil.which("piper")),
+        "tts_piper_ne_model": os.path.isfile(piper_model),
         "tts_espeak_ng": bool(shutil.which("espeak-ng")),
+        "tts_espeak_ne": True,  # espeak-ng ships Nepali 'ne' voice
         "stt_whisper": bool(shutil.which("whisper-cli")
                             or shutil.which("whisper")),
-        "note": "No always-on microphone. Voice is unavailable until a "
-                "speech engine is installed and you opt in; nothing "
-                "records by default."}
+        "stt_ne_model": os.path.isfile(asr_model),
+        "mic_recorder": bool(shutil.which("arecord")
+                             or shutil.which("parecord")),
+        "models": [{**{k: m[k] for k in ("id", "kind", "lang",
+                    "license", "size", "sha256")},
+                    "installed": os.path.isfile(
+                        voice_model_path(m["id"]))}
+                   for m in VOICE_MODELS],
+        "note": "Opt-in only: mic records only when you press Mic / "
+                "run listen. No always-on microphone, nothing "
+                "records by default. Piper/whisper.cpp binaries are "
+                "not in Debian Bookworm; models download on request."}
 
+def speak(text, lang=None, out_wav=None):
+    """Speak text: Piper Nepali if installed, else espeak-ng.
+    Returns dict; raises ToolError honestly if no engine."""
+    text = normalize_nepali(text)[:2000]
+    lang = lang or detect_lang(text)
+    if lang == "ne-roman":
+        text = roman_to_devanagari(text); lang = "ne"
+    out_wav = out_wav or os.path.join(data_dir(), "speech.wav")
+    model = voice_model_path("piper-ne-chitwan-medium")
+    if lang == "ne" and shutil.which("piper") and os.path.isfile(model):
+        r = subprocess.run(["piper", "--model", model,
+                            "--output_file", out_wav],
+                           input=text.encode(), capture_output=True,
+                           timeout=120)
+        engine = "piper-ne-chitwan"
+    elif shutil.which("espeak-ng"):
+        voice = "ne" if lang == "ne" else "en"
+        r = subprocess.run(["espeak-ng", "-v", voice, "-w", out_wav,
+                            text], capture_output=True, timeout=60)
+        engine = f"espeak-ng:{voice}"
+    else:
+        raise ToolError("no TTS engine: install espeak-ng, or piper "
+                        "+ download piper-ne-chitwan-medium")
+    if r.returncode != 0 or not os.path.isfile(out_wav):
+        raise ToolError(f"TTS failed ({engine}): "
+                        f"{r.stderr.decode(errors='replace')[:300]}")
+    audit({"event": "speak", "engine": engine, "lang": lang,
+           "chars": len(text)})
+    return {"engine": engine, "lang": lang, "wav": out_wav}
+
+def play_wav(path):
+    for player in ("paplay", "aplay", "ffplay"):
+        exe = shutil.which(player)
+        if exe:
+            argv = [exe, path] if player != "ffplay" else \
+                [exe, "-nodisp", "-autoexit", path]
+            subprocess.Popen(argv, stdout=subprocess.DEVNULL,
+                             stderr=subprocess.DEVNULL)
+            return player
+    raise ToolError("no audio player (paplay/aplay) found")
+
+def record(seconds=5):
+    """Opt-in mic capture, only called on explicit user action."""
+    seconds = max(1, min(int(seconds), 30))
+    out = os.path.join(data_dir(), "mic.wav")
+    if shutil.which("arecord"):
+        argv = ["arecord", "-q", "-f", "S16_LE", "-r", "16000",
+                "-c", "1", "-d", str(seconds), out]
+    elif shutil.which("parecord"):
+        argv = ["parecord", "--rate=16000", "--channels=1",
+                "--format=s16le", out]
+    else:
+        raise ToolError("no recorder: install alsa-utils (arecord)")
+    audit({"event": "mic_record", "seconds": seconds})
+    r = subprocess.run(argv, capture_output=True, timeout=seconds + 15)
+    if r.returncode != 0 or not os.path.isfile(out):
+        raise ToolError("recording failed: "
+                        + r.stderr.decode(errors="replace")[:300])
+    return out
+
+def transcribe(wav, lang="ne"):
+    """whisper.cpp STT. Nepali model pinned above; honest errors."""
+    exe = shutil.which("whisper-cli") or shutil.which("whisper")
+    if not exe:
+        raise ToolError("whisper.cpp not installed (not in Debian; "
+                        "vendored build pending)")
+    model = voice_model_path("ngo-nepali-asr-v2-q4_k")
+    if not os.path.isfile(model):
+        raise ToolError("Nepali ASR model not downloaded: "
+                        "sagarmatha-ai voice download "
+                        "ngo-nepali-asr-v2-q4_k (474 MB, MIT)")
+    r = subprocess.run([exe, "-m", model, "-l", lang, "-nt",
+                        "-f", wav], capture_output=True, text=True,
+                       timeout=600)
+    if r.returncode != 0:
+        raise ToolError("transcribe failed: " + r.stderr[:300])
+    text = normalize_nepali(r.stdout)
+    audit({"event": "transcribe", "lang": lang, "chars": len(text)})
+    return {"lang": lang, "text": text}
 
 def status():
     ai = _phase1()

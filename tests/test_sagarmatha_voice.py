@@ -1,0 +1,64 @@
+import importlib.util, os, tempfile
+base = os.path.join(os.path.dirname(__file__), "..",
+                    "build/config/includes.chroot")
+p = os.path.join(base, "usr/lib/bishal-os/sagarmatha_ai.py")
+spec = importlib.util.spec_from_file_location("sagarmatha_ai", p)
+ai = importlib.util.module_from_spec(spec); spec.loader.exec_module(ai)
+ai.DATA_HOME = tempfile.mkdtemp(prefix="sagarmatha-voice-test-")
+
+def test_detect_lang():
+    assert ai.detect_lang("नमस्ते, तपाईं कस्तो हुनुहुन्छ?") == "ne"
+    assert ai.detect_lang("namaste timi kasari chau") == "ne-roman"
+    assert ai.detect_lang("hello how are you") == "en"
+
+def test_roman_to_devanagari():
+    out = ai.roman_to_devanagari("namaste sathi, dhanyabad")
+    assert "नमस्ते" in out and "साथी" in out and "धन्यवाद" in out
+
+def test_voice_models_pinned():
+    ids = {m["id"] for m in ai.VOICE_MODELS}
+    assert ids == {"piper-ne-chitwan-medium", "piper-ne-google-medium",
+                   "ngo-nepali-asr-v2-q4_k"}
+    for m in ai.VOICE_MODELS:
+        assert len(m["sha256"]) == 64 and m["size"] > 0
+        assert "NC" not in m["license"]  # no non-commercial weights
+        assert m["url"].startswith("https://huggingface.co/")
+
+def test_speech_status_honest():
+    st = ai.speech_status()
+    assert st["tts_espeak_ne"] is True
+    assert "Opt-in" in st["note"] and "always-on" in st["note"]
+    assert len(st["models"]) == 3
+
+def test_speak_honest_error_or_wav():
+    try:
+        out = ai.speak("नमस्ते")
+        assert os.path.isfile(out["wav"]) and out["lang"] == "ne"
+    except ai.ToolError as e:
+        assert "no TTS engine" in str(e)
+
+def test_transcribe_honest_error():
+    try:
+        ai.transcribe("/nonexistent.wav")
+        assert False
+    except ai.ToolError as e:
+        assert "whisper" in str(e) or "model" in str(e)
+
+def test_nepali_prompt_and_pack():
+    assert "देवनागरी" in ai.SYSTEM_PROMPT["ne"]
+    assert "Roman Nepali" in ai.SYSTEM_PROMPT["ne-roman"]
+    pack = ai.nepali_knowledge()
+    assert "विक्रम संवत्" in pack and "दशैं" in pack
+
+def test_gui_voice_buttons():
+    gui = open(os.path.join(
+        base, "usr/lib/bishal-os/sagarmatha_ai_gui.py"),
+        encoding="utf-8").read()
+    assert '("Mic", on_mic)' in gui and '("Speak", on_speak)' in gui
+    assert "ai.record(5)" in gui and "ai.speak(text)" in gui
+
+if __name__ == "__main__":
+    for name, fn in sorted(globals().items()):
+        if name.startswith("test_"):
+            fn(); print("PASS", name)
+    print("ALL PASS")

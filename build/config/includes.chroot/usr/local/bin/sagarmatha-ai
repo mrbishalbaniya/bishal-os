@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Sagarmatha AI — native local assistant for Bishal OS.
 
-chat/tools/diagnose/memory/knowledge/status. Safe tools only: low/high
+chat/tools/diagnose/memory/knowledge/voice/status. Safe tools only: low/high
 risk need --yes, high-risk privileged actions are explained and refused
 (no root execution). Memory is local sqlite, stored only with
 --remember, deletable any time. Inference is local llama-server when
@@ -88,11 +88,41 @@ def main(a):
             print("knowledge index <file> | search <words> | "
                   "delete <file>|--all --yes")
             return 1
+    elif cmd == "voice" and rest:
+        sub = rest[0]
+        if sub == "status":
+            print(json.dumps(ai.speech_status(), indent=2, ensure_ascii=False))
+        elif sub == "models":
+            for m in ai.VOICE_MODELS:
+                print(m["id"], m["kind"], m["lang"], m["license"],
+                      round(m["size"]/1e6), "MB", m["sha256"][:12])
+        elif sub == "download" and len(rest) > 1:
+            print(json.dumps(ai.download_voice_model(rest[1]),
+                             ensure_ascii=False))
+        elif sub == "speak" and len(rest) > 1:
+            out = ai.speak(" ".join(rest[1:]))
+            print(json.dumps(out, ensure_ascii=False))
+            try: print("playing via", ai.play_wav(out["wav"]))
+            except ai.ToolError as e: print(e)
+        elif sub == "transcribe" and len(rest) > 1:
+            print(ai.transcribe(rest[1])["text"])
+        elif sub == "listen":
+            secs = int(rest[1]) if len(rest) > 1 else 5
+            print(f"Recording {secs}s (opt-in)...", file=sys.stderr)
+            wav = ai.record(secs)
+            print(ai.transcribe(wav)["text"])
+        else:
+            print("voice status|models|download <id>|speak <text>|"
+                  "transcribe <wav>|listen [seconds]")
+            return 1
+    elif cmd == "nepali" and rest:
+        text = " ".join(rest)
+        print(ai.detect_lang(text), ai.roman_to_devanagari(text))
     else:
         print(__doc__)
         print("Commands: status | tools | tool <id> [k=v ...] [--yes] | "
               "diagnose | chat [--remember] <words...> | memory ... | "
-              "knowledge ...")
+              "knowledge ... | voice ... | nepali <text>")
         return 1 if cmd not in ("-h", "--help") else 0
     return 0
 
