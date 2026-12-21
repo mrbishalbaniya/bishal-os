@@ -97,3 +97,7 @@ hunspell-ne
 firefox-esr-l10n-ne-np
 xfce4-genmon-plugin
 python3
+# Sagarmatha AI GTK3 GUI (all editions): PyGObject + Gtk 3.0 typelib.
+# Bookworm main: python3-gi 3.42.2, gir1.2-gtk-3.0 3.24.38.
+python3-gi
+gir1.2-gtk-3.0

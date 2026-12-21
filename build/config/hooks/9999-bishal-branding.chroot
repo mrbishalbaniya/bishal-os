@@ -25615,7 +25615,7 @@ chmod +x /usr/local/bin/bishal-ai || true
 systemd-sysusers /usr/lib/sysusers.d/bishal-ai.conf >/dev/null 2>&1 || true
 systemd-tmpfiles --create /usr/lib/tmpfiles.d/bishal-ai.conf >/dev/null 2>&1 || true
 chmod +x /usr/local/bin/bishal-icons || true
-chmod +x /usr/local/bin/bishal-region /usr/local/bin/bishal-bs-date /usr/local/bin/bishal-nepal /usr/local/bin/bishal-hub /usr/local/bin/sagarmatha-ai /usr/local/bin/sagarmatha-auto /usr/local/bin/sagarmatha-security /usr/local/bin/sagarmatha-software /usr/local/bin/sagarmatha-hardware || true
+chmod +x /usr/local/bin/bishal-region /usr/local/bin/bishal-bs-date /usr/local/bin/bishal-nepal /usr/local/bin/bishal-hub /usr/local/bin/sagarmatha-ai /usr/local/bin/sagarmatha-ai-gui /usr/local/bin/sagarmatha-auto /usr/local/bin/sagarmatha-security /usr/local/bin/sagarmatha-software /usr/local/bin/sagarmatha-hardware || true
 # Nepali localization: generate ne_NP.UTF-8 + en_US.UTF-8, Nepal TZ
 locale-gen en_US.UTF-8 ne_NP.UTF-8 >/dev/null 2>&1 || true
 ln -sf /usr/share/zoneinfo/Asia/Kathmandu /etc/localtime || true

@@ -696,7 +696,7 @@ def status():
                     "pinned": bool(m["url"] and m["sha256"])}
                    for m in ai.MODELS] if ai else [],
         "speech": speech_status(),
-        "gui": "CLI + launcher (no GTK bindings declared; GUI pending)",
+        "gui": "GTK3 window (sagarmatha-ai-gui) + CLI",
         "inference": "local llama-server on 127.0.0.1 when engine "
                      "build + model download are done; otherwise "
                      "chat answers with an honest error"}

@@ -1,0 +1,12 @@
+#!/usr/bin/env python3
+"""Sagarmatha AI GUI launcher (GTK3 window over sagarmatha_ai)."""
+import os
+import sys
+
+sys.path.insert(0, "/usr/lib/bishal-os")
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                "../../lib/bishal-os"))
+from sagarmatha_ai_gui import main
+
+if __name__ == "__main__":
+    sys.exit(main())
