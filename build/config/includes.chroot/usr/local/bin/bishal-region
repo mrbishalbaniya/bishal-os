@@ -1,0 +1,68 @@
+#!/usr/bin/env python3
+"""Bishal OS Region & Language: language, keyboard, BS/AD calendar."""
+import os,sys,subprocess
+sys.path.insert(0,"/u../../lib/bishal-os")
+sys.path.insert(0,os.path.join(os.path.dirname(__file__),"../../lib/bishal-os"))
+try:
+    import nepali_calendar as cal
+except ImportError:
+    cal=None
+from datetime import date
+CONF=os.path.expanduser("~/.config/bishal-os/region.conf")
+DEFAULTS={"language":"en","calendar":"dual","keyboard":"us","numerals":"nepali","timezone":"Asia/Kathmandu","currency":"NPR"}
+def load():
+    c=dict(DEFAULTS)
+    try:
+        for line in open(CONF):
+            if "=" in line:
+                k,v=line.strip().split("=",1); c[k]=v
+    except OSError: pass
+    return c
+def save(c):
+    os.makedirs(os.path.dirname(CONF),exist_ok=True)
+    open(CONF,"w").write("".join(f"{k}={v}\n" for k,v in c.items()))
+    loc="ne_NP.UTF-8" if c["language"]=="ne" else "en_US.UTF-8"
+    open(os.path.expanduser("~/.config/bishal-os/locale.sh"),"w").write(
+        f'export LANG={loc}\nexport LC_TIME={loc}\nexport TZ={c["timezone"]}\n')
+def show_date(d,mode,numerals="nepali"):
+    en=d.strftime("%A, %B %-d, %Y")
+    if cal is None: return en
+    bs=cal.format_bs(d,nepali=(numerals=="nepali"))
+    return {"ad":en,"bs":bs,"dual":f"{en} | {bs}"}[mode]
+KEYBOARDS={"us":("English (US)","xkb:us::eng"),"gb":("English (UK)","xkb:gb::eng"),
+ "ne-trad":("नेपाली Traditional","m17n:ne:trad"),"ne-rom":("नेपाली Romanized","m17n:ne:rom")}
+def main(a):
+    c=load()
+    if not a or a[0]=="status":
+        print("\n".join(f"{k}={v}" for k,v in c.items())); print(show_date(date.today(),c["calendar"],c["numerals"])); return
+    cmd=a[0]
+    if cmd=="language" and len(a)>1 and a[1] in("en","ne"):
+        c["language"]=a[1]; save(c); print("Language:",a[1],"(applies next login; locale ne_NP.UTF-8/en_US.UTF-8)")
+    elif cmd=="calendar" and len(a)>1 and a[1] in("ad","bs","dual"):
+        c["calendar"]=a[1]; save(c); print(show_date(date.today(),a[1],c["numerals"]))
+    elif cmd=="date":
+        mode=a[1].lstrip("-") if len(a)>1 else c["calendar"]
+        d=date.fromisoformat(a[2]) if len(a)>2 else date.today()
+        print(show_date(d,mode,c["numerals"]))
+    elif cmd=="convert" and len(a)>2 and cal:
+        if a[1]=="ad": print(cal.ad_to_bs(date.fromisoformat(a[2])))
+        else:
+            y,m,d=map(int,a[2].split("-")); print(cal.bs_to_ad(y,m,d).isoformat())
+    elif cmd=="keyboard":
+        if len(a)==1:
+            for k,(n,e) in KEYBOARDS.items(): print(k,n,e)
+        elif a[1] in KEYBOARDS:
+            c["keyboard"]=a[1]; save(c)
+            eng=KEYBOARDS[a[1]][1]
+            r=subprocess.run(["ibus","engine",eng],capture_output=True,text=True)
+            print("Keyboard:",KEYBOARDS[a[1]][0], "applied" if r.returncode==0 else "(saved; IBus not running, applies at login)")
+        else: print("unknown keyboard"); return 1
+    elif cmd=="preview":
+        print("English:",show_date(date.today(),"ad"))
+        print("नेपाली:",show_date(date.today(),"bs"))
+        print("Dual:",show_date(date.today(),"dual"))
+        print("Font preview: नमस्ते नेपाल — क्षत्रिय ज्ञानी")
+    elif cmd=="defaults": save(dict(DEFAULTS)); print("Defaults restored")
+    else:
+        print(__doc__); print("usage: status|language en|ne|calendar ad|bs|dual|date [--ad|--bs|--dual] [YYYY-MM-DD]|convert ad|bs DATE|keyboard [us|gb|ne-trad|ne-rom]|preview|defaults"); return 1
+if __name__=="__main__": sys.exit(main(sys.argv[1:]) or 0)

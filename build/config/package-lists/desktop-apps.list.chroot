@@ -2,3 +2,6 @@
 libreoffice
 libreoffice-gtk3
 gimp
+# Nepali Full Pack: Noto Devanagari family + LibreOffice Nepali UI
+fonts-noto-core
+libreoffice-l10n-ne

@@ -1,0 +1,3 @@
+#!/bin/sh
+# XFCE genmon panel plugin command: shows BS/dual date per region.conf
+exec bishal-region date

@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Region & Language
+Name[ne]=क्षेत्र र भाषा
+Comment=Nepali/English language, keyboard, Bikram Sambat calendar
+Exec=xfce4-terminal --hold -e "bishal-region preview; bishal-region status"
+Icon=preferences-desktop-locale
+Categories=Settings;DesktopSettings;

@@ -81,3 +81,19 @@ dconf-service
 # theme in includes.chroot/usr/share/plymouth/themes/bishal-os.
 plymouth
 plymouth-themes
+# --- Nepali localization (verified Bookworm main 2026-12-21) ---
+# locales: ne_NP.UTF-8 generation. fonts-lohit-deva 187KB Devanagari
+# all editions (fonts-noto-core is 334MB installed, Full only).
+# IBus+m17n: m17n-db 1.8.0-5 ships ne-rom.mim (romanized) and
+# ne-trad.mim (traditional), verified in the .deb file list.
+locales
+fonts-lohit-deva
+ibus
+ibus-gtk3
+ibus-m17n
+m17n-db
+im-config
+hunspell-ne
+firefox-esr-l10n-ne-np
+xfce4-genmon-plugin
+python3

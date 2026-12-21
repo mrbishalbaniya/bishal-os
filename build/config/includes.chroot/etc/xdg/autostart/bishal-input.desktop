@@ -1,0 +1,5 @@
+[Desktop Entry]
+Type=Application
+Name=Bishal OS Input Method
+Exec=sh -c "ibus-daemon -drx; sleep 2; kb=$(sed -n 's/^keyboard=//p' ~/.config/bishal-os/region.conf 2>/dev/null); case $kb in ne-rom) ibus engine m17n:ne:rom;; ne-trad) ibus engine m17n:ne:trad;; gb) ibus engine xkb:gb::eng;; *) ibus engine xkb:us::eng;; esac"
+X-GNOME-Autostart-enabled=true
