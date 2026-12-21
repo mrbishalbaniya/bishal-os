@@ -8,7 +8,7 @@
 <title>Page Not Found — Bishal OS</title>
 <meta name="description" content="This Bishal OS page does not exist. Go to the homepage, documentation or download page.">
 <link rel="icon" href="/bishal-os/assets/logo.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/bishal-os/styles.css?v=20261222i"><style data-drawer>
+<link rel="stylesheet" href="/bishal-os/styles.css?v=20261222j"><style data-drawer>
 /* Side drawer menu (mobile) */
 .drawer-backdrop{position:fixed;inset:0;z-index:90;background:rgba(3,5,10,.62);
   backdrop-filter:blur(6px);opacity:0;pointer-events:none;transition:opacity .3s ease}
@@ -166,17 +166,33 @@ body.drawer-open{overflow:hidden}
   function init(){
     var host=document.querySelector(".nav-actions")||document.body;
     var wrap=document.createElement("span");wrap.className="pref-btns";
-    wrap.innerHTML='<button id="langBtn" class="pref-btn" type="button" aria-label="Language">नेपाली</button>'+
-                   '<button id="themeBtn" class="pref-btn" type="button" aria-label="Theme">Light</button>';
+    wrap.innerHTML='<button id="langBtn" data-pref-lang class="pref-btn" type="button" aria-label="Language">नेपाली</button>'+
+                   '<button id="themeBtn" data-pref-theme class="pref-btn" type="button" aria-label="Theme">Light</button>';
     if(host===document.body){wrap.classList.add("pref-fixed");document.body.appendChild(wrap);}
     else host.insertBefore(wrap,host.firstChild);
     var theme="dark",lang="en";
     try{theme=localStorage.getItem("bishal-theme")||"dark";lang=localStorage.getItem("bishal-lang")||"en";}catch(e){}
     applyTheme(theme);applyLang(lang);
-    document.getElementById("themeBtn").addEventListener("click",function(){
-      applyTheme(root.dataset.theme==="light"?"dark":"light");});
-    document.getElementById("langBtn").addEventListener("click",function(){
-      applyLang(root.lang==="ne"?"en":"ne");});
+    function bind(scope){
+      scope.querySelectorAll("[data-pref-theme]").forEach(function(b){
+        b.addEventListener("click",function(){applyTheme(root.dataset.theme==="light"?"dark":"light");sync();});});
+      scope.querySelectorAll("[data-pref-lang]").forEach(function(b){
+        b.addEventListener("click",function(){applyLang(root.lang==="ne"?"en":"ne");sync();});});
+    }
+    function sync(){
+      document.querySelectorAll("[data-pref-theme]").forEach(function(b){
+        b.textContent=(root.dataset.theme==="light"?"Dark":"Light");});
+      document.querySelectorAll("[data-pref-lang]").forEach(function(b){
+        b.textContent=(root.lang==="ne"?"EN":"\u0928\u0947\u092a\u093e\u0932\u0940");});
+    }
+    bind(document);sync();
+    var drawerFoot=document.querySelector(".drawer-foot");
+    if(drawerFoot&&!drawerFoot.querySelector(".pref-btns")){
+      var clone=wrap.cloneNode(true);clone.classList.add("pref-drawer");
+      clone.querySelectorAll("button").forEach(function(b){b.removeAttribute("id");});
+      drawerFoot.insertBefore(clone,drawerFoot.firstChild);
+      bind(clone);sync();
+    }
   }
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
 })();

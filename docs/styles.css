@@ -683,3 +683,6 @@ input[type="search"]:focus{border-color:#38bdf8;box-shadow:0 0 0 4px rgba(56,189
 .pref-btn:hover{border-color:var(--cyan)}
 .pref-fixed{position:fixed;top:14px;right:14px;z-index:80}
 @media(max-width:640px){.pref-btn{padding:6px 9px;font-size:.8rem}}
+.pref-drawer{display:flex;width:100%}
+.pref-drawer .pref-btn{flex:1;padding:12px}
+@media(max-width:1020px){.nav-actions .pref-btns{display:none}}
