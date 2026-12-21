@@ -619,3 +619,8 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:1;opac
 /* Polish 15 */
 .section{content-visibility:auto;contain-intrinsic-size:auto 600px}
 .hero,.nav-shell{content-visibility:visible}
+
+/* Polish 18 */
+.edition-card .price,.edition-card h3{letter-spacing:-.01em}
+.sha-row code{word-break:break-all}
+.step-num{box-shadow:0 8px 24px rgba(37,99,235,.35)}
