@@ -439,3 +439,35 @@ h3{letter-spacing:-.015em}
   .doc-hero{padding-top:132px}
   .doc-search input{font-size:16px} /* prevents iOS focus zoom */
 }
+
+/* Side drawer menu (mobile) */
+.drawer-backdrop{position:fixed;inset:0;z-index:90;background:rgba(3,5,10,.62);
+  backdrop-filter:blur(6px);opacity:0;pointer-events:none;transition:opacity .3s ease}
+.drawer-backdrop.show{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;z-index:100;height:100dvh;width:min(330px,88vw);
+  background:rgba(10,14,24,.97);border-left:1px solid var(--line);
+  transform:translateX(105%);transition:transform .34s cubic-bezier(.32,.72,.24,1);
+  display:flex;flex-direction:column;padding:22px 22px calc(22px + env(safe-area-inset-bottom));
+  box-shadow:-30px 0 80px rgba(0,0,0,.5)}
+.drawer.open{transform:translateX(0)}
+.drawer-head{display:flex;align-items:center;justify-content:space-between;padding-bottom:18px;
+  border-bottom:1px solid var(--line)}
+.drawer-close{width:42px;height:42px;border-radius:50%;border:1px solid var(--line);
+  background:var(--surface);color:var(--text);display:grid;place-items:center;cursor:pointer}
+.drawer-close .icon{width:19px;height:19px}
+.drawer-nav{display:flex;flex-direction:column;padding:14px 0;overflow-y:auto}
+.drawer-nav a{display:flex;align-items:center;gap:14px;text-decoration:none;color:var(--text);
+  font-size:1.06rem;font-weight:600;padding:15px 12px;border-radius:14px;min-height:54px}
+.drawer-nav a .icon{width:20px;height:20px;color:var(--cyan)}
+.drawer-nav a:active,.drawer-nav a:hover{background:var(--surface-2)}
+.drawer-nav a .chev{margin-left:auto;color:var(--muted);width:16px;height:16px}
+.drawer-foot{margin-top:auto;display:grid;gap:12px;padding-top:18px;border-top:1px solid var(--line)}
+.drawer-foot .btn{width:100%}
+body.drawer-open{overflow:hidden}
+@media (max-width:1020px){
+  html.has-drawer .site-nav{display:none}
+  .nav-toggle{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);
+    background:var(--surface);display:grid;place-content:center;gap:5px;cursor:pointer}
+  .nav-toggle span{display:block;width:18px;height:2px;border-radius:2px;background:var(--text)}
+}
+@media (prefers-reduced-motion:reduce){.drawer,.drawer-backdrop{transition:none}}

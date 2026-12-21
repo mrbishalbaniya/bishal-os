@@ -151,3 +151,55 @@
     if (list) list.innerHTML = "<li><a href=\"https://github.com/" + REPO + "/actions\" target=\"_blank\" rel=\"noopener\">View workflow runs on GitHub</a></li>";
   });
 })();
+
+/* Side drawer menu: built from the existing nav links */
+(function () {
+  var toggle = document.getElementById("navToggle");
+  var nav = document.getElementById("siteNav");
+  if (!toggle || !nav) return;
+  var icons = { Features: "i-sparkles", Editions: "i-layers", Download: "i-download",
+    Docs: "i-book", Documentation: "i-book", Status: "i-shield" };
+  var prefix = location.pathname.indexOf("/guide/") !== -1 ? "../" : "";
+  var backdrop = document.createElement("div");
+  backdrop.className = "drawer-backdrop";
+  var drawer = document.createElement("aside");
+  drawer.className = "drawer";
+  drawer.setAttribute("aria-label", "Menu");
+  var links = "";
+  nav.querySelectorAll("a").forEach(function (a) {
+    var label = a.textContent.trim();
+    links += '<a href="' + a.getAttribute("href") + '"><svg class="icon"><use href="#' +
+      (icons[label] || "i-arrow") + '"/></svg>' + label +
+      '<svg class="icon chev"><use href="#i-chev"/></svg></a>';
+  });
+  drawer.innerHTML =
+    '<div class="drawer-head"><a class="brand" href="' + prefix + 'index.html">' +
+    '<img src="' + prefix + 'assets/logo.svg" alt="" width="34" height="34"><span>Bishal OS</span>' +
+    '<span class="brand-ver">1.0</span></a>' +
+    '<button class="drawer-close" aria-label="Close menu"><svg class="icon"><use href="#i-close"/></svg></button></div>' +
+    '<nav class="drawer-nav">' + links + "</nav>" +
+    '<div class="drawer-foot">' +
+    '<a class="btn btn-primary" href="' + prefix + 'index.html#download"><svg class="icon"><use href="#i-download"/></svg>Download Bishal OS</a>' +
+    '<a class="btn btn-ghost" href="https://github.com/mrbishalbaniya/bishal-os" target="_blank" rel="noopener">' +
+    '<svg class="icon"><use href="#i-git"/></svg>GitHub</a></div>';
+  document.body.appendChild(backdrop);
+  document.body.appendChild(drawer);
+  document.documentElement.classList.add("has-drawer");
+  function setOpen(open) {
+    drawer.classList.toggle("open", open);
+    backdrop.classList.toggle("show", open);
+    document.body.classList.toggle("drawer-open", open);
+    toggle.setAttribute("aria-expanded", String(open));
+  }
+  toggle.addEventListener("click", function () {
+    setOpen(!drawer.classList.contains("open"));
+  });
+  backdrop.addEventListener("click", function () { setOpen(false); });
+  drawer.querySelector(".drawer-close").addEventListener("click", function () { setOpen(false); });
+  drawer.querySelectorAll("a").forEach(function (a) {
+    a.addEventListener("click", function () { setOpen(false); });
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") setOpen(false);
+  });
+})();
