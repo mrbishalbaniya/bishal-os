@@ -43,7 +43,7 @@ document.getElementById("boot-btn").onclick=function(){
   
   new V86({
     wasm_path:"https://cdn.jsdelivr.net/npm/v86@0.5.424/build/v86.wasm",
-    memory_size:128*1024*1024,
+    memory_size:64*1024*1024,
     vga_memory_size:8*1024*1024,
     screen_container:document.getElementById("screen"),
     bios:{url:"https://cdn.jsdelivr.net/gh/copy/v86@master/bios/seabios.bin"},
