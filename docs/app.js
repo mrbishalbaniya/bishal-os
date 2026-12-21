@@ -299,3 +299,17 @@
     }
   });
 })();
+
+/* Polish 10: toast + external icons */
+(function(){
+  var t=document.createElement('div');t.id='toast';t.setAttribute('role','status');document.body.appendChild(t);
+  var timer;window.bishalToast=function(msg){t.textContent=msg;t.classList.add('show');
+    clearTimeout(timer);timer=setTimeout(function(){t.classList.remove('show')},2200)};
+  document.addEventListener('click',function(e){
+    var b=e.target.closest('.copy-btn,[data-copy]');if(b)setTimeout(function(){bishalToast('Copied to clipboard')},50);
+  });
+  document.querySelectorAll('a[target="_blank"]').forEach(function(a){
+    if(a.querySelector('svg,img'))return;
+    a.insertAdjacentHTML('beforeend','<svg class="ext-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M7 17 17 7M9 7h8v8"/></svg>');
+  });
+})();
