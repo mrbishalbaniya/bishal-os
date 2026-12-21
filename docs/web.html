@@ -26,7 +26,7 @@ button{background:#2563eb;color:#fff;border:0;padding:10px 22px;border-radius:8p
 Sano web edition ho, full Bishal OS download page bata paucha.<br><br>
 <button id="boot-btn">Boot Mini Bishal OS</button></p>
 <link rel="preload" href="https://cdn.jsdelivr.net/npm/v86@0.5.424/build/v86.wasm" as="fetch" crossorigin>
-<link rel="prefetch" href="https://k.copy.sh/linux4.iso">
+<link rel="prefetch" href="https://cdn.jsdelivr.net/gh/copy/images@master/linux.iso">
 <script src="https://cdn.jsdelivr.net/npm/v86@0.5.424/build/libv86.js"></script>
 <script>
 document.getElementById("boot-btn").onclick=function(){
@@ -37,9 +37,9 @@ document.getElementById("boot-btn").onclick=function(){
     memory_size:128*1024*1024,
     vga_memory_size:8*1024*1024,
     screen_container:document.getElementById("screen"),
-    bios:{url:"https://raw.githubusercontent.com/copy/v86/master/bios/seabios.bin"},
-    vga_bios:{url:"https://raw.githubusercontent.com/copy/v86/master/bios/vgabios.bin"},
-    cdrom:{url:"https://k.copy.sh/linux4.iso"},
+    bios:{url:"https://cdn.jsdelivr.net/gh/copy/v86@master/bios/seabios.bin"},
+    vga_bios:{url:"https://cdn.jsdelivr.net/gh/copy/v86@master/bios/vgabios.bin"},
+    cdrom:{url:"https://cdn.jsdelivr.net/gh/copy/images@master/linux.iso"},
     autostart:true
   });
 };
