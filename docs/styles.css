@@ -629,3 +629,6 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:1;opac
 .badge,.pill{backdrop-filter:blur(8px)}
 .card-icon{transition:transform .3s}
 .spot:hover .card-icon{transform:scale(1.08) rotate(-3deg)}
+
+/* Polish 20 */
+@media (prefers-contrast:more){.muted,.lead{color:#e2e8f0}}
