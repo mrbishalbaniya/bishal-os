@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bishal OS — Sagarmatha | A Linux distribution from Nepal</title>
+<meta name="description" content="Bishal OS 1.0 Sagarmatha is a Debian 12 based Linux distribution from Kathmandu, Nepal, with a lightweight XFCE desktop, Full and Light editions, six desktop profiles and honest, evidence-based release gates.">
+<meta name="theme-color" content="#07111f">
+<link rel="canonical" href="https://mrbishalbaniya.github.io/bishal-os/">
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<link rel="manifest" href="site.webmanifest">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Bishal OS — Sagarmatha">
+<meta property="og:description" content="From Kathmandu, for everyone. A lightweight Debian-based Linux distribution with Full and Light editions.">
+<meta property="og:url" content="https://mrbishalbaniya.github.io/bishal-os/">
+<meta property="og:image" content="https://raw.githubusercontent.com/mrbishalbaniya/bishal-os/main/assets/wallpapers/sagarmatha-3d.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://raw.githubusercontent.com">
+<link rel="stylesheet" href="styles.css">
+<script>try{var t=localStorage.getItem("bishal-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Bishal OS","operatingSystem":"Linux","applicationCategory":"OperatingSystem","softwareVersion":"1.0 Sagarmatha","url":"https://mrbishalbaniya.github.io/bishal-os/","downloadUrl":"https://github.com/mrbishalbaniya/bishal-os","author":{"@type":"Person","name":"Bishal Baniya"}}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap nav-wrap">
+    <a class="brand" href="#top" aria-label="Bishal OS home">
+      <img src="assets/logo.svg" alt="" width="40" height="40">
+      <span><strong>Bishal OS</strong><small>Sagarmatha 1.0</small></span>
+    </a>
+    <button class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="siteNav" aria-label="Open menu">
+      <span></span><span></span><span></span>
+    </button>
+    <nav class="site-nav" id="siteNav" aria-label="Primary">
+      <a href="#features">Features</a>
+      <a href="#editions">Editions</a>
+      <a href="#download">Download</a>
+      <a href="#gallery">Gallery</a>
+      <a href="#status">Status</a>
+      <a href="#docs">Docs</a>
+      <a href="https://github.com/mrbishalbaniya/bishal-os" target="_blank" rel="noopener">GitHub</a>
+      <button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle light and dark theme">◐</button>
+      <a class="btn btn-primary btn-small" href="#download">Get Bishal OS</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+<section class="hero" id="top">
+  <div class="hero-bg" aria-hidden="true"></div>
+  <div class="wrap hero-grid">
+    <div class="hero-copy reveal">
+      <p class="eyebrow"><span class="pulse"></span> Debian 12 · XFCE · amd64 · From Kathmandu, Nepal</p>
+      <h1>Climb higher.<br><span class="gradient-text">Run lighter.</span></h1>
+      <p class="lead"><strong>Bishal OS 1.0 “Sagarmatha”</strong> is a Nepalese Linux distribution built for modest hardware and serious work — a clean XFCE desktop, six switchable profiles, modern icons, Himalayan wallpapers, and a development &amp; security toolset when you want one.</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#download">Download Light — 1.56 GB</a>
+        <a class="btn btn-ghost" href="https://github.com/mrbishalbaniya/bishal-os" target="_blank" rel="noopener">View source on GitHub</a>
+      </div>
+      <ul class="hero-points">
+        <li>Clean-install proven in QEMU</li>
+        <li>UEFI Light install passed</li>
+        <li>No telemetry by design</li>
+      </ul>
+      <div class="sync-card" aria-live="polite">
+        <div><span class="sync-dot" id="syncDot"></span><strong id="syncTitle">Syncing with GitHub…</strong></div>
+        <p id="syncText">Fetching the latest repository activity.</p>
+        <div class="sync-stats">
+          <span>★ <b id="statStars">—</b> stars</span>
+          <span>⑂ <b id="statForks">—</b> forks</span>
+          <span>● <b id="statIssues">—</b> open issues</span>
+          <span>Updated <b id="statUpdated">—</b></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="desktop reveal" aria-label="Preview of the Bishal OS desktop">
+      <div class="desktop-topbar">
+        <span class="desktop-brand"><img src="assets/logo.svg" alt="" width="18" height="18"> Bishal OS</span>
+        <span class="desktop-clock" id="desktopClock">Kathmandu</span>
+        <span class="desktop-icons" aria-hidden="true">Wi-Fi&nbsp;&nbsp;🔊&nbsp;&nbsp;⏻</span>
+      </div>
+      <img class="desktop-wallpaper" src="https://raw.githubusercontent.com/mrbishalbaniya/bishal-os/main/assets/wallpapers/sagarmatha-3d.jpg" alt="Sagarmatha at dawn, the Bishal OS wallpaper" loading="eager">
+      <div class="terminal" aria-hidden="true">
+        <div class="terminal-head"><span></span><span></span><span></span><em>bishal@bishal-os: ~</em></div>
+        <pre><code>$ neofetch
+OS: Bishal OS 1.0 Sagarmatha
+Base: Debian 12 Bookworm
+Desktop: XFCE
+Profile: Signature
+$ bishal-profile list
+signature  macos  windows
+gnome  kde  elementary</code></pre>
+      </div>
+      <div class="dock" aria-hidden="true">
+        <span title="Files">▦</span><span title="Firefox">◎</span><span title="Terminal">&gt;_</span><span title="Editor">✎</span><span title="Media">▶</span><span title="Settings">⚙</span>
+      </div>
+    </div>
+  </div>
+  <div class="wrap stats reveal">
+    <div><strong>1.56 GB</strong><span>Light ISO, measured</span></div>
+    <div><strong>4.60 GB</strong><span>Full Pack ISO, measured</span></div>
+    <div><strong>6</strong><span>desktop profiles</span></div>
+    <div><strong>12</strong><span>Nepal 3D wallpapers</span></div>
+    <div><strong>16</strong><span>firmware / driver packages</span></div>
+  </div>
+</section>
+
+<section class="section" id="features">
+  <div class="wrap">
+    <p class="eyebrow">Why Bishal OS</p>
+    <h2>One system. <span class="gradient-text">Every altitude.</span></h2>
+    <p class="section-lead">Inspired by the clarity of Kali and Parrot — editions, tools, documentation and downloads up front — but built around a different promise: light, personal, and honest about what is proven.</p>
+    <div class="card-grid">
+      <article class="card reveal"><div class="card-icon">🪶</div><h3>Light by default</h3><p>XFCE on a Debian 12 base, tuned for modest hardware and virtual machines. Light keeps the desktop, browser, media and installer — and drops the heavy stacks.</p></article>
+      <article class="card reveal"><div class="card-icon">🎛️</div><h3>Six desktop profiles</h3><p>Signature, macOS, Windows, GNOME, KDE and elementary layouts, switchable with <code>bishal-profile</code>. Snapshot before apply, undo when you want your old desktop back.</p></article>
+      <article class="card reveal"><div class="card-icon">✨</div><h3>Clean, modern look</h3><p>Modern flat icon packs, coordinated themes and accents, a branded boot splash, greeter and panel — Bishal OS identity from power-on to desktop.</p></article>
+      <article class="card reveal"><div class="card-icon">🏔️</div><h3>Nepal, on your desktop</h3><p>Twelve 3D wallpapers — Sagarmatha, Pokhara, Pashupatinath, Bhaktapur, Lumbini, Rara Lake, Boudhanath, Chitwan and more — shipped with the system.</p></article>
+      <article class="card reveal"><div class="card-icon">🛠️</div><h3>Dev &amp; security ready</h3><p>The Full Pack adds compilers, languages, databases and a Kali/Parrot-style security learning toolset, so one VM covers building and practising.</p></article>
+      <article class="card reveal"><div class="card-icon">🌐</div><h3>Other worlds, honestly</h3><p>Windows software through Wine, other operating systems in QEMU virtual machines, Android tooling from the command line, and Flatpak — without pretending it is magic.</p></article>
+      <article class="card reveal"><div class="card-icon">🔌</div><h3>Hardware firmware included</h3><p>Sixteen firmware and driver packages in both editions — Wi-Fi, Ethernet, GPU, audio, Bluetooth, microcode and power management, verified against the Debian indexes.</p></article>
+      <article class="card reveal"><div class="card-icon">🤖</div><h3>Local-first AI direction</h3><p>Smart adaptation designed to sense, decide, act and explain on your own machine — low-end to high-performance profiles, no telemetry, never disabling security.</p></article>
+      <article class="card reveal"><div class="card-icon">🧭</div><h3>Evidence, not hype</h3><p>Every claim carries its proof: build runs, checksums, install tests and open gates are published in the repository. What is unproven is labelled unproven.</p></article>
+    </div>
+  </div>
+</section>
+
+<section class="section section-alt" id="editions">
+  <div class="wrap">
+    <p class="eyebrow">Editions</p>
+    <h2>Choose your <span class="gradient-text">edition</span></h2>
+    <p class="section-lead">Same base, same desktop, same branding. The editions differ only in package lists — pick the weight that matches your machine and your work.</p>
+    <div class="edition-grid">
+      <article class="edition featured reveal">
+        <p class="badge">Recommended</p>
+        <h3>Light</h3>
+        <p class="edition-size">1.56 GB <span>ISO · amd64</span></p>
+        <p>Everyday desktop for low disk, low RAM and slow connections.</p>
+        <ul>
+          <li>XFCE desktop + 6 profiles</li>
+          <li>Firefox ESR, VLC, NetworkManager</li>
+          <li>Installer, firewall (ufw), firmware pack</li>
+          <li>15 GB virtual disk recommended</li>
+          <li>Clean install + login + desktop proven</li>
+        </ul>
+        <a class="btn btn-primary" href="https://github.com/mrbishalbaniya/bishal-os/actions/runs/50348420554#artifacts" target="_blank" rel="noopener">Download Light artifact</a>
+        <p class="fineprint">Build ISO run #35 · artifact expires 25 Dec 2026 · GitHub sign-in required</p>
+      </article>
+      <article class="edition reveal">
+        <p class="badge badge-soft">Everything included</p>
+        <h3>Full Pack</h3>
+        <p class="edition-size">4.60 GB <span>ISO · amd64</span></p>
+        <p>Development, security learning and compatibility in one image.</p>
+        <ul>
+          <li>Everything in Light</li>
+          <li>LibreOffice + GIMP</li>
+          <li>Compilers, languages, databases</li>
+          <li>Security learning toolset</li>
+          <li>Wine, QEMU, Flatpak, Android tooling</li>
+          <li>30 GB+ virtual disk recommended</li>
+        </ul>
+        <a class="btn btn-ghost" href="https://github.com/mrbishalbaniya/bishal-os/actions/runs/49991270715#artifacts" target="_blank" rel="noopener">Download Full artifact</a>
+        <p class="fineprint">Build ISO run #33 · check the run page for artifact availability</p>
+      </article>
+      <article class="edition reveal">
+        <p class="badge badge-soft">Experimental</p>
+        <h3>Light UEFI</h3>
+        <p class="edition-size">~2.1 GB <span>ISO · amd64 · UEFI</span></p>
+        <p>The modern-boot build: dual BIOS + UEFI image with branded splash.</p>
+        <ul>
+          <li>UEFI install passed (run #9, attempt 2)</li>
+          <li>Branded Plymouth splash, logo visible</li>
+          <li>GPT + EFI system partition installer flow</li>
+          <li>Secure Boot still untested</li>
+        </ul>
+        <a class="btn btn-ghost" href="https://github.com/mrbishalbaniya/bishal-os/actions/runs/50626394650#artifacts" target="_blank" rel="noopener">Open UEFI build run</a>
+        <p class="fineprint">For testing in a VM first — not yet a release image</p>
+      </article>
+    </div>
+
+    <div class="compare reveal" role="region" aria-label="Edition comparison" tabindex="0">
+      <table>
+        <thead><tr><th></th><th>Light</th><th>Full Pack</th></tr></thead>
+        <tbody>
+          <tr><th>ISO size (measured)</th><td>1.56 GB</td><td>4.60 GB</td></tr>
+          <tr><th>Desktop &amp; profiles</th><td>XFCE · 6 profiles</td><td>XFCE · 6 profiles</td></tr>
+          <tr><th>Office &amp; graphics</th><td>—</td><td>LibreOffice · GIMP</td></tr>
+          <tr><th>Dev &amp; security tools</th><td>—</td><td>Included</td></tr>
+          <tr><th>Wine / QEMU / Flatpak</th><td>—</td><td>Included</td></tr>
+          <tr><th>Firmware &amp; drivers</th><td>16 packages</td><td>16 packages</td></tr>
+          <tr><th>Recommended disk</th><td>15 GB</td><td>30 GB+</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="download">
+  <div class="wrap">
+    <p class="eyebrow">Download &amp; install</p>
+    <h2>From download to desktop <span class="gradient-text">in four steps</span></h2>
+    <div class="steps">
+      <article class="step reveal"><span>1</span><h3>Download the ISO</h3><p>ISOs are published as GitHub Actions artifacts — the Full ISO is larger than GitHub’s 2 GiB release-asset limit. Sign in to GitHub and download the artifact from the build run.</p></article>
+      <article class="step reveal"><span>2</span><h3>Verify the checksum</h3><p>Every artifact includes <code>SHA256SUMS</code>. Verify before you boot:</p><pre><code>sha256sum -c SHA256SUMS</code></pre>
+        <p class="fineprint">Light SHA-256</p><p class="hash"><code id="lightHash">98c39f05eb4e71be0059d5c0f38f1fdb0ac217d5c29b7256626bb84bf95ad9b2</code><button class="copy-btn" data-copy="lightHash" type="button">Copy</button></p>
+        <p class="fineprint">Full SHA-256</p><p class="hash"><code id="fullHash">b17aa38e7b8d7f8af77d7e5451c3f878ef2c2c3abc75d3e5b3c90e23d1b5fdaf</code><button class="copy-btn" data-copy="fullHash" type="button">Copy</button></p>
+      </article>
+      <article class="step reveal"><span>3</span><h3>Try it in a VM</h3><p>Create an amd64 virtual machine — 2 GB RAM minimum, 4 GB recommended — attach the ISO, and boot live. QEMU is the tested platform; VirtualBox verification is still open.</p></article>
+      <article class="step reveal"><span>4</span><h3>Install &amp; make it yours</h3><p>Run the installer from the boot menu, create your account, then pick a profile:</p><pre><code>bishal-profile apply signature
+bishal-theme list</code></pre></article>
+    </div>
+    <div class="req reveal">
+      <h3>System requirements</h3>
+      <ul>
+        <li><strong>CPU</strong> 64-bit amd64</li>
+        <li><strong>RAM</strong> 2 GB minimum · 4 GB recommended</li>
+        <li><strong>Disk</strong> 15 GB Light · 30 GB+ Full</li>
+        <li><strong>Boot</strong> BIOS (Light/Full) · UEFI experimental build</li>
+        <li><strong>Network</strong> Optional for install · needed for updates</li>
+      </ul>
+      <p class="fineprint">Bishal OS is under active development and is not yet a finished release. Test in a virtual machine before installing on real hardware, and keep backups of anything you care about.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section section-alt" id="gallery">
+  <div class="wrap">
+    <p class="eyebrow">Gallery</p>
+    <h2>Nepal, <span class="gradient-text">wallpaper-deep</span></h2>
+    <p class="section-lead">The shipped 3D wallpaper set, served straight from the GitHub repository — update the repo and this gallery follows.</p>
+    <div class="gallery" id="galleryGrid">
+      <figure class="reveal"><img loading="lazy" src="https://raw.githubusercontent.com/mrbishalbaniya/bishal-os/main/assets/wallpapers/sagarmatha-3d.jpg" alt="Sagarmatha 3D wallpaper"><figcaption>Sagarmatha</figcaption></figure>
+      <figure class="reveal"><img loading="lazy" src="https://raw.githubusercontent.com/mrbishalbaniya/bishal-os/main/assets/wallpapers/pokhara-3d.jpg" alt="Pokhara 3D wallpaper"><figcaption>Pokhara</figcaption></figure>
+      <figure class="reveal"><img loading="lazy" src="https://raw.githubusercontent.com/mrbishalbaniya/bishal-os/main/assets/wallpapers/kathmandu-night-3d.jpg" alt="Kathmandu at night 3D wallpaper"><figcaption>Kathmandu Night</figcaption></figure>
+      <figure class="reveal"><img loading="lazy" src="https://raw.githubusercontent.com/mrbishalbaniya/bishal-os/main/assets/wallpapers/boudhanath-3d.jpg" alt="Boudhanath 3D wallpaper"><figcaption>Boudhanath</figcaption></figure>
+      <figure class="reveal"><img loading="lazy" src="https://raw.githubusercontent.com/mrbishalbaniya/bishal-os/main/assets/wallpapers/rara-lake-3d.jpg" alt="Rara Lake 3D wallpaper"><figcaption>Rara Lake</figcaption></figure>
+      <figure class="reveal"><img loading="lazy" src="https://raw.githubusercontent.com/mrbishalbaniya/bishal-os/main/assets/wallpapers/everest-milkyway-3d.jpg" alt="Everest under the Milky Way wallpaper"><figcaption>Everest Milky Way</figcaption></figure>
+      <figure class="reveal"><img loading="lazy" src="https://raw.githubusercontent.com/mrbishalbaniya/bishal-os/main/assets/wallpapers/bhaktapur-3d.jpg" alt="Bhaktapur 3D wallpaper"><figcaption>Bhaktapur</figcaption></figure>
+      <figure class="reveal"><img loading="lazy" src="https://raw.githubusercontent.com/mrbishalbaniya/bishal-os/main/assets/wallpapers/lumbini-3d.jpg" alt="Lumbini 3D wallpaper"><figcaption>Lumbini</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="status">
+  <div class="wrap">
+    <p class="eyebrow">Release status</p>
+    <h2>Honest gates. <span class="gradient-text">No fake summit.</span></h2>
+    <p class="section-lead">Sagarmatha is climbed in stages. The current verdict is <strong>NOT READY</strong> as a finished release — and here is exactly why, gate by gate.</p>
+    <div class="gates">
+      <article class="gate pass reveal"><span class="gate-state">Passed</span><h3>Build</h3><p>Cloud ISO builds succeed with verified artifacts — Full run #33, Light run #35, UEFI Light builds after.</p></article>
+      <article class="gate pass reveal"><span class="gate-state">Passed</span><h3>Clean installation</h3><p>Uninterrupted installs with zero manual repair, disk-only boot, login and desktop — Full ×2, Light ×1, UEFI Light ×1.</p></article>
+      <article class="gate pass reveal"><span class="gate-state">Passed</span><h3>Branding</h3><p>Boot splash with logo, branded greeter, panel, TTY and MOTD proven by screenshot in the UEFI gate run.</p></article>
+      <article class="gate open reveal"><span class="gate-state">Unproven</span><h3>Secure Boot</h3><p>UEFI boots; Secure Boot has not been tested yet.</p></article>
+      <article class="gate open reveal"><span class="gate-state">Unproven</span><h3>VirtualBox &amp; real hardware</h3><p>QEMU is the proven platform. VirtualBox and physical laptops are still open gates.</p></article>
+      <article class="gate open reveal"><span class="gate-state">Unproven</span><h3>Security runtime</h3><p>Firewall, updates, AppArmor and credential behaviour need runtime evidence before release.</p></article>
+    </div>
+    <div class="live-panel reveal">
+      <div class="live-head">
+        <h3>Live from GitHub</h3>
+        <span class="badge badge-soft" id="liveBadge">syncing…</span>
+      </div>
+      <div class="live-grid">
+        <div>
+          <h4>Latest commits</h4>
+          <ul class="commit-list" id="commitList"><li>Loading from GitHub…</li></ul>
+        </div>
+        <div>
+          <h4>Latest workflow runs</h4>
+          <ul class="commit-list" id="runList"><li>Loading from GitHub…</li></ul>
+        </div>
+      </div>
+      <p class="fineprint">This panel reads the public GitHub API in your browser, so it always shows the repository as it is right now — no manual website updates needed.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section section-alt" id="docs">
+  <div class="wrap">
+    <p class="eyebrow">Documentation &amp; community</p>
+    <h2>Everything is <span class="gradient-text">in the open</span></h2>
+    <div class="card-grid docs-grid">
+      <a class="card link-card reveal" href="https://github.com/mrbishalbaniya/bishal-os/blob/main/docs/INSTALL-GUIDE.md" target="_blank" rel="noopener"><h3>Install guide →</h3><p>Step-by-step installation and first boot.</p></a>
+      <a class="card link-card reveal" href="https://github.com/mrbishalbaniya/bishal-os/blob/main/docs/EDITIONS.md" target="_blank" rel="noopener"><h3>Editions →</h3><p>Full Pack vs Light, package by package.</p></a>
+      <a class="card link-card reveal" href="https://github.com/mrbishalbaniya/bishal-os/blob/main/docs/TOOLS.md" target="_blank" rel="noopener"><h3>Tools →</h3><p>The development and security toolset.</p></a>
+      <a class="card link-card reveal" href="https://github.com/mrbishalbaniya/bishal-os/blob/main/docs/THEMES.md" target="_blank" rel="noopener"><h3>Themes &amp; profiles →</h3><p>Profiles, themes, accents and icons.</p></a>
+      <a class="card link-card reveal" href="https://github.com/mrbishalbaniya/bishal-os/tree/main/docs/engineering" target="_blank" rel="noopener"><h3>Engineering record →</h3><p>Release status, bug tracker and design docs.</p></a>
+      <a class="card link-card reveal" href="https://github.com/mrbishalbaniya/bishal-os/issues" target="_blank" rel="noopener"><h3>Issues →</h3><p>Report bugs and follow the open gates.</p></a>
+    </div>
+
+    <div class="faq reveal">
+      <h3>Frequently asked</h3>
+      <details><summary>Is Bishal OS free?</summary><p>Yes. Bishal OS is a free, open-source project built on Debian. The source, build configuration and documentation are public on GitHub.</p></details>
+      <details><summary>Light or Full Pack — which should I download?</summary><p>Start with Light. It is the everyday desktop at 1.56 GB. Choose Full Pack when you want LibreOffice, GIMP, development tools, the security learning set and Wine/QEMU/Flatpak in one image.</p></details>
+      <details><summary>Why is the download on GitHub Actions, not a direct link?</summary><p>The Full ISO is 4.60 GB, larger than GitHub’s 2 GiB release-asset limit, so ISOs are published as build artifacts. Artifacts expire, so always take the newest successful run and verify the SHA-256.</p></details>
+      <details><summary>Can I install it on my real laptop?</summary><p>Not yet as a daily driver. The verdict is NOT READY: Secure Boot, VirtualBox and physical hardware are unproven. Test in a virtual machine first.</p></details>
+      <details><summary>How does this website stay in sync with GitHub?</summary><p>The site lives in the repository’s <code>docs/</code> folder and is published by GitHub Pages from the <code>main</code> branch — every push redeploys it. The live panels also read the GitHub API directly in your browser.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="cta">
+  <div class="wrap cta-inner reveal">
+    <img src="assets/logo.svg" alt="" width="64" height="64">
+    <h2>From Kathmandu, for everyone.</h2>
+    <p>Download the Light edition, boot it in a VM, and watch a Nepalese distribution climb — one verified gate at a time.</p>
+    <div class="hero-actions center">
+      <a class="btn btn-primary" href="#download">Download Bishal OS</a>
+      <a class="btn btn-ghost" href="https://github.com/mrbishalbaniya/bishal-os" target="_blank" rel="noopener">Star it on GitHub</a>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-grid">
+    <div>
+      <a class="brand" href="#top"><img src="assets/logo.svg" alt="" width="36" height="36"><span><strong>Bishal OS</strong><small>Sagarmatha 1.0</small></span></a>
+      <p>A Debian-based Linux distribution by Bishal Baniya, Kathmandu, Nepal. Built in the open, verified gate by gate.</p>
+    </div>
+    <nav aria-label="Footer">
+      <h3>Project</h3>
+      <a href="#features">Features</a><a href="#editions">Editions</a><a href="#download">Download</a><a href="#status">Release status</a>
+    </nav>
+    <nav aria-label="Resources">
+      <h3>Resources</h3>
+      <a href="https://github.com/mrbishalbaniya/bishal-os" target="_blank" rel="noopener">GitHub repository</a>
+      <a href="https://github.com/mrbishalbaniya/bishal-os/actions" target="_blank" rel="noopener">Build runs</a>
+      <a href="https://github.com/mrbishalbaniya/bishal-os/issues" target="_blank" rel="noopener">Issues</a>
+      <a href="https://github.com/mrbishalbaniya" target="_blank" rel="noopener">Author</a>
+    </nav>
+  </div>
+  <div class="wrap footer-base">
+    <span>© <span id="year">2026</span> Bishal Baniya · Bishal OS</span>
+    <span>Debian is a trademark of Software in the Public Interest, Inc. Bishal OS is an independent project, not affiliated with Debian, Kali Linux or Parrot OS.</span>
+  </div>
+</footer>
+<script src="app.js" defer></script>
+</body>
+</html>

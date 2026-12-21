@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://mrbishalbaniya.github.io/bishal-os/sitemap.xml
