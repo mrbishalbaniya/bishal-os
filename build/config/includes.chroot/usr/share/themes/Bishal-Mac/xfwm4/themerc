@@ -1,0 +1,11 @@
+# Bishal-Mac xfwm4 theme (original): light titlebar, traffic-light buttons
+active_text_color=#3c3c3c
+inactive_text_color=#9a9a9a
+title_shadow_active=false
+title_shadow_inactive=false
+title_vertical_offset_active=0
+title_vertical_offset_inactive=0
+button_offset=6
+button_spacing=2
+show_app_icon=false
+full_width_title=true

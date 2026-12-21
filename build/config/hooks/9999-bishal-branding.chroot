@@ -25487,7 +25487,7 @@ if [ -d /etc/lightdm ]; then
 background=/usr/share/backgrounds/bishal-os.jpg
 user-background=false
 theme-name=Materia-dark
-icon-theme-name=elementary-xfce
+icon-theme-name=Numix-Circle
 font-name=Inter 10
 default-user-image=/usr/share/pixmaps/bishal-os.svg
 indicators=~host;~spacer;~clock;~spacer;~session;~a11y;~power
@@ -25603,6 +25603,7 @@ systemctl enable bishal-firstboot.service >/dev/null 2>&1 || {
 chmod +x /usr/local/bin/bishal-theme || true
 chmod +x /usr/local/bin/bishal-profile || true
 chmod +x /usr/local/bin/bishal-ai || true
+chmod +x /usr/local/bin/bishal-icons || true
 chown -R bishal:bishal /home/bishal
 echo "Bishal OS branding hook done."
 

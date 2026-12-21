@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080" role="img" aria-label="Bishal OS macOS-inspired abstract wallpaper (original)">
+<defs>
+<linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#5e9bff"/><stop offset=".35" stop-color="#8f7bff"/>
+<stop offset=".65" stop-color="#e07bb8"/><stop offset="1" stop-color="#ff9e64"/>
+</linearGradient>
+<radialGradient id="glow" cx=".78" cy=".18" r=".55">
+<stop offset="0" stop-color="#ffffff" stop-opacity=".55"/>
+<stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+</radialGradient>
+</defs>
+<rect width="1920" height="1080" fill="url(#g)"/>
+<rect width="1920" height="1080" fill="url(#glow)"/>
+<path d="M0 760 C360 620 620 860 980 730 C1340 600 1580 800 1920 680 L1920 1080 L0 1080 Z" fill="#4a5fd9" opacity=".38"/>
+<path d="M0 880 C420 760 760 980 1140 860 C1480 755 1700 920 1920 840 L1920 1080 L0 1080 Z" fill="#2e3a8f" opacity=".42"/>
+</svg>

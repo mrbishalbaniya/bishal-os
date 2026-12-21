@@ -32,7 +32,11 @@ def main():
             else:
                 p.write_text(f'#!/bin/sh\necho "xfconf-query $@" >> {log}\n')
             p.chmod(0o755)
+        apps = pathlib.Path(td) / "applications"; apps.mkdir()
+        for app in ("firefox-esr", "thunar", "xfce4-terminal"):
+            (apps / f"{app}.desktop").write_text("[Desktop Entry]\nType=Application\n")
         env = dict(os.environ, HOME=str(home), BISHAL_PROFILES_DIR=str(PROFILES),
+                   BISHAL_APPLICATIONS_DIR=str(apps),
                    PATH=f"{stub}:{os.environ['PATH']}")
         env.pop("DISPLAY", None)
 
@@ -82,6 +86,62 @@ def main():
         check("macos button layout left",
               "close,minimize,maximize:" in log.read_text())
         check("macos plank zoom", "zoom-enabled true" in log.read_text())
+        calls = log.read_text()
+        check("macos wallpaper all connectors",
+              "monitorVirtual1/workspace0/last-image" in calls
+              and "macos-light.svg" in calls)
+        check("macos whisker title hidden",
+              "show-button-title -n -t bool -s false" in calls)
+        check("macos panel size 30", "panel-1/size -n -t uint -s 30" in calls)
+        check("macos dock always visible 64",
+              "hide-mode 'none'" in calls and "icon-size 64" in calls)
+        check("macos xfwm layout codes CHM|",
+              "xfwm4 -p /general/button_layout -n -t string -s CHM|" in calls)
+        check("macos xfwm traffic-light theme",
+              "xfwm4 -p /general/theme -n -t string -s Bishal-Mac" in calls)
+        check("macos no tasklist plugin-ids",
+              "plugin-ids -n -t int -s 1 -t int -s 3" in calls)
+        check("macos clock single-line format",
+              "digital-format" in calls and "%a %d %b" in calls)
+        check("macos desktop icons hidden",
+              "desktop-icons/style -n -t int -s 0" in calls)
+        check("macos plank theme/offset/zoom-percent",
+              "theme 'Bishal-Mac'" in calls and "offset 10" in calls
+              and "zoom-percent 160" in calls)
+        wrc = (home / ".config/xfce4/panel/whiskermenu-1.rc").read_text()
+        check("macos whisker rc title hidden", "show-button-title=false" in wrc)
+        check("macos panel bg style solid",
+              "background-style -n -t uint -s 1" in calls)
+        ini = (home / ".config/gtk-3.0/settings.ini").read_text()
+        check("macos light gtk+adwaita",
+              "gtk-theme-name=Materia-light" in ini
+              and "gtk-application-prefer-dark-theme=0" in ini)
+        css = (home / ".config/gtk-3.0/gtk.css").read_text()
+        check("macos light panel css", ".xfce4-panel" in css and "#f6f6f6" in css)
+        trc = (home / ".config/xfce4/terminal/terminalrc").read_text()
+        check("macos light terminal", "ColorBackground=#ffffff" in trc)
+        check("macos translucent panel css", "alpha(#f6f6f6, 0.85)" in css)
+        launchers = sorted((home / ".config/plank/dock1/launchers").glob("*.dockitem"))
+        check("macos plank launchers seeded from real .desktop files",
+              len(launchers) == 3
+              and "firefox-esr.desktop" in launchers[0].read_text(),
+              str(launchers))
+        xfwm = ROOT / "build/config/includes.chroot/usr/share/themes/Bishal-Mac/xfwm4"
+        check("Bishal-Mac xfwm theme traffic lights present",
+              all((xfwm / f"{b}-{s}.xpm").exists()
+                  for b in ("close", "hide", "maximize")
+                  for s in ("active", "inactive", "prelight", "pressed"))
+              and "#ff5f57" in (xfwm / "close-active.xpm").read_text()
+              and "#febc2e" in (xfwm / "hide-active.xpm").read_text()
+              and "#28c840" in (xfwm / "maximize-active.xpm").read_text())
+        plank_theme = (ROOT / "build/config/includes.chroot/usr/share/plank"
+                       "/themes/Bishal-Mac/dock.theme").read_text()
+        check("Bishal-Mac plank theme light translucent",
+              "FillStartColor=246;;246;;246;;185" in plank_theme)
+        wall = (ROOT / "build/config/includes.chroot/usr/share/backgrounds"
+                "/bishal-os/macos-light.svg").read_text()
+        check("macos wallpaper no white bottom band",
+              "#e8f2ff" not in wall and "#5e9bff" in wall)
 
     print(f"\n{6 - len(failures) if False else ''}{'ALL PASS' if not failures else 'FAILURES: ' + ', '.join(failures)}")
     return 1 if failures else 0

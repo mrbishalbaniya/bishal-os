@@ -1,0 +1,180 @@
+#!/bin/sh
+# Bishal OS icon pack manager: clean modern icon themes, free + pinned.
+# Usage:
+#   bishal-icons list
+#   bishal-icons install <pack>     download (checksum-verified) + install
+#   bishal-icons apply <pack>       install if needed, then set as icon theme
+#   bishal-icons remove <pack>
+#   bishal-icons current
+#   bishal-icons --dry-run install <pack>
+#
+# Shipped default (every edition, from Debian Bookworm): Numix-Circle /
+# Numix-Circle-Light (numix-icon-theme-circle). Papirus ships in Full.
+# The packs below are not in Bookworm, so they are fetched from their
+# official upstream GitHub at a pinned tag/commit and the download is
+# refused unless its SHA-256 matches the value recorded here
+# (verified 2026-12-21, see docs/ICONS.md). All packs are GPL-3.0.
+# Installs per-user into ~/.local/share/icons (no root needed);
+# BISHAL_ICONS_DEST overrides the destination (used by tests/builds).
+set -eu
+
+DRY=0
+[ "${1:-}" = "--dry-run" ] && { DRY=1; shift; }
+CMD="${1:-list}"
+DEST="${BISHAL_ICONS_DEST:-$HOME/.local/share/icons}"
+CACHE="${BISHAL_ICONS_CACHE:-$HOME/.cache/bishal-icons}"
+
+# pack catalogue: name|version|url|sha256|theme-dirs (space separated)|kind
+# kind: vinceliuice = upstream install.sh -d DEST (run only after the
+# checksum passes); candy = plain theme dirs copied as-is.
+catalogue() {
+cat <<'EOF'
+tela|2026-07-07|https://codeload.github.com/vinceliuice/Tela-icon-theme/tar.gz/refs/tags/2026-07-07|6b8c28f637067a15551459ab90e6720c5aba1215b777b6f1f506fea188a1ddf9|Tela Tela-dark Tela-light|vinceliuice
+fluent|2026-07-27|https://codeload.github.com/vinceliuice/Fluent-icon-theme/tar.gz/refs/tags/2026-07-27|24a8aca29a5b652a0e60ff8e5f12b86fe4b9c4c969565fad7c3fa7c1742b3631|Fluent Fluent-dark Fluent-light|vinceliuice
+whitesur|2026-09-10|https://codeload.github.com/vinceliuice/WhiteSur-icon-theme/tar.gz/refs/tags/2026-09-10|406c9cd59705583f1754b0eaca96cc48bafda042b88ef143f16d8ae1820ecd95|WhiteSur WhiteSur-dark WhiteSur-light|vinceliuice
+colloid|2026-08-10|https://codeload.github.com/vinceliuice/Colloid-icon-theme/tar.gz/refs/tags/2026-08-10|367c3ce3ab85721e41ca9aa4fccd1761ec236d1b8cd7daf65f5e9ec88c1a8a15|Colloid Colloid-Dark Colloid-Light|vinceliuice
+candy|750fe2ca7909a721179ec34336042b15808d8ab9|https://codeload.github.com/eliverlara/candy-icons/tar.gz/750fe2ca7909a721179ec34336042b15808d8ab9|3d938b9ed524ca33ecb6448bb57c07db8c1ec99239c61eae228252b74a3e5e03|candy-icons|candy
+EOF
+}
+
+# Preferred theme dir per pack for `apply` (dark-panel friendly first).
+apply_theme() {
+    case "$1" in
+        tela) echo "Tela-dark" ;;
+        fluent) echo "Fluent-dark" ;;
+        whitesur) echo "WhiteSur" ;;
+        colloid) echo "Colloid-Dark" ;;
+        candy) echo "candy-icons" ;;
+        numix-circle) echo "Numix-Circle" ;;
+        papirus) echo "Papirus-Dark" ;;
+        *) echo "" ;;
+    esac
+}
+
+lookup() { catalogue | awk -F'|' -v p="$1" '$1==p {print; exit}'; }
+
+have_icons() {
+    [ -d "/usr/share/icons/$1" ] || [ -d "$HOME/.icons/$1" ] \
+        || [ -d "$HOME/.local/share/icons/$1" ] || [ -d "$DEST/$1" ]
+}
+
+set_icon_theme() { # theme-name
+    if [ "$DRY" = 1 ]; then echo "DRY: set icon theme $1"; return; fi
+    if command -v xfconf-query >/dev/null 2>&1; then
+        xfconf-query -c xsettings -p /Net/IconThemeName -n -t string -s "$1" 2>/dev/null \
+            || xfconf-query -c xsettings -p /Net/IconThemeName -s "$1"
+    fi
+    dir="$HOME/.config/gtk-3.0"; mkdir -p "$dir"
+    if [ -f "$dir/settings.ini" ] && grep -q '^gtk-icon-theme-name=' "$dir/settings.ini"; then
+        sed -i "s/^gtk-icon-theme-name=.*/gtk-icon-theme-name=$1/" "$dir/settings.ini"
+    else
+        printf '[Settings]\ngtk-icon-theme-name=%s\n' "$1" >> "$dir/settings.ini"
+    fi
+    echo "Icon theme: $1 (restart apps / re-login if some icons lag)"
+}
+
+install_pack() { # pack
+    pack="$1"
+    case "$pack" in
+        numix-circle|papirus)
+            pkg="numix-icon-theme-circle"; [ "$pack" = papirus ] && pkg="papirus-icon-theme"
+            if have_icons "$(apply_theme "$pack")"; then
+                echo "$pack already installed (Debian package $pkg)."
+            elif [ "$DRY" = 1 ]; then
+                echo "DRY: sudo apt install $pkg"
+            else
+                echo "$pack ships via Debian: sudo apt install $pkg"
+                sudo apt-get install -y "$pkg"
+            fi
+            return ;;
+    esac
+    row="$(lookup "$pack")"
+    [ -n "$row" ] || { echo "unknown pack: $pack (try: bishal-icons list)" >&2; exit 2; }
+    version="$(echo "$row" | cut -d'|' -f2)"
+    url="$(echo "$row" | cut -d'|' -f3)"
+    sha="$(echo "$row" | cut -d'|' -f4)"
+    kind="$(echo "$row" | cut -d'|' -f6)"
+    if [ "$DRY" = 1 ]; then
+        echo "DRY: download $url"
+        echo "DRY: verify sha256 $sha"
+        echo "DRY: install $pack $version -> $DEST"
+        return
+    fi
+    mkdir -p "$CACHE" "$DEST"
+    tarball="$CACHE/$pack-$version.tar.gz"
+    if [ ! -f "$tarball" ] || ! echo "$sha  $tarball" | sha256sum -c - >/dev/null 2>&1; then
+        echo "Downloading $pack $version ..."
+        tmp="$tarball.part"
+        if command -v curl >/dev/null 2>&1; then
+            curl -fL --retry 2 -o "$tmp" "$url"
+        else
+            wget -O "$tmp" "$url"
+        fi
+        mv "$tmp" "$tarball"
+    fi
+    # Hard gate: never extract or run anything from an unverified file.
+    echo "$sha  $tarball" | sha256sum -c - >/dev/null || {
+        echo "ERROR: checksum mismatch for $pack, refusing to install." >&2
+        rm -f "$tarball"; exit 1; }
+    echo "Checksum OK: $pack $version"
+    work="$(mktemp -d)"
+    trap 'rm -rf "$work"' EXIT INT TERM
+    tar xzf "$tarball" -C "$work" --strip-components=1
+    case "$kind" in
+        vinceliuice)
+            (cd "$work" && ./install.sh -d "$DEST" >/dev/null) ;;
+        candy)
+            mkdir -p "$DEST/candy-icons"
+            cp -a "$work/apps" "$work/devices" "$work/mimetypes" \
+                  "$work/places" "$work/preferences" "$work/status" \
+                  "$work/index.theme" "$DEST/candy-icons/" ;;
+    esac
+    rm -rf "$work"; trap - EXIT INT TERM
+    command -v gtk-update-icon-cache >/dev/null 2>&1 && \
+        for d in $(echo "$row" | cut -d'|' -f5); do
+            gtk-update-icon-cache -q -f "$DEST/$d" 2>/dev/null || true
+        done
+    echo "Installed $pack $version -> $DEST"
+}
+
+case "$CMD" in
+    list)
+        echo "Shipped default : numix-circle (Numix-Circle / -Light, every edition)"
+        echo "Shipped in Full : papirus (Papirus / -Dark / -Light)"
+        echo "Downloadable (GPL-3.0, pinned + checksum-verified):"
+        catalogue | while IFS='|' read -r name version _url _sha dirs _kind; do
+            state="not installed"
+            for d in $dirs; do have_icons "$d" && state="installed" && break; done
+            printf '  %-10s %-12s %s (%s)\n' "$name" "$version" "$dirs" "$state"
+        done
+        echo "Usage: bishal-icons install|apply|remove <pack>"
+        ;;
+    install)
+        [ $# -ge 2 ] || { echo "Usage: $0 install <pack>" >&2; exit 2; }
+        install_pack "$2" ;;
+    apply)
+        [ $# -ge 2 ] || { echo "Usage: $0 apply <pack>" >&2; exit 2; }
+        theme="$(apply_theme "$2")"
+        [ -n "$theme" ] || { echo "unknown pack: $2 (try: bishal-icons list)" >&2; exit 2; }
+        have_icons "$theme" || install_pack "$2"
+        set_icon_theme "$theme" ;;
+    remove)
+        [ $# -ge 2 ] || { echo "Usage: $0 remove <pack>" >&2; exit 2; }
+        row="$(lookup "$2")"
+        [ -n "$row" ] || { echo "only downloadable packs can be removed here: $2" >&2; exit 2; }
+        for d in $(echo "$row" | cut -d'|' -f5); do
+            # Only ever delete inside our own destination dir.
+            case "$DEST/$d" in "$DEST"/*) rm -rf "${DEST:?}/$d" ;; esac
+        done
+        # Fluent also leaves hidden base dirs behind.
+        [ "$2" = fluent ] && rm -rf "$DEST/.Fluent-base" "$DEST/.Fluent-dark-base" "$DEST/.Fluent-light-base"
+        echo "Removed $2 from $DEST (default Numix-Circle untouched)" ;;
+    current)
+        if command -v xfconf-query >/dev/null 2>&1; then
+            xfconf-query -c xsettings -p /Net/IconThemeName 2>/dev/null || echo "unknown"
+        else
+            grep -h '^gtk-icon-theme-name=' "$HOME/.config/gtk-3.0/settings.ini" 2>/dev/null \
+                | cut -d= -f2 || echo "unknown"
+        fi ;;
+    *) echo "Usage: $0 list|install <pack>|apply <pack>|remove <pack>|current" >&2; exit 2 ;;
+esac

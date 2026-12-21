@@ -34,8 +34,13 @@ Considered and rejected: `yaru-theme-gtk` (28 MB, Ubuntu branding),
 
 | Package | Version | Installed | Edition |
 |---|---|---|---|
+| `numix-icon-theme-circle` | 22.11.05-1 | 21 MB | **Default, every edition** — Numix-Circle / -Light, clean modern flat circles (2026-12-21) |
 | `papirus-icon-theme` | 20230104-2 | 202 MB | Full/core only (`theme.list.chroot`) — Papirus / Papirus-Dark / Papirus-Light, the professional flat set |
-| `elementary-xfce-icon-theme` | 0.17-1 | 16 MB | Every edition (core list, now explicit) — Light's icon set and the safe fallback |
+| `elementary-xfce-icon-theme` | 0.17-1 | 16 MB | Every edition — last-resort fallback only (old look, no longer default) |
+
+Modern downloadable packs (Tela, Fluent, WhiteSur, Colloid, Candy —
+not in Bookworm, GPL-3.0, pinned + checksum-verified) via
+`bishal-icons`; full comparison in [ICONS.md](ICONS.md).
 
 Considered and rejected: `faenza-icon-theme` (89 MB, old),
 `numix-icon-theme` (48 MB, less complete than Papirus),

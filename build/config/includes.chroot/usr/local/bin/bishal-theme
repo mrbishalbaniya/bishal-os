@@ -6,8 +6,8 @@
 #   bishal-theme accent blue|violet|teal|orange|none
 #   bishal-theme menu          (interactive, for the desktop launcher)
 #   bishal-theme --dry-run dark
-# Works per-user, no root. Missing icon themes fall back safely
-# (Papirus ships in Full/core; Light keeps elementary-xfce).
+# Works per-user, no root. Default icons: Numix-Circle (clean modern,
+# every edition); Papirus in Full; downloadable packs via bishal-icons.
 set -eu
 
 DRY=0
@@ -19,11 +19,12 @@ run() {
 }
 
 have_theme() { [ -d "/usr/share/themes/$1" ] || [ -d "$HOME/.themes/$1" ]; }
-have_icons() { [ -d "/usr/share/icons/$1" ] || [ -d "$HOME/.icons/$1" ]; }
+have_icons() { [ -d "/usr/share/icons/$1" ] || [ -d "$HOME/.icons/$1" ] || [ -d "$HOME/.local/share/icons/$1" ]; }
 
 pick_icons() {
-    # $1 = preferred, $2 = fallback
-    if have_icons "$1"; then echo "$1"; else echo "$2"; fi
+    # first installed of the arguments wins; last is the safe fallback
+    for i in "$@"; do have_icons "$i" && { echo "$i"; return; }; done
+    echo "$1"
 }
 
 set_xfconf() { # channel property value
@@ -121,23 +122,27 @@ case "$CMD" in
         echo "Profiles: dark (Materia-dark) | light (Materia-light) |"
         echo "          arc-dark | arc-light | greybird"
         echo "Accents : accent blue|violet|teal|orange|none"
-        echo "Icons   : Papirus when installed (Full), else elementary-xfce"
+        echo "Icons   : Numix-Circle default; bishal-icons list for modern packs"
         ;;
     dark)
-        apply_profile "Materia-dark" "$(pick_icons Papirus-Dark elementary-xfce)" \
+        apply_profile "Materia-dark" "$(pick_icons Numix-Circle Papirus-Dark elementary-xfce)" \
             "Materia-dark" 1 "Bishal Dark" "#d7dae0" "#141a2e" "$DARK_PALETTE" "#f08c00" ;;
     light)
-        apply_profile "Materia-light" "$(pick_icons Papirus elementary-xfce)" \
+        apply_profile "Materia-light" "$(pick_icons Numix-Circle-Light Papirus elementary-xfce)" \
             "Materia-light" 0 "Bishal Light" "#232b4d" "#f5f7ff" "$LIGHT_PALETTE" "#3b5bdb" ;;
     arc-dark)
-        apply_profile "Arc-Dark" "$(pick_icons Papirus-Dark elementary-xfce)" \
+        apply_profile "Arc-Dark" "$(pick_icons Numix-Circle Papirus-Dark elementary-xfce)" \
             "Arc-Dark" 1 "Bishal Dark" "#d7dae0" "#141a2e" "$DARK_PALETTE" "#f08c00" ;;
     arc-light)
-        apply_profile "Arc" "$(pick_icons Papirus elementary-xfce)" \
+        apply_profile "Arc" "$(pick_icons Numix-Circle-Light Papirus elementary-xfce)" \
             "Arc" 0 "Bishal Light" "#232b4d" "#f5f7ff" "$LIGHT_PALETTE" "#3b5bdb" ;;
     greybird)
-        apply_profile "Greybird" "elementary-xfce" \
+        apply_profile "Greybird" "$(pick_icons Numix-Circle-Light elementary-xfce)" \
             "Greybird" 0 "Bishal Light" "#232b4d" "#f5f7ff" "$LIGHT_PALETTE" "#3b5bdb" ;;
+    icons)
+        [ $# -ge 2 ] || { echo "Usage: $0 icons <pack> (see bishal-icons list)" >&2; exit 2; }
+        if [ "$DRY" = 1 ]; then echo "DRY: bishal-icons apply $2";
+        else exec bishal-icons apply "$2"; fi ;;
     accent)
         [ $# -ge 2 ] || { echo "Usage: $0 accent blue|violet|teal|orange|none" >&2; exit 2; }
         accent_css "$2" ;;
@@ -152,5 +157,5 @@ case "$CMD" in
             4) "$0" arc-light ;; 5) "$0" greybird ;;
             *) echo "Cancelled." ;;
         esac ;;
-    *) echo "Usage: $0 list|dark|light|arc-dark|arc-light|greybird|accent <color>|menu" >&2; exit 2 ;;
+    *) echo "Usage: $0 list|dark|light|arc-dark|arc-light|greybird|icons <pack>|accent <color>|menu" >&2; exit 2 ;;
 esac

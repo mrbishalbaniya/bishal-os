@@ -25,7 +25,21 @@ token() { # file key -> value (empty if absent)
     sed -n "s/^$2=//p" "$1" | head -n 1
 }
 
-have_icons() { [ -d "/usr/share/icons/$1" ] || [ -d "$HOME/.icons/$1" ]; }
+have_icons() { [ -d "/usr/share/icons/$1" ] || [ -d "$HOME/.icons/$1" ] || [ -d "$HOME/.local/share/icons/$1" ]; }
+
+# GTK decoration layout (close,minimize,maximize:) -> xfwm4 codes
+# (C=close H=hide/minimize M=maximize O=menu S=shade T=stick |=title).
+# Setting the GTK string on xfwm4 silently left buttons on the right.
+xfwm_layout() {
+    echo "$1" | awk -F: '{ left=$1; right=$2;
+        gsub(/close/,"C",left); gsub(/minimize/,"H",left);
+        gsub(/maximize/,"M",left); gsub(/menu/,"O",left);
+        gsub(/shade/,"S",left); gsub(/stick/,"T",left); gsub(/,/,"",left);
+        gsub(/close/,"C",right); gsub(/minimize/,"H",right);
+        gsub(/maximize/,"M",right); gsub(/menu/,"O",right);
+        gsub(/shade/,"S",right); gsub(/stick/,"T",right); gsub(/,/,"",right);
+        printf "%s|%s", left, right }'
+}
 
 set_xfconf() { # channel property type value
     if command -v xfconf-query >/dev/null 2>&1; then
@@ -96,7 +110,8 @@ apply_profile() {
     [ -f "$file" ] || { echo "unknown profile: $name (try: bishal-profile list)" >&2; exit 2; }
     label=$(token "$file" label); gtk=$(token "$file" gtk)
     icons=$(token "$file" icons); fb=$(token "$file" icons_fallback)
-    have_icons "$icons" || { echo "note: icons '$icons' absent, using '$fb'"; icons="$fb"; }
+    have_icons "$icons" || { echo "note: icons '$icons' absent (bishal-icons install), using '$fb'"; icons="$fb"; }
+    have_icons "$icons" || icons="elementary-xfce"
     xfwm=$(token "$file" xfwm); dark=$(token "$file" dark)
     accent=$(token "$file" accent); font=$(token "$file" font)
     mono=$(token "$file" mono); cursor=$(token "$file" cursor)
@@ -113,23 +128,61 @@ apply_profile() {
     set_xfconf xsettings /Gtk/CursorThemeSize int "$csize"
     set_xfconf xsettings /Gtk/DecorationLayout string "$layout"
     set_xfconf xfwm4 /general/theme string "$xfwm"
-    set_xfconf xfwm4 /general/button_layout string "$layout"
+    set_xfconf xfwm4 /general/button_layout string "$(xfwm_layout "$layout")"
+    tfont=$(token "$file" title_font)
+    [ -n "$tfont" ] && set_xfconf xfwm4 /general/title_font string "$tfont"
+    dicons=$(token "$file" desktop_icons)
+    [ -n "$dicons" ] && set_xfconf xfce4-desktop /desktop-icons/style int "$dicons"
     # Panel position on the existing panel-1 (plugins preserved).
     # p codes: 2 = top-center, 8 = bottom-center (xfce4-panel enum).
     # Whisker start button stays Bishal-branded in every profile
     # (run #7 showed XFCE mouse + no title).
     set_xfconf xfce4-panel /plugins/plugin-1/button-icon string "/usr/share/pixmaps/bishal-os.png"
     set_xfconf xfce4-panel /plugins/plugin-1/button-title string "Bishal OS"
-    set_xfconf xfce4-panel /plugins/plugin-1/show-button-title bool true
+    wt=$(token "$file" whisker_title); [ "$wt" = 0 ] && wt=false || wt=true
+    set_xfconf xfce4-panel /plugins/plugin-1/show-button-title bool "$wt"
+    # Whisker also reads its rc file; xfconf alone left the title
+    # showing in run9, so keep both in sync.
+    if [ "$DRY" = 0 ]; then
+        wrc="$HOME/.config/xfce4/panel/whiskermenu-1.rc"
+        mkdir -p "$(dirname "$wrc")"
+        if [ -f "$wrc" ]; then
+            sed -i "s/^show-button-title=.*/show-button-title=$wt/" "$wrc"
+            grep -q '^show-button-title=' "$wrc" || echo "show-button-title=$wt" >> "$wrc"
+        else
+            printf 'button-icon=/usr/share/pixmaps/bishal-os.png\nbutton-title=Bishal OS\nshow-button-title=%s\n' "$wt" > "$wrc"
+        fi
+    fi
+    pplugins=$(token "$file" panel_plugins)
+    if [ -n "$pplugins" ] && command -v xfconf-query >/dev/null 2>&1; then
+        # plugin-ids is an int array: one -t/-s pair per id
+        set --; oldifs=$IFS; IFS=,
+        for id in $pplugins; do set -- "$@" -t int -s "$id"; done
+        IFS=$oldifs
+        run xfconf-query -c xfce4-panel -p /panels/panel-1/plugin-ids -n "$@" 2>/dev/null \
+            || run xfconf-query -c xfce4-panel -p /panels/panel-1/plugin-ids "$@" || true
+    fi
+    cfmt=$(token "$file" clock_format)
+    [ -n "$cfmt" ] && set_xfconf xfce4-panel /plugins/plugin-5/digital-format string "$cfmt"
+    psz=$(token "$file" panel_size)
+    [ -n "$psz" ] && set_xfconf xfce4-panel /panels/panel-1/size uint "$psz"
     case "$panel" in
         top)    set_xfconf xfce4-panel /panels/panel-1/position string "p=2;x=0;y=0" ;;
         bottom) set_xfconf xfce4-panel /panels/panel-1/position string "p=8;x=0;y=0" ;;
         *) echo "note: panel=$panel left unchanged" ;;
     esac
-    if [ -n "$wallpaper" ] && [ -f "$wallpaper" ]; then
-        set_xfconf xfce4-desktop /backdrop/screen0/monitor0/workspace0/last-image string "$wallpaper"
-    elif [ -n "$wallpaper" ]; then
-        echo "note: wallpaper $wallpaper absent, skipped"
+    if [ -n "$wallpaper" ]; then
+        [ -f "$wallpaper" ] || echo "note: wallpaper $wallpaper absent on disk, setting anyway"
+        # All connector names x workspaces: monitor0-only never matched
+        # the real connector, so the wallpaper silently stayed dark.
+        for mon in monitor0 monitor1 monitorVirtual1 monitorVirtual-1 \
+            monitorHDMI-0 monitorHDMI-1 monitorDP-0 monitorDisplayPort-0 \
+            monitoreDP-1 monitorLVDS-1 monitorVGA-0; do
+            for ws in 0 1 2 3; do
+                set_xfconf xfce4-desktop "/backdrop/screen0/$mon/workspace$ws/last-image" string "$wallpaper"
+                set_xfconf xfce4-desktop "/backdrop/screen0/$mon/workspace$ws/image-style" int 5
+            done
+        done
     fi
     # GTK settings + accent tokens
     if [ "$DRY" = 1 ]; then
@@ -152,6 +205,32 @@ EOF
 @define-color theme_selected_fg_color #ffffff;
 @define-color accent_color $accent;
 EOF
+        pbg=$(token "$file" panel_bg); pfg=$(token "$file" panel_fg)
+        palpha=$(token "$file" panel_alpha); [ -n "$palpha" ] || palpha=1
+        if [ -n "$pbg" ]; then
+            # alpha() = translucent-look panel (XFCE has no real blur)
+            cat >> "$HOME/.config/gtk-3.0/gtk.css" <<EOF2
+.xfce4-panel { background-color: alpha($pbg, $palpha); color: $pfg; }
+.xfce4-panel button { color: $pfg; }
+.xfce4-panel .tasklist button { color: $pfg; }
+EOF2
+            set_xfconf xfce4-panel /panels/panel-1/background-style uint 1
+        else
+            # restore theme panel bg when leaving a light-panel profile
+            set_xfconf xfce4-panel /panels/panel-1/background-style uint 0
+        fi
+        tbg=$(token "$file" term_bg); tfg=$(token "$file" term_fg)
+        if [ -n "$tbg" ]; then
+            mkdir -p "$HOME/.config/xfce4/terminal"
+            cat > "$HOME/.config/xfce4/terminal/terminalrc" <<EOF3
+[Configuration]
+FontName=$mono
+ColorForeground=$tfg
+ColorBackground=$tbg
+ColorCursor=$accent
+ScrollingLines=10000
+EOF3
+        fi
         echo "$name" > "$STATE_DIR/profile"
     fi
     # Plank dock
@@ -162,8 +241,37 @@ EOF
         set_plank icon-size "$(token "$file" plank_icon_size)"
         set_plank hide-mode "'$(token "$file" plank_hide)'"
         set_plank zoom-enabled "$(token "$file" plank_zoom)"
-        if [ "$DRY" = 0 ] && [ -n "${DISPLAY:-}" ] && command -v plank >/dev/null 2>&1 \
-            && ! pgrep -x plank >/dev/null 2>&1; then
+        ptheme=$(token "$file" plank_theme)
+        [ -n "$ptheme" ] && set_plank theme "'$ptheme'"
+        poffset=$(token "$file" plank_offset)
+        [ -n "$poffset" ] && set_plank offset "$poffset"
+        pzoom=$(token "$file" plank_zoom_percent)
+        [ -n "$pzoom" ] && set_plank zoom-percent "$pzoom"
+        # Seed real launchers: default Plank items pointed at missing
+        # .desktop files and rendered as identical generic icons.
+        launchers=$(token "$file" plank_launchers)
+        if [ -n "$launchers" ] && [ "$DRY" = 0 ]; then
+            ldir="$HOME/.config/plank/dock1/launchers"
+            mkdir -p "$ldir"; rm -f "$ldir"/*.dockitem
+            n=0; oldifs=$IFS; IFS=,
+            for app in $launchers; do
+                for adir in "${BISHAL_APPLICATIONS_DIR:-/usr/share/applications}" \
+                            "$HOME/.local/share/applications"; do
+                    if [ -f "$adir/$app.desktop" ]; then
+                        n=$((n+1))
+                        printf '[PlankDockItemPreferences]\nLauncher=file://%s/%s.desktop\n' \
+                            "$adir" "$app" > "$ldir/$(printf '%02d' "$n")-$app.dockitem"
+                        break
+                    fi
+                done
+            done
+            IFS=$oldifs
+            [ "$n" -gt 0 ] || echo "note: no plank launchers found on disk" >&2
+        fi
+        # Restart Plank so new icons/theme/launchers actually load
+        # (run9 dock kept generic icons from the previous theme).
+        if [ "$DRY" = 0 ] && [ -n "${DISPLAY:-}" ] && command -v plank >/dev/null 2>&1; then
+            pkill -x plank 2>/dev/null || true
             (plank >/dev/null 2>&1 &) || true
         fi
     else
@@ -173,8 +281,14 @@ EOF
         fi
         echo "Plank: off for this profile"
     fi
+    # Restart panel + desktop so gtk.css/icon theme reload now;
+    # without this the panel stayed dark after applying macos (run9).
+    if [ "$DRY" = 0 ] && [ -n "${DISPLAY:-}" ]; then
+        command -v xfce4-panel >/dev/null 2>&1 && { xfce4-panel -r >/dev/null 2>&1 || true; }
+        command -v xfdesktop >/dev/null 2>&1 && { xfdesktop --reload >/dev/null 2>&1 || true; }
+    fi
     echo "Applied profile: $label ($name) GTK=$gtk icons=$icons panel=$panel plank=$plank"
-    echo "Panel/dock changes may need a re-login to settle. Undo: bishal-profile undo"
+    echo "Undo: bishal-profile undo"
 }
 
 undo() {
