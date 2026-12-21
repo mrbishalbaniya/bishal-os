@@ -653,3 +653,7 @@ a,button{-webkit-tap-highlight-color:transparent}
 /* Polish 25 */
 .chip,.tag{transition:transform .2s,border-color .2s}
 .chip:hover,.tag:hover{transform:translateY(-1px)}
+
+/* Polish 26 */
+input[type="search"]{transition:border-color .25s,box-shadow .25s}
+input[type="search"]:focus{border-color:#38bdf8;box-shadow:0 0 0 4px rgba(56,189,248,.15);outline:none}
