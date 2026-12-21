@@ -4,8 +4,10 @@
 Stdlib-only on purpose: the image stays small and there is nothing to
 pip-install at deploy time. This process owns exactly one QEMU VM and
 exposes start/stop/reset/status over HTTP. nginx in front of it serves
-the UI, proxies the noVNC websocket, and enforces basic auth.
+the UI, proxies the noVNC websocket, and enforces cookie login.
 """
+import hashlib
+import hmac
 import json
 import os
 import shutil
@@ -15,7 +17,7 @@ import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import urlparse
+from urllib.parse import parse_qs, urlparse
 
 BASE = Path(__file__).resolve().parent
 STATIC = BASE / "static"
@@ -216,7 +218,7 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def _authorized(self) -> bool:
-        # nginx basic-auth is the main gate; ADMIN_TOKEN is a second lock
+        # nginx cookie-login is the main gate; ADMIN_TOKEN is a second lock
         # for anyone exposing the API port directly.
         return not ADMIN_TOKEN or self.headers.get("X-Admin-Token") == ADMIN_TOKEN
 
@@ -262,6 +264,63 @@ class Handler(BaseHTTPRequestHandler):
             code, obj = 404, {"error": "not found"}
         self._json(code, obj)
 
+
+# Cookie login: Codespaces tunnel does not surface the Basic-auth prompt.
+WEB_USER = os.environ.get("WEB_USER", "bishal")
+WEB_PASSWORD = os.environ.get("WEB_PASSWORD", "")
+LOGIN_HTML = "<!doctype html><title>Bishal OS Web login</title><h1>Bishal OS Web</h1><form method=post action=/__login><p><label>Username <input name=u autocomplete=username required></label></p><p><label>Password <input name=p type=password autocomplete=current-password required></label></p><p><button type=submit>Sign in</button></p></form>"
+def _web_token():
+    return hmac.new(WEB_PASSWORD.encode(), WEB_USER.encode(), hashlib.sha256).hexdigest() if WEB_PASSWORD else ""
+def _cookie_ok(handler):
+    if not WEB_PASSWORD:
+        return True
+    for part in handler.headers.get("Cookie", "").split(";"):
+        k, _, v = part.strip().partition("=")
+        if k == "bishal_auth" and hmac.compare_digest(v, _web_token()):
+            return True
+    return False
+_orig_get = Handler.do_GET
+_orig_post = Handler.do_POST
+def _do_get(self):
+    path = urlparse(self.path).path
+    if path == "/__auth_check":
+        self.send_response(204 if _cookie_ok(self) else 401)
+        self.send_header("Content-Length", "0")
+        self.end_headers()
+        return
+    if path == "/__login":
+        body = LOGIN_HTML.encode()
+        self.send_response(200)
+        self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+        return
+    return _orig_get(self)
+def _do_post(self):
+    path = urlparse(self.path).path
+    if path == "/__login":
+        length = int(self.headers.get("Content-Length") or 0)
+        form = parse_qs(self.rfile.read(length).decode())
+        u = form.get("u", [""])[0]
+        p = form.get("p", [""])[0]
+        if WEB_PASSWORD and hmac.compare_digest(u, WEB_USER) and hmac.compare_digest(p, WEB_PASSWORD):
+            self.send_response(303)
+            self.send_header("Set-Cookie", "bishal_auth=" + _web_token() + "; Path=/; HttpOnly; SameSite=Lax; Max-Age=86400")
+            self.send_header("Location", "/")
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+            return
+        body = b"Invalid login. <a href=/__login>Try again</a>"
+        self.send_response(401)
+        self.send_header("Content-Type", "text/html")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+        return
+    return _orig_post(self)
+Handler.do_GET = _do_get
+Handler.do_POST = _do_post
 
 if __name__ == "__main__":
     DATA_DIR.mkdir(parents=True, exist_ok=True)

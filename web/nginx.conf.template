@@ -9,7 +9,23 @@ http {
   server {
     listen 8080;
     __AUTH__
-    location = /healthz { auth_basic off; return 200 "ok\n"; }
+    location = /healthz { auth_request off; return 200 "ok\n"; }
+    location = /__auth_check {
+        internal;
+        auth_request off;
+        proxy_pass http://127.0.0.1:8081;
+        proxy_pass_request_body off;
+        proxy_set_header Content-Length "";
+        proxy_set_header Cookie $http_cookie;
+    }
+    location = /__login {
+        auth_request off;
+        proxy_pass http://127.0.0.1:8081;
+        proxy_set_header Host $host;
+    }
+    location @login_redirect {
+        return 302 /__login;
+    }
     location /api/ {
       proxy_pass http://127.0.0.1:8081;
       proxy_set_header Host $host;

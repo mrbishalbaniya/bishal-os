@@ -35,7 +35,7 @@ the virtual disk and UEFI settings for a clean reinstall.
 ## How it works
 
 ```
-Browser ──HTTPS──▶ nginx (:8080, basic auth)
+Browser ──HTTPS──▶ nginx (:8080, cookie login)
                      ├─ /          web UI (static)
                      ├─ /api/      VM control API (Python, stdlib only)
                      ├─ /vnc/      noVNC client

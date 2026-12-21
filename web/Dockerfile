@@ -1,7 +1,7 @@
 FROM debian:bookworm-slim
 
 # qemu + ovmf run the VM, novnc/websockify stream it to the browser,
-# nginx is the single public door (UI + API + websocket + basic auth).
+# nginx is the single public door (UI + API + websocket + cookie login).
 RUN apt-get update && apt-get install -y --no-install-recommends \
       qemu-system-x86 qemu-utils ovmf \
       novnc websockify nginx-light \

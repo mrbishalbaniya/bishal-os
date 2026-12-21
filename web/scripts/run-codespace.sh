@@ -83,8 +83,7 @@ if curl -fsS -o /dev/null "http://127.0.0.1:8080/healthz" 2>/dev/null; then
 else
   # nginx: adapt the Docker template to codespace paths
   mkdir -p /tmp/bishal-nginx-client /tmp/bishal-nginx-proxy /tmp/bishal-nginx-fastcgi /tmp/bishal-nginx-uwsgi /tmp/bishal-nginx-scgi
-  printf '%s:%s\n' "bishal" "$(openssl passwd -apr1 "$PW")" > /tmp/bishal-htpasswd
-  AUTH='auth_basic "Bishal OS Web"; auth_basic_user_file /tmp/bishal-htpasswd;'
+  AUTH="auth_request /__auth_check; error_page 401 = @login_redirect;"
   sed -e "s|__AUTH__|$AUTH|" \
       -e "s|root /app/static|root $WEB_DIR/app/static|" \
       nginx.conf.template > /tmp/bishal-nginx.conf
@@ -100,7 +99,7 @@ else
   ISO_PATH="$WEB_DIR/iso/bishal-os.iso" DATA_DIR="$WEB_DIR/data" \
   RAM_MB=3072 CPUS=2 DISK_SIZE=20G FIRMWARE=uefi \
   OVMF_CODE="$OVMF_CODE" OVMF_VARS_TEMPLATE="$OVMF_VARS" \
-    nohup python3 app/server.py > data/server.log 2>&1 &
+    WEB_USER=bishal WEB_PASSWORD="$PW" nohup python3 app/server.py > data/server.log 2>&1 &
 
   for _ in $(seq 1 30); do
     curl -fsS -o /dev/null "http://127.0.0.1:8080/healthz" && break || sleep 2
