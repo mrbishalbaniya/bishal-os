@@ -471,3 +471,17 @@ body.drawer-open{overflow:hidden}
   .nav-toggle span{display:block;width:18px;height:2px;border-radius:2px;background:var(--text)}
 }
 @media (prefers-reduced-motion:reduce){.drawer,.drawer-backdrop{transition:none}}
+
+/* Download page */
+.dl-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.dl-card{position:relative;border:1px solid var(--line);background:var(--surface);border-radius:26px;padding:32px 28px;overflow:hidden}
+.dl-card.featured{border-color:rgba(34,211,238,.5);background:linear-gradient(160deg,rgba(34,211,238,.12),var(--surface) 55%)}
+.dl-size{font-size:2.6rem;font-weight:900;letter-spacing:-.03em;margin:14px 0 2px}
+.dl-size small{font-size:1rem;color:var(--muted);font-weight:700}
+.dl-meta{display:grid;gap:9px;margin:20px 0;padding:18px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.dl-meta div{display:flex;justify-content:space-between;gap:14px;font-size:.92rem}
+.dl-meta span{color:var(--muted)} .dl-meta strong{text-align:right}
+.dl-card .btn{width:100%}
+.dl-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+@media (max-width:1020px){.dl-grid{grid-template-columns:1fr}.dl-steps{grid-template-columns:1fr 1fr}}
+@media (max-width:620px){.dl-steps{grid-template-columns:1fr}.dl-size{font-size:2.2rem}}

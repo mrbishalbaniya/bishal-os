@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Download — Bishal OS 1.0 Sagarmatha</title>
+<meta name="description" content="Download Bishal OS Light, Full Pack or the experimental Light UEFI build. Sizes, checksums, system requirements and install steps.">
+<meta name="theme-color" content="#05070d">
+<meta http-equiv="Cache-Control" content="no-cache">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Bishal OS">
+<meta property="og:image" content="https://raw.githubusercontent.com/mrbishalbaniya/bishal-os/main/assets/wallpapers/sagarmatha-3d.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://mrbishalbaniya.github.io/bishal-os/download.html">
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>.icon{width:19px;height:19px;flex:none}.icon-sm{width:15px;height:15px}</style>
+<link rel="stylesheet" href="styles.css?v=20261221k">
+<style data-drawer>
+/* Side drawer menu (mobile) */
+.drawer-backdrop{position:fixed;inset:0;z-index:90;background:rgba(3,5,10,.62);
+  backdrop-filter:blur(6px);opacity:0;pointer-events:none;transition:opacity .3s ease}
+.drawer-backdrop.show{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;z-index:100;height:100dvh;width:min(330px,88vw);
+  background:rgba(10,14,24,.97);border-left:1px solid var(--line);
+  transform:translateX(105%);transition:transform .34s cubic-bezier(.32,.72,.24,1);
+  display:flex;flex-direction:column;padding:22px 22px calc(22px + env(safe-area-inset-bottom));
+  box-shadow:-30px 0 80px rgba(0,0,0,.5)}
+.drawer.open{transform:translateX(0)}
+.drawer-head{display:flex;align-items:center;justify-content:space-between;padding-bottom:18px;
+  border-bottom:1px solid var(--line)}
+.drawer-close{width:42px;height:42px;border-radius:50%;border:1px solid var(--line);
+  background:var(--surface);color:var(--text);display:grid;place-items:center;cursor:pointer}
+.drawer-close .icon{width:19px;height:19px}
+.drawer-nav{display:flex;flex-direction:column;padding:14px 0;overflow-y:auto}
+.drawer-nav a{display:flex;align-items:center;gap:14px;text-decoration:none;color:var(--text);
+  font-size:1.06rem;font-weight:600;padding:15px 12px;border-radius:14px;min-height:54px}
+.drawer-nav a .icon{width:20px;height:20px;color:var(--cyan)}
+.drawer-nav a:active,.drawer-nav a:hover{background:var(--surface-2)}
+.drawer-nav a .chev{margin-left:auto;color:var(--muted);width:16px;height:16px}
+.drawer-foot{margin-top:auto;display:grid;gap:12px;padding-top:18px;border-top:1px solid var(--line)}
+.drawer-foot .btn{width:100%}
+body.drawer-open{overflow:hidden}
+@media (max-width:1020px){
+  html.has-drawer .site-nav{display:none}
+  .nav-toggle{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);
+    background:var(--surface);display:grid;place-content:center;gap:5px;cursor:pointer}
+  .nav-toggle span{display:block;width:18px;height:2px;border-radius:2px;background:var(--text)}
+}
+@media (prefers-reduced-motion:reduce){.drawer,.drawer-backdrop{transition:none}}
+
+@media (max-width:1020px){.site-nav{display:none!important}}
+</style>
+</head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<symbol id="i-feather" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.2 3.8a6 6 0 0 0-8.5 0L5 10.5V19h8.5l6.7-6.7a6 6 0 0 0 0-8.5Z"/><path d="m16 8-9.5 9.5"/><path d="M17.5 15H9"/></symbol>
+<symbol id="i-layout" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></symbol>
+<symbol id="i-sparkles" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.6L19.5 10l-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.4L12 3Z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15ZM5 16l.6 1.7L7.3 18.3l-1.7.6L5 20.6l-.6-1.7L2.7 18.3l1.7-.6L5 16Z"/></symbol>
+<symbol id="i-mountain" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m8 3 4 8 5-5 5 15H2L8 3Z"/></symbol>
+<symbol id="i-terminal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m4 17 6-5-6-5M12 19h8"/></symbol>
+<symbol id="i-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10Z"/></symbol>
+<symbol id="i-cpu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9.5" y="9.5" width="5" height="5"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></symbol>
+<symbol id="i-bot" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="12" rx="2"/><path d="M12 8V4M8 4h8"/><circle cx="9" cy="14" r="1" fill="currentColor"/><circle cx="15" cy="14" r="1" fill="currentColor"/><path d="M9.5 17.5h5"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-3.6 8-10V5l-8-3-8 3v7c0 6.4 8 10 8 10Z"/><path d="m9 11.5 2 2 4-4.5"/></symbol>
+<symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></symbol>
+<symbol id="i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></symbol>
+<symbol id="i-star" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21 7 14.2 2 9.3l6.9-1L12 2Z"/></symbol>
+<symbol id="i-fork" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="5" r="2.5"/><circle cx="18" cy="5" r="2.5"/><circle cx="12" cy="19" r="2.5"/><path d="M6 7.5V12a3 3 0 0 0 3 3h6a3 3 0 0 0 3-3V7.5M12 15v1.5"/></symbol>
+<symbol id="i-issue" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+<symbol id="i-wifi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19.5" r="1" fill="currentColor"/></symbol>
+<symbol id="i-volume" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4V5ZM15.5 8.5a5 5 0 0 1 0 7"/></symbol>
+<symbol id="i-power" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v8M6.3 6.5a8 8 0 1 0 11.4 0"/></symbol>
+<symbol id="i-folder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"/></symbol>
+<symbol id="i-compass" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m15.5 8.5-2 5-5 2 2-5 5-2Z"/></symbol>
+<symbol id="i-code" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m8 7-5 5 5 5M16 7l5 5-5 5"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m10 8 6 4-6 4V8Z"/></symbol>
+<symbol id="i-settings" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5 5l2.1 2.1M16.9 16.9 19 19M19 5l-2.1 2.1M7.1 16.9 5 19"/></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+<symbol id="i-layers" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5"/></symbol>
+<symbol id="i-zap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5L13 2Z"/></symbol>
+<symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V2H6.5A2.5 2.5 0 0 0 4 4.5v15Z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></symbol>
+<symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.4M21 4v5h-5"/></symbol>
+<symbol id="i-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="i-git" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="8" r="2.5"/><path d="M6 8.5v7M18 10.5c0 4-5 3.5-8.5 5"/></symbol>
+<symbol id="i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+<symbol id="i-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></symbol>
+</defs>
+</svg>
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav-shell"><div class="nav-pill">
+<a class="brand" href="index.html"><img src="assets/logo.svg" alt="" width="34" height="34"><span>Bishal OS</span><span class="brand-ver">1.0</span></a>
+<nav class="site-nav" id="siteNav" aria-label="Primary">
+<a href="index.html#features">Features</a><a href="index.html#editions">Editions</a>
+<a href="download.html">Download</a><a href="documentation.html">Documentation</a>
+<a href="index.html#status">Status</a></nav>
+<div class="nav-actions">
+<a class="nav-github" href="https://github.com/mrbishalbaniya/bishal-os" target="_blank" rel="noopener"><svg class="icon"><use href="#i-git"/></svg><span>GitHub</span></a>
+<a class="btn btn-primary btn-small" href="download.html">Download</a>
+<button class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="siteNav" aria-label="Open menu"><span></span><span></span></button>
+</div></div></header>
+<main id="main">
+<section class="doc-hero">
+<div class="hero-grid-bg" aria-hidden="true"></div>
+<div class="spotlight spotlight-a" aria-hidden="true"></div>
+<div class="spotlight spotlight-b" aria-hidden="true"></div>
+<div class="wrap hero-inner">
+<p class="eyebrow reveal" style="justify-content:center">Download · 1.0 Sagarmatha</p>
+<h1 class="reveal">Pick your<br><span class="gradient-text">edition.</span></h1>
+<p class="lead reveal">Free, open, and honest about its limits. Start with Light in a virtual machine, verify the checksum, and climb from there.</p>
+<div class="sync-bar reveal"><span class="sync-dot ok"></span><span><strong>NOT READY</strong> as a finished release — test in a VM first</span></div>
+</div></section>
+<section class="section" style="padding-top:20px"><div class="wrap">
+<div class="dl-grid"><article class="dl-card spot reveal featured">
+<span class="edition-badge">Recommended first</span>
+<span class="card-icon"><svg class="icon"><use href="#i-feather"/></svg></span>
+<h3>Light</h3><p class="dl-size">1.56 <small>GB</small></p><p>The everyday desktop for modest hardware and slow connections. XFCE, Firefox ESR, VLC, installer, firewall and the full firmware pack.</p>
+<div class="dl-meta"><div><span>Build</span><strong>Run #35</strong></div><div><span>Boot</span><strong>BIOS</strong></div><div><span>Disk</span><strong>15 GB</strong></div><div><span>Status</span><strong>Install proven</strong></div><div><span>Artifact expires</span><strong>25 Dec 2026</strong></div></div><p class="hash"><code id="lightHash">98c39f05eb4e71be0059d5c0f38f1fdb0ac217d5c29b7256626bb84bf95ad9b2</code><button class="copy-btn" data-copy="lightHash" type="button"><svg class="icon icon-sm"><use href="#i-copy"/></svg>Copy</button></p>
+<a class="btn btn-primary" href="https://github.com/mrbishalbaniya/bishal-os/actions/runs/50348420554#artifacts" target="_blank" rel="noopener"><svg class="icon"><use href="#i-download"/></svg>Download Light artifact</a></article><article class="dl-card spot reveal">
+<span class="edition-badge">Everything included</span>
+<span class="card-icon"><svg class="icon"><use href="#i-layers"/></svg></span>
+<h3>Full Pack</h3><p class="dl-size">4.60 <small>GB</small></p><p>Light plus LibreOffice, GIMP, development tools, a security learning toolset, and Wine / QEMU / Flatpak compatibility.</p>
+<div class="dl-meta"><div><span>Build</span><strong>Run #33</strong></div><div><span>Boot</span><strong>BIOS</strong></div><div><span>Disk</span><strong>30 GB+</strong></div><div><span>Status</span><strong>Install proven</strong></div><div><span>Packages</span><strong>256 declared</strong></div></div><p class="hash"><code id="fullHash">b17aa38e7b8d7f8af77d7e5451c3f878ef2c2c3abc75d3e5b3c90e23d1b5fdaf</code><button class="copy-btn" data-copy="fullHash" type="button"><svg class="icon icon-sm"><use href="#i-copy"/></svg>Copy</button></p>
+<a class="btn btn-ghost" href="https://github.com/mrbishalbaniya/bishal-os/actions/runs/49991270715#artifacts" target="_blank" rel="noopener"><svg class="icon"><use href="#i-download"/></svg>Download Full artifact</a></article><article class="dl-card spot reveal">
+<span class="edition-badge">Experimental</span>
+<span class="card-icon"><svg class="icon"><use href="#i-zap"/></svg></span>
+<h3>Light UEFI</h3><p class="dl-size">2.1 <small>GB</small></p><p>The modern-boot test build: dual BIOS + UEFI image with the branded splash. Secure Boot is still untested.</p>
+<div class="dl-meta"><div><span>Build</span><strong>UEFI run #9</strong></div><div><span>Boot</span><strong>BIOS + UEFI</strong></div><div><span>Disk</span><strong>15 GB</strong></div><div><span>Status</span><strong>UEFI install passed</strong></div><div><span>Secure Boot</span><strong>Untested</strong></div></div>
+<a class="btn btn-ghost" href="https://github.com/mrbishalbaniya/bishal-os/actions/runs/50626394650#artifacts" target="_blank" rel="noopener"><svg class="icon"><use href="#i-download"/></svg>Open UEFI build run</a></article></div>
+<div class="callout warn"><svg class="icon"><use href="#i-clock"/></svg><p><strong>Why GitHub Actions artifacts?</strong> The Full ISO is larger than GitHub’s 2 GiB release-asset limit, so ISOs are published as build artifacts. Sign in to GitHub, open the run, and download the artifact at the bottom. Artifacts expire — if a link has lapsed, take the newest successful run from the <a href="https://github.com/mrbishalbaniya/bishal-os/actions" target="_blank" rel="noopener">Actions page</a>.</p></div>
+</div></section>
+<section class="section"><div class="wrap">
+<p class="eyebrow reveal">Before you boot</p>
+<h2 class="reveal">Verify, then install.</h2>
+<div class="dl-steps">
+<article class="step spot reveal"><span class="step-num">1</span><h3>Download</h3><p>Grab the artifact zip from the build run and unzip the ISO.</p></article>
+<article class="step spot reveal"><span class="step-num">2</span><h3>Verify</h3><p>Check the SHA-256 against the card above.</p><pre><code>sha256sum -c SHA256SUMS</code></pre></article>
+<article class="step spot reveal"><span class="step-num">3</span><h3>Boot live</h3><p>Create an amd64 VM — 4 GB RAM, 2 CPU — attach the ISO, choose Live.</p></article>
+<article class="step spot reveal"><span class="step-num">4</span><h3>Install</h3><p>Run the installer, remove the ISO, reboot into your desktop.</p></article>
+</div>
+<p style="margin-top:26px"><a class="btn btn-ghost" href="guide/install.html"><svg class="icon"><use href="#i-book"/></svg>Full install guide</a>
+<a class="btn btn-ghost" href="guide/release-status.html"><svg class="icon"><use href="#i-shield"/></svg>Release status</a></p>
+</div></section>
+<section class="section"><div class="wrap">
+<p class="eyebrow reveal">System requirements</p>
+<h2 class="reveal">Modest hardware welcome.</h2>
+<div class="req reveal">
+<div><span>CPU</span><strong>64-bit amd64 · 2+ cores in VM</strong></div>
+<div><span>RAM</span><strong>2 GB minimum · 4 GB recommended</strong></div>
+<div><span>Disk</span><strong>15 GB Light · 30 GB+ Full Pack</strong></div>
+<div><span>Boot</span><strong>BIOS · UEFI on the experimental build</strong></div>
+</div>
+</div></section>
+</main>
+<footer class="site-footer"><div class="wrap">
+<div class="footer-grid">
+<div><a class="brand" href="index.html"><img src="assets/logo.svg" alt="" width="36" height="36"><span>Bishal OS</span><span class="brand-ver">1.0</span></a>
+<p>A Debian-based Linux distribution by Bishal Baniya, Kathmandu, Nepal. Built in the open, verified gate by gate.</p></div>
+<nav aria-label="Documentation"><h3>Documentation</h3>
+<a href="documentation.html">Overview</a><a href="guide/install.html">Install guide</a>
+<a href="guide/editions.html">Editions</a><a href="guide/release-status.html">Release status</a></nav>
+<nav aria-label="Resources"><h3>Resources</h3>
+<a href="https://github.com/mrbishalbaniya/bishal-os" target="_blank" rel="noopener">GitHub repository</a>
+<a href="https://github.com/mrbishalbaniya/bishal-os/actions" target="_blank" rel="noopener">Build runs</a>
+<a href="https://github.com/mrbishalbaniya/bishal-os/issues" target="_blank" rel="noopener">Issues</a></nav>
+</div>
+<div class="footer-base"><span>© <span id="year">2026</span> Bishal Baniya · Bishal OS</span>
+<span>Independent project, not affiliated with the Debian project.</span></div>
+</div></footer>
+<script src="app.js?v=20261221k" defer></script><script data-drawer>
+/* Side drawer menu: built from the existing nav links */
+(function () {
+  var toggle = document.getElementById("navToggle");
+  var nav = document.getElementById("siteNav");
+  if (!toggle || !nav) return;
+  if (document.querySelector(".drawer")) return; /* inline copy already built it */
+  var icons = { Features: "i-sparkles", Editions: "i-layers", Download: "i-download",
+    Docs: "i-book", Documentation: "i-book", Status: "i-shield" };
+  var prefix = location.pathname.indexOf("/guide/") !== -1 ? "../" : "";
+  var backdrop = document.createElement("div");
+  backdrop.className = "drawer-backdrop";
+  var drawer = document.createElement("aside");
+  drawer.className = "drawer";
+  drawer.setAttribute("aria-label", "Menu");
+  drawer.setAttribute("aria-hidden", "true");
+  var links = "";
+  nav.querySelectorAll("a").forEach(function (a) {
+    var label = a.textContent.trim();
+    links += '<a href="' + a.getAttribute("href") + '"><svg class="icon"><use href="#' +
+      (icons[label] || "i-arrow") + '"/></svg>' + label +
+      '<svg class="icon chev"><use href="#i-chev"/></svg></a>';
+  });
+  drawer.innerHTML =
+    '<div class="drawer-head"><a class="brand" href="' + prefix + 'index.html">' +
+    '<img src="' + prefix + 'assets/logo.svg" alt="" width="34" height="34"><span>Bishal OS</span>' +
+    '<span class="brand-ver">1.0</span></a>' +
+    '<button class="drawer-close" aria-label="Close menu"><svg class="icon"><use href="#i-close"/></svg></button></div>' +
+    '<nav class="drawer-nav">' + links + "</nav>" +
+    '<div class="drawer-foot">' +
+    '<a class="btn btn-primary" href="' + prefix + 'index.html#download"><svg class="icon"><use href="#i-download"/></svg>Download Bishal OS</a>' +
+    '<a class="btn btn-ghost" href="https://github.com/mrbishalbaniya/bishal-os" target="_blank" rel="noopener">' +
+    '<svg class="icon"><use href="#i-git"/></svg>GitHub</a></div>';
+  document.body.appendChild(backdrop);
+  document.body.appendChild(drawer);
+  document.documentElement.classList.add("has-drawer");
+  function setOpen(open) {
+    drawer.classList.toggle("open", open);
+    backdrop.classList.toggle("show", open);
+    document.body.classList.toggle("drawer-open", open);
+    toggle.setAttribute("aria-expanded", String(open));
+    drawer.setAttribute("aria-hidden", String(!open));
+    if (open) drawer.querySelector(".drawer-close").focus();
+  }
+  toggle.addEventListener("click", function () {
+    setOpen(!drawer.classList.contains("open"));
+  });
+  backdrop.addEventListener("click", function () { setOpen(false); });
+  drawer.querySelector(".drawer-close").addEventListener("click", function () { setOpen(false); });
+  drawer.querySelectorAll("a").forEach(function (a) {
+    a.addEventListener("click", function () { setOpen(false); });
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") setOpen(false);
+  });
+})();
+</script>
+</body></html>
