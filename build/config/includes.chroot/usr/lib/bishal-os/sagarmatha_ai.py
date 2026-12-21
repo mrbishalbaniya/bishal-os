@@ -757,6 +757,13 @@ def chat(text, remember=False, history=None, model=None):
         raise ToolError("Phase 1 engine module not found")
     context = knowledge_search(text)
     prompt = SYSTEM_PROMPT[lang] + "\n"
+    try:  # Plus: memory profile + local RAG citations (offline)
+        import sagarmatha_ai_plus as plus
+        prompt += plus.profile_context()
+        rag_ctx, _hits = plus.rag_context(text)
+        prompt += rag_ctx
+    except Exception:
+        pass
     if lang.startswith("ne"):
         pack = nepali_knowledge()
         if pack:

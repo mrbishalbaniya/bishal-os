@@ -12,6 +12,7 @@ sys.path.insert(0, "/usr/lib/bishal-os")
 sys.path.insert(0, os.path.join(os.path.dirname(__file__),
                                 "../../lib/bishal-os"))
 import sagarmatha_ai as ai
+import sagarmatha_ai_plus as plus
 
 
 def parse_kv(items):
@@ -115,6 +116,74 @@ def main(a):
             print("voice status|models|download <id>|speak <text>|"
                   "transcribe <wav>|listen [seconds]")
             return 1
+    elif cmd == "rag" and rest:
+        sub = rest[0]
+        if sub == "index" and len(rest) > 1:
+            print(json.dumps(plus.rag_index(rest[1]), ensure_ascii=False))
+        elif sub == "search" and len(rest) > 1:
+            for h in plus.rag_search(" ".join(rest[1:])):
+                print(f"[{h['cite']}] {h['source']}:{h['lines']} "
+                      f"(score {h['score']})\n  {h['snippet'][:200]}")
+        elif sub == "stats":
+            print(json.dumps(plus.rag_stats(), ensure_ascii=False))
+        elif sub == "clear":
+            if not yes:
+                print("Clearing RAG index needs --yes"); return 1
+            print("Cleared", plus.rag_clear(), "chunks")
+        else:
+            print("rag index <file|folder> | search <words> | stats | clear --yes")
+            return 1
+    elif cmd == "web" and rest:
+        online = "--online" in rest
+        q = " ".join(x for x in rest if x != "--online")
+        for h in plus.web_search(q, online=online):
+            print(f"[{h['cite']}] {h['title']}\n  {h['url']}\n  {h['snippet']}")
+    elif cmd == "vision" and rest:
+        print(json.dumps(plus.vision(rest[0]), indent=2, ensure_ascii=False))
+    elif cmd == "run" and rest:
+        out = plus.run_code(" ".join(rest), confirmed=yes)
+        print(out["output"])
+        print(f"[rc={out['rc']}] {out['note']}", file=sys.stderr)
+    elif cmd == "artifact" and rest:
+        sub = rest[0]
+        if sub == "save" and len(rest) > 2:
+            kind = rest[2] if len(rest) > 3 else "md"
+            body = " ".join(rest[3:]) if len(rest) > 3 else rest[2]
+            print(json.dumps(plus.artifact_save(rest[1], body, kind),
+                             ensure_ascii=False))
+        elif sub == "list":
+            for a in plus.artifact_list():
+                print(f"#{a['id']} {a['name']}.{a['kind']} {a['path']}")
+        else:
+            print("artifact save <name> [kind] <text> | list"); return 1
+    elif cmd == "prompt" and rest:
+        sub = rest[0]
+        if sub == "list":
+            for n, b in sorted(plus.prompt_list().items()):
+                print(f"{n}: {b[:80]}")
+        elif sub == "add" and len(rest) > 2:
+            print(json.dumps(plus.prompt_add(rest[1], " ".join(rest[2:])),
+                             ensure_ascii=False))
+        elif sub == "use" and len(rest) > 2:
+            print(plus.prompt_use(rest[1], " ".join(rest[2:])))
+        else:
+            print("prompt list | add <name> <body {input}> | use <name> <text>")
+            return 1
+    elif cmd == "profile":
+        if len(rest) > 1:
+            print(plus.profile_set(rest[0], " ".join(rest[1:])))
+        else:
+            print(json.dumps(plus.profile_get(), indent=2, ensure_ascii=False))
+    elif cmd == "plugin":
+        if len(rest) > 1 and rest[0] in ("enable", "disable"):
+            print(json.dumps(plus.plugin_set(rest[1], rest[0] == "enable"),
+                             ensure_ascii=False))
+        else:
+            for pl in plus.plugin_list():
+                print(f"{pl['name']} [{'on' if pl['enabled'] else 'off'}] "
+                      f"{pl['desc']} tools={','.join(pl['tools'])}")
+    elif cmd == "plus":
+        print(json.dumps(plus.plus_status(), indent=2, ensure_ascii=False))
     elif cmd == "nepali" and rest:
         text = " ".join(rest)
         print(ai.detect_lang(text), ai.roman_to_devanagari(text))
@@ -122,7 +191,9 @@ def main(a):
         print(__doc__)
         print("Commands: status | tools | tool <id> [k=v ...] [--yes] | "
               "diagnose | chat [--remember] <words...> | memory ... | "
-              "knowledge ... | voice ... | nepali <text>")
+              "knowledge ... | voice ... | rag ... | web [--online] <q> | "
+              "vision <img> | run --yes <python> | artifact ... | "
+              "prompt ... | profile ... | plugin ... | plus | nepali <text>")
         return 1 if cmd not in ("-h", "--help") else 0
     return 0
 
