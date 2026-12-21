@@ -610,3 +610,8 @@ img[loading="lazy"]{background:linear-gradient(110deg,#0b1224 40%,#14213f 50%,#0
 body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:1;opacity:.035;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='.6'/%3E%3C/svg%3E")}
 .section-head h2{letter-spacing:-.02em}
 .eyebrow{letter-spacing:.14em}
+
+/* Polish 13: final audit finish */
+.announce-pill{transition:transform .25s,border-color .25s}
+.announce-pill:hover{transform:translateY(-1px);border-color:rgba(125,211,252,.5)}
+.footer-word{user-select:none}
