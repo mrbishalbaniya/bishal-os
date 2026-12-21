@@ -50,9 +50,26 @@ setTimeout(function(){var sp=document.getElementById("splash");sp.style.opacity=
 <link rel="prefetch" href="https://cdn.jsdelivr.net/gh/copy/images@master/kolibri.img">
 <script src="https://cdn.jsdelivr.net/npm/v86@0.5.424/build/libv86.js"></script>
 <script>
-function bootOS(){
-  this.disabled=true;this.textContent="Bishal OS booting...";
-  
+async function bootOS(){
+  var btn=document.getElementById("boot-btn");
+  btn.disabled=true;btn.textContent="Bishal OS booting...";
+  var buf=await (await fetch("https://cdn.jsdelivr.net/gh/copy/images@master/kolibri.img")).arrayBuffer();
+  var u=new Uint8Array(buf), enc=new TextEncoder();
+  function patch(from,to){
+    var f=enc.encode(from), t=enc.encode(to.padEnd(from.length," ").slice(0,from.length));
+    for(var i=0;i<u.length-f.length;i++){
+      var ok=true;
+      for(var j=0;j<f.length;j++) if(u[i+j]!==f[j]){ok=false;break;}
+      if(ok) u.set(t,i);
+    }
+  }
+  patch("H 004499aa 00aa9911","H 00112266 003b82f6");
+  patch("MenuButton=0,100,0","MenuButton=37,99,235");
+  patch("**** MAIN ****","**** BISHAL OS ****");
+  patch("KOLIBRI    ","BISHAL OS  ");
+  patch("name=KFM","name=FILES");
+  patch("name=SHELL","name=TERMINAL");
+  patch("name=CALC","name=CALC");
   new V86({
     wasm_path:"https://cdn.jsdelivr.net/npm/v86@0.5.424/build/v86.wasm",
     memory_size:128*1024*1024,
@@ -60,7 +77,7 @@ function bootOS(){
     screen_container:document.getElementById("screen"),
     bios:{url:"https://cdn.jsdelivr.net/gh/copy/v86@master/bios/seabios.bin"},
     vga_bios:{url:"https://cdn.jsdelivr.net/gh/copy/v86@master/bios/vgabios.bin"},
-    fda:{url:"https://cdn.jsdelivr.net/gh/copy/images@master/kolibri.img"},
+    fda:{buffer:buf},
     autostart:true
   });
 }
