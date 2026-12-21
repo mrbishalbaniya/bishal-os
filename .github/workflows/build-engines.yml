@@ -1,0 +1,31 @@
+name: Build AI engines
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container: debian:bookworm
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install build deps
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends \
+            ca-certificates curl cmake g++ make libssl-dev file
+      - name: Build/fetch pinned engines
+        run: sh scripts/build-engines.sh /tmp/engines-out
+      - name: Smoke test binaries
+        run: |
+          file /tmp/engines-out/llama-server /tmp/engines-out/whisper-cli /tmp/engines-out/piper
+          /tmp/engines-out/llama-server --version || true
+          /tmp/engines-out/whisper-cli --help | head -5
+          LD_LIBRARY_PATH=/tmp/engines-out/piper-lib /tmp/engines-out/piper --help | head -5
+          cat /tmp/engines-out/ENGINES.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bishal-os-engines-bookworm-amd64
+          path: /tmp/engines-out/
+          retention-days: 30
