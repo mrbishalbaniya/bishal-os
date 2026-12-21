@@ -82,13 +82,13 @@ if curl -fsS -o /dev/null "http://127.0.0.1:8080/healthz" 2>/dev/null; then
   echo "Bishal OS Web already running on :8080"
 else
   # nginx: adapt the Docker template to codespace paths
-  mkdir -p /tmp/bishal-nginx-client /tmp/bishal-nginx-proxy
+  mkdir -p /tmp/bishal-nginx-client /tmp/bishal-nginx-proxy /tmp/bishal-nginx-fastcgi /tmp/bishal-nginx-uwsgi /tmp/bishal-nginx-scgi
   printf '%s:%s\n' "bishal" "$(openssl passwd -apr1 "$PW")" > /tmp/bishal-htpasswd
   AUTH='auth_basic "Bishal OS Web"; auth_basic_user_file /tmp/bishal-htpasswd;'
   sed -e "s|__AUTH__|$AUTH|" \
       -e "s|root /app/static|root $WEB_DIR/app/static|" \
       nginx.conf.template > /tmp/bishal-nginx.conf
-  sed -i 's|http {|http {\n  client_body_temp_path /tmp/bishal-nginx-client;\n  proxy_temp_path /tmp/bishal-nginx-proxy;|' /tmp/bishal-nginx.conf
+  sed -i 's|http {|http {\n  client_body_temp_path /tmp/bishal-nginx-client;\n  proxy_temp_path /tmp/bishal-nginx-proxy;\n fastcgi_temp_path /tmp/bishal-nginx-fastcgi;\n uwsgi_temp_path /tmp/bishal-nginx-uwsgi;\n scgi_temp_path /tmp/bishal-nginx-scgi;|' /tmp/bishal-nginx.conf
   nginx -t -c /tmp/bishal-nginx.conf
   nginx -c /tmp/bishal-nginx.conf
 
