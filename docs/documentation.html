@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 <style>.icon{width:19px;height:19px;flex:none}.icon-sm{width:15px;height:15px}</style>
-<link rel="stylesheet" href="styles.css?v=20261222h">
+<link rel="stylesheet" href="styles.css?v=20261222i">
 <style data-drawer>/* Side drawer menu (mobile) */
 .drawer-backdrop{position:fixed;inset:0;z-index:90;background:rgba(3,5,10,.62);
   backdrop-filter:blur(6px);opacity:0;pointer-events:none;transition:opacity .3s ease}
@@ -198,7 +198,7 @@ document.getElementById("docSearch").addEventListener("input", function (e) {
 <div class="footer-base"><span>© <span id="year">2026</span> Bishal Baniya · Bishal OS</span>
 <span>Independent project, not affiliated with the Debian project.</span></div>
 </div></footer>
-<script src="app.js?v=20261222h" defer></script><script data-drawer>
+<script src="app.js?v=20261222i" defer></script><script data-drawer>
 /* Side drawer menu: built from the existing nav links */
 (function () {
   var toggle = document.getElementById("navToggle");
@@ -254,4 +254,53 @@ document.getElementById("docSearch").addEventListener("input", function (e) {
     if (e.key === "Escape") setOpen(false);
   });
 })();
-</script></body></html>
+</script><!-- prefs -->
+<script>
+/* Language (EN/NE) + light/dark mode, persisted */
+(function(){
+  var NE={
+   "Features":"विशेषताहरू","Editions":"संस्करणहरू","Download":"डाउनलोड","Try Demo":"डेमो हेर्नुहोस्",
+   "Documentation":"कागजात","Docs":"कागजात","Screenshots":"स्क्रिनसट","Status":"स्थिति",
+   "Download Bishal OS":"Bishal OS डाउनलोड गर्नुहोस्","GitHub":"GitHub",
+   "Made for Nepal":"नेपालका लागि बनाइएको","Nepali first-class, not an afterthought.":"नेपाली पहिलो दर्जामा, पछिको सोच होइन।",
+   "Nepali language":"नेपाली भाषा","Bikram Sambat calendar":"विक्रम संवत् पात्रो","Nepal Hub":"नेपाल हब","Nepal identity":"नेपाल पहिचान",
+   "Pick your edition.":"आफ्नो संस्करण छान्नुहोस्।","Getting started":"सुरुवात","Install guide":"स्थापना गाइड",
+   "Profiles & themes":"प्रोफाइल र थिम","Tools":"उपकरणहरू","Building the ISO":"ISO बनाउने","Troubleshooting":"समस्या समाधान",
+   "Release status":"रिलिज स्थिति","Back to Bishal OS":"Bishal OS मा फर्कनुहोस्",
+   "Real captures.":"वास्तविक स्क्रिनसट।","System requirements":"प्रणाली आवश्यकताहरू",
+   "Frequently asked questions":"धेरै सोधिने प्रश्नहरू","Light":"हल्का","Full Pack":"पूर्ण प्याक"
+  };
+  var root=document.documentElement;
+  function applyTheme(t){root.dataset.theme=t;try{localStorage.setItem("bishal-theme",t)}catch(e){}
+    var b=document.getElementById("themeBtn");if(b)b.textContent=(t==="light"?"Dark":"Light");}
+  function applyLang(l){root.lang=(l==="ne"?"ne":"en");try{localStorage.setItem("bishal-lang",l)}catch(e){}
+    var b=document.getElementById("langBtn");if(b)b.textContent=(l==="ne"?"EN":"नेपाली");
+    var walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+    var nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
+    nodes.forEach(function(n){
+      if(n.parentElement&&/SCRIPT|STYLE/.test(n.parentElement.tagName))return;
+      if(n._orig===undefined)n._orig=n.nodeValue;
+      var key=n._orig.trim();
+      n.nodeValue=(l==="ne"&&NE[key])?n._orig.replace(key,NE[key]):n._orig;
+    });}
+  function init(){
+    var host=document.querySelector(".nav-actions")||document.body;
+    var wrap=document.createElement("span");wrap.className="pref-btns";
+    wrap.innerHTML='<button id="langBtn" class="pref-btn" type="button" aria-label="Language">नेपाली</button>'+
+                   '<button id="themeBtn" class="pref-btn" type="button" aria-label="Theme">Light</button>';
+    if(host===document.body){wrap.classList.add("pref-fixed");document.body.appendChild(wrap);}
+    else host.insertBefore(wrap,host.firstChild);
+    var theme="dark",lang="en";
+    try{theme=localStorage.getItem("bishal-theme")||"dark";lang=localStorage.getItem("bishal-lang")||"en";}catch(e){}
+    applyTheme(theme);applyLang(lang);
+    document.getElementById("themeBtn").addEventListener("click",function(){
+      applyTheme(root.dataset.theme==="light"?"dark":"light");});
+    document.getElementById("langBtn").addEventListener("click",function(){
+      applyLang(root.lang==="ne"?"en":"ne");});
+  }
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
+})();
+
+</script>
+<!-- /prefs -->
+</body></html>

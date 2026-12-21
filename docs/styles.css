@@ -666,3 +666,20 @@ input[type="search"]:focus{border-color:#38bdf8;box-shadow:0 0 0 4px rgba(56,189
 .breadcrumb a{transition:color .2s}
 .pager a{transition:transform .25s,border-color .25s}
 .pager a:hover{transform:translateY(-2px);border-color:rgba(125,211,252,.4)}
+
+/* Light mode + preference buttons */
+:root[data-theme="light"]{
+  --bg:#f5f7fb; --bg-2:#eef2f8; --surface:rgba(10,20,40,.04);
+  --surface-2:rgba(10,20,40,.07); --text:#0b1220; --muted:#4b5a70;
+  --line:rgba(10,20,40,.12); --shadow:0 30px 80px rgba(30,50,90,.18);
+}
+:root[data-theme="light"] body{background:var(--bg);color:var(--text)}
+:root[data-theme="light"] .nav-pill{background:rgba(255,255,255,.78)}
+:root[data-theme="light"] .btn-primary{background:#0b1220;color:#f5f7fb}
+:root[data-theme="light"] pre{background:#0b1220;color:#e6edf7}
+.pref-btns{display:inline-flex;gap:6px;align-items:center}
+.pref-btn{border:1px solid var(--line);background:var(--surface-2);color:var(--text);
+  border-radius:999px;padding:7px 12px;font-weight:650;font-size:.85rem;cursor:pointer}
+.pref-btn:hover{border-color:var(--cyan)}
+.pref-fixed{position:fixed;top:14px;right:14px;z-index:80}
+@media(max-width:640px){.pref-btn{padding:6px 9px;font-size:.8rem}}
