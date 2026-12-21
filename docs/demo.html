@@ -20,13 +20,12 @@ body{background:#05070d;color:#e2e8f0;overflow:hidden;height:100dvh}
 .desk-icon{width:82px;text-align:center;cursor:pointer;color:#fff;font-size:12px;text-shadow:0 1px 4px rgba(0,0,0,.7)}
 .desk-icon svg{width:40px;height:40px;display:block;margin:0 auto 5px;color:#dbe4f5}
 #topbar{position:absolute;top:0;left:0;right:0;height:32px;display:flex;align-items:center;gap:10px;padding:0 12px;background:#1b1b1b;font-size:13px;z-index:50;border-bottom:1px solid #000}
-.sp{flex:1}#back{color:#7dd3fc;text-decoration:none;font-weight:600}
+.sp{flex:1}#clock{font-size:10px;line-height:1.15;text-align:right;color:#e5e5e5}#back{color:#7dd3fc;text-decoration:none;font-weight:600}
 .win{position:absolute;width:min(560px,92vw);background:rgba(10,15,28,.92);backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.14);border-radius:14px;box-shadow:0 30px 80px rgba(0,0,0,.6);overflow:hidden;display:none}
 .win.open{display:block}
-.win-head{display:flex;align-items:center;gap:8px;padding:10px 12px;background:rgba(255,255,255,.05);cursor:grab;user-select:none;touch-action:none}
-.dot{width:12px;height:12px;border-radius:50%;border:0;cursor:pointer}
-.close{background:#f87171}.min{background:#fbbf24}.max{background:#34d399}
-.win-title{font-size:13px;font-weight:700;margin-left:4px}
+.win-head{position:relative;display:flex;align-items:center;justify-content:flex-end;gap:4px;padding:7px 8px;background:#1f1f1f;cursor:grab;user-select:none;touch-action:none}
+.dot{width:28px;height:22px;border-radius:4px;border:0;cursor:pointer;background:#2c2c2c;color:#d4d4d4;font-size:11px;line-height:1}.dot:hover{background:#3d3d3d}.dot.min{order:1}.dot.max{order:2}.dot.close{order:3}.dot.min::after{content:'\2013'}.dot.max::after{content:'\25a1'}.dot.close::after{content:'\2715'}
+.win-title{position:absolute;left:50%;transform:translateX(-50%);font-size:13px;font-weight:600;color:#e5e5e5;white-space:nowrap}
 .win-body{padding:16px;max-height:62dvh;overflow:auto;font-size:14px;line-height:1.55}
 #dock{position:absolute;left:50%;bottom:0;transform:translateX(-50%);display:flex;gap:8px;padding:9px 11px;background:rgba(8,12,24,.6);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.14);border-radius:10px 10px 0 0;z-index:50}
 .dock-btn{width:50px;height:50px;border-radius:14px;border:1px solid rgba(255,255,255,.12);background:linear-gradient(145deg,rgba(56,189,248,.25),rgba(99,102,241,.18));color:#fff;cursor:pointer;display:grid;place-items:center;transition:.22s}
@@ -48,12 +47,12 @@ body{background:#05070d;color:#e2e8f0;overflow:hidden;height:100dvh}
 .calc{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .calc button{padding:14px;border-radius:10px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);color:#fff;font-size:16px;cursor:pointer}
 #calc-out{font-size:28px;text-align:right;padding:8px 4px 14px;font-weight:800;word-break:break-all}
-#start-menu{position:absolute;left:0;top:32px;width:min(460px,96vw);background:rgba(10,15,28,.94);backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:10px;display:none;z-index:60}
-#start-menu.open{display:block}
-#start-menu button{display:flex;width:100%;gap:10px;align-items:center;padding:11px;border:0;border-radius:10px;background:none;color:#e2e8f0;font-size:14px;cursor:pointer;text-align:left}
+#start-menu{position:absolute;left:0;top:32px;width:min(460px,96vw);max-height:calc(100dvh - 40px);overflow:auto;background:#161616;border:1px solid #000;border-radius:0 0 6px 0;padding:6px;display:none;z-index:60}
+#start-menu.open{display:grid;grid-template-columns:1fr 1fr;gap:2px}
+#start-menu button{display:flex;width:100%;gap:10px;align-items:center;padding:9px;border:0;border-radius:4px;background:none;color:#e5e5e5;font-size:13px;cursor:pointer;text-align:left}
 #start-menu button:hover{background:rgba(56,189,248,.14)}
 #start-menu svg{width:19px;height:19px;color:#7dd3fc}
-.hint{position:absolute;left:50%;bottom:84px;transform:translateX(-50%);background:rgba(5,8,16,.65);padding:7px 14px;border-radius:999px;font-size:12px;backdrop-filter:blur(10px);white-space:nowrap}
+.hint{display:none;position:absolute;left:50%;bottom:84px;transform:translateX(-50%);background:rgba(5,8,16,.65);padding:7px 14px;border-radius:999px;font-size:12px;backdrop-filter:blur(10px);white-space:nowrap}
 #boot{position:fixed;inset:0;background:#04060c;z-index:200;display:grid;place-items:center;text-align:center;transition:opacity .6s}
 #boot.gone{opacity:0;pointer-events:none}
 .boot-logo{font-size:34px;font-weight:900;letter-spacing:.04em}
@@ -97,11 +96,17 @@ textarea.notes{width:100%;min-height:190px;background:rgba(255,255,255,.05);bord
   <div id="topbar"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3 22 21H2Z" fill="#38bdf8"/><path d="M12 3l4 7-4-2-4 2Z" fill="#fff"/></svg><b id="whisker-btn" style="cursor:pointer">Bishal OS</b><span class="sp"></span><span id="clock"></span><b>bishal</b><a id="back" href="index.html">Exit</a></div>
   <div id="brand"><h1>Bishal OS</h1><div class="sub">Sagarmatha &nbsp;•&nbsp; 1.0</div><div class="sub2">Sagarmatha &nbsp;•&nbsp; Himalaya Edition</div><div class="rule"></div></div>
   <svg id="mountains" viewBox="0 0 1440 420" preserveAspectRatio="none">
-    <polygon points="0,420 0,250 180,150 360,300 520,120 760,330 940,170 1160,320 1300,210 1440,300 1440,420" fill="#0a0d26"/>
-    <polygon points="520,120 600,205 520,185 445,210" fill="#e8ecf7"/>
-    <polygon points="940,170 1010,245 940,228 875,248" fill="#e8ecf7"/>
-    <polygon points="180,150 245,220 180,205 120,225" fill="#e8ecf7"/>
-    <polygon points="1300,210 1360,275 1300,262 1245,278" fill="#e8ecf7"/>
+    <polygon points="0,420 0,300 60,240 190,420" fill="#0b0e2a"/>
+    <polygon points="60,240 105,295 15,295" fill="#e8ecf7"/>
+    <polygon points="90,420 560,110 760,300 900,420" fill="#0b0e2a"/>
+    <polygon points="560,110 640,190 480,190" fill="#e8ecf7"/>
+    <polygon points="650,420 660,210 760,300 900,420" fill="#0b0e2a"/>
+    <polygon points="660,210 720,275 600,275" fill="#e8ecf7"/>
+    <polygon points="820,420 950,190 1150,420" fill="#0b0e2a"/>
+    <polygon points="950,190 1015,260 885,260" fill="#e8ecf7"/>
+    <polygon points="1080,420 1240,300 1400,420" fill="#0b0e2a"/>
+    <polygon points="1240,300 1295,355 1185,355" fill="#e8ecf7"/>
+    <polygon points="0,420 1440,420 1440,360 1150,330 760,350 360,335 0,355" fill="#070a20" opacity=".55"/>
   </svg>
   <div id="desk-icons"></div>
 
@@ -209,15 +214,20 @@ music:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="
 monitor:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h4l3 8 4-16 3 8h4"/></svg>',
 photos:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.5-4.5L6 21"/></svg>',
 store:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 7h15l-1.5 9h-12z"/><path d="M6 7 5 3H2"/><circle cx="9" cy="20" r="1.6"/><circle cx="18" cy="20" r="1.6"/></svg>',
+floppy:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 3h11l3 3v15H5z"/><path d="M8 3v5h8V3M8 21v-7h8v7"/></svg>',
+trash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6"/></svg>',
+drive:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>',
+home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 11 9-8 9 8M5 10v11h14V10"/></svg>',
 about:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>'};
 const APPS=[["start","Start",null],["about","Welcome","win-about"],["terminal","Terminal","win-terminal"],["files","Files","win-files"],["browser","Browser","win-browser"],["calc","Calculator","win-calc"],["notes","Notes","win-notes"],["calendar","Calendar","win-calendar"],["music","Music","win-music"],["monitor","System Monitor","win-monitor"],["photos","Photos","win-photos"],["store","Software Store","win-store"],["settings","Settings","win-settings"]];
 let z=10;
 function openWin(id){const w=document.getElementById(id);w.classList.add("open");w.style.zIndex=++z;
   if(id==="win-terminal")setTimeout(()=>document.getElementById("term-in").focus(),60)}
 const dock=document.getElementById("dock"),menu=document.getElementById("start-menu");
+const DOCK=["music","notes","browser","terminal","files"];
 APPS.forEach(([icon,label,win])=>{
-  const b=document.createElement("button");b.className="dock-btn";b.title=label;b.setAttribute("aria-label",label);b.innerHTML=ICONS[icon];
-  b.onclick=()=>win?openWin(win):menu.classList.toggle("open");dock.appendChild(b);
+  if(DOCK.includes(icon)){const b=document.createElement("button");b.className="dock-btn";b.title=label;b.setAttribute("aria-label",label);b.innerHTML=ICONS[icon];
+  b.onclick=()=>win?openWin(win):menu.classList.toggle("open");dock.appendChild(b)}
   if(win){const m=document.createElement("button");m.innerHTML=ICONS[icon]+"<span>"+label+"</span>";
     m.onclick=()=>{menu.classList.remove("open");openWin(win)};menu.appendChild(m)}
 });
@@ -240,9 +250,9 @@ document.querySelectorAll(".win").forEach(w=>{
     w.style.top=Math.max(38,Math.min(innerHeight-70,oy+e.clientY-sy))+"px"});
   head.addEventListener("pointerup",()=>drag=false);
 });
-function tick(){const n=new Date();document.getElementById("clock").textContent=n.toISOString().slice(0,10)+"  "+n.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit",hour12:false})}
+function tick(){const n=new Date();document.getElementById("clock").innerHTML=n.toISOString().slice(0,10)+"<br>"+n.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit",hour12:false})}
 tick();setInterval(tick,10000);
-const DESK=[["Floppy Disk","files","win-files"],["Trash","files","win-files"],["File System","files","win-files"],["Home","files","win-files"]];
+const DESK=[["Floppy Disk","floppy","win-files"],["Trash","trash","win-files"],["File System","drive","win-files"],["Home","home","win-files"]];
 DESK.forEach(([label,icon,win])=>{const d=document.createElement("div");d.className="desk-icon";
   d.innerHTML=ICONS[icon]+"<span>"+label+"</span>";d.ondblclick=()=>openWin(win);d.onclick=()=>openWin(win);
   document.getElementById("desk-icons").appendChild(d)});
@@ -332,5 +342,5 @@ STORE.forEach(([name,desc])=>{
 setTimeout(()=>{document.getElementById("boot").classList.add("gone");
   document.getElementById("login").classList.add("show")},2350);
 document.getElementById("login-btn").onclick=()=>{
-  document.getElementById("login").classList.remove("show");openWin("win-about");notify("Welcome, Bishal","Dummy OS ready cha. Dock bata app khola.")};
+  document.getElementById("login").classList.remove("show");notify("Welcome, Bishal","Top-left Bishal OS menu bata app khola.")};
 </script></body></html>
