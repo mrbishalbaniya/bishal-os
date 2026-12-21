@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Sagarmatha Security Center
+Name[ne]=सगरमाथा सुरक्षा केन्द्र
+Comment=Firewall, AppArmor, ports, updates, scans, quarantine
+Exec=xfce4-terminal --hold -e "sagarmatha-security status"
+Icon=bishal-os
+Categories=Utility;System;Security;
+Terminal=false

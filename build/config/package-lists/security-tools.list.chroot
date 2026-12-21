@@ -1,6 +1,6 @@
-# Bishal OS DevSec edition - security tools (Kali/Parrot-style)
+# Bishal OS DevSec edition - security tools
 # Every name verified in Debian 12 Bookworm Packages indexes:
-# main, plus nikto from contrib. Kali/Parrot apt repositories are
+# main, plus nikto from contrib. Third-party apt repositories are
 # deliberately NOT added - mixing them into Debian breaks the system.
 
 # Network discovery and analysis
@@ -107,3 +107,4 @@ psad
 knockd
 bandit
 recon-ng
+yara

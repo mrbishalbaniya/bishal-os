@@ -1,0 +1,92 @@
+#!/usr/bin/env python3
+"""Sagarmatha Security Center — evidence, previews, safe scans.
+
+status | ports | apparmor | updates | auth | scanners | history
+firewall preview <allow|deny|limit> <port> [tcp|udp]
+scan <path> [--tool clamav|yara]
+quarantine list | quarantine add <file> --yes | quarantine restore <id> --yes
+explain <words...> | report
+Firewall changes are preview-only. Nothing is auto-deleted.
+No security score, no GUI claim: CLI + launcher.
+"""
+import json, os, sys
+sys.path.insert(0, "/usr/lib/bishal-os")
+sys.path.insert(0, os.path.join(os.path.dirname(__file__),
+                                "../../lib/bishal-os"))
+import sagarmatha_security as sec
+
+
+def main(a):
+    cmd = a[0] if a else "status"
+    rest = a[1:]
+    yes = "--yes" in rest
+    rest = [x for x in rest if x != "--yes"]
+    if cmd == "status":
+        s = sec.status()
+        fw, aa, up = s["firewall"], s["apparmor"], s["updates"]
+        print("Firewall: ufw installed=%s config-enabled=%s active=%s"
+              % (fw["ufw_installed"], fw["enabled_in_config"],
+                 fw["active"]))
+        print("AppArmor: kernel=%s profiles=%s enforce-procs=%s"
+              % (aa["kernel_enabled"], aa.get("profiles_loaded"),
+                 aa.get("processes_enforce")))
+        print("Exposed listening ports:",
+              [(p["proto"], p["port"], p["service"])
+               for p in s["ports"].get("exposed", [])] or "none")
+        print("Security updates waiting:", up.get("security_count"),
+              "| reboot required:", up.get("reboot_required"))
+        print("Failed logins in auth log:", s["auth"].get("total"))
+        print("Scanners:", {k: v["installed"]
+                            for k, v in s["scanners"].items()})
+        print(s["note"])
+    elif cmd == "ports":
+        print(json.dumps(sec.listening_ports(), indent=2))
+    elif cmd == "apparmor":
+        print(json.dumps(sec.apparmor_status(), indent=2))
+    elif cmd == "updates":
+        print(json.dumps(sec.updates_check(), indent=2))
+    elif cmd == "auth":
+        print(json.dumps(sec.auth_summary(), indent=2))
+    elif cmd == "scanners":
+        print(json.dumps(sec.scanner_status(), indent=2))
+    elif cmd == "history":
+        for r in sec.history():
+            print(r["ts"], r["event"], r["detail"])
+    elif cmd == "firewall" and rest[:1] == ["preview"] and len(rest) >= 3:
+        print(json.dumps(sec.firewall_preview(
+            rest[1], rest[2], rest[3] if len(rest) > 3 else "tcp"),
+            indent=2))
+    elif cmd == "scan" and rest:
+        tool = "clamav"
+        if "--tool" in rest:
+            i = rest.index("--tool")
+            tool = rest[i + 1]
+            rest = rest[:i] + rest[i + 2:]
+        print(json.dumps(sec.scan(rest[0], tool), indent=2))
+    elif cmd == "quarantine" and rest:
+        if rest[0] == "list":
+            print(json.dumps(sec.quarantine_list(), indent=2))
+        elif rest[0] == "add" and len(rest) > 1:
+            print(json.dumps(sec.quarantine_add(rest[1], yes),
+                             indent=2))
+        elif rest[0] == "restore" and len(rest) > 1:
+            print(json.dumps(sec.quarantine_restore(rest[1], yes),
+                             indent=2))
+        else:
+            print(__doc__); return 1
+    elif cmd == "explain":
+        print(sec.explain(" ".join(rest)))
+    elif cmd == "report":
+        print(json.dumps(sec.status(), indent=2, ensure_ascii=False))
+    else:
+        print(__doc__)
+        return 1 if cmd not in ("-h", "--help") else 0
+    return 0
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main(sys.argv[1:]))
+    except sec.SecurityError as e:
+        print("Sagarmatha Security:", e)
+        sys.exit(1)
