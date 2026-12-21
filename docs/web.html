@@ -30,6 +30,18 @@ button:hover{filter:brightness(1.12)}
 <!-- /web-ui -->
 </head>
 <body>
+<!-- splash -->
+<div id="splash" style="position:fixed;inset:0;background:#000;z-index:99;display:grid;place-items:center;text-align:center;transition:opacity .6s">
+<div><img src="assets/logo.svg" width="84" height="84" alt="Bishal OS">
+<div style="font-size:34px;font-weight:900;letter-spacing:.06em;margin-top:14px">BISHAL OS</div>
+<div style="color:#7dd3fc;margin-top:6px">Sagarmatha</div>
+<div style="width:210px;height:4px;background:#222;margin:24px auto 0;overflow:hidden"><i id="splash-bar" style="display:block;height:100%;width:0;background:#38bdf8;transition:width 2.4s ease"></i></div></div></div>
+<script>
+requestAnimationFrame(function(){document.getElementById("splash-bar").style.width="100%";});
+setTimeout(function(){var sp=document.getElementById("splash");sp.style.opacity="0";setTimeout(function(){sp.remove();},650);},2800);
+</script>
+<!-- /splash -->
+
 <header><img src="assets/logo.svg" width="30" height="30" alt="Bishal OS logo"><b>Bishal OS</b><span style="color:#7dd3fc;font-size:13px">Sagarmatha · Web Edition</span>
 <a href="index.html">bishal-os</a></header>
 <div id="screen-wrap"><div id="screen"><div style="white-space:pre;font:14px monospace;line-height:14px"></div><canvas style="display:none"></canvas></div></div>
