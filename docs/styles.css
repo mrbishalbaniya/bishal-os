@@ -535,3 +535,15 @@ img{opacity:1}
 .btn,.nav-cta{transition:transform .2s,box-shadow .2s,background .2s}
 .btn:hover,.nav-cta:hover{transform:translateY(-1px);box-shadow:0 10px 28px rgba(37,99,235,.35)}
 .btn:active,.nav-cta:active{transform:translateY(0) scale(.98)}
+
+/* Polish 3 */
+.hero h1 .grad{background-size:200% 100%;animation:gradShift 7s ease-in-out infinite alternate}
+@keyframes gradShift{from{background-position:0% 50%}to{background-position:100% 50%}}
+.spot{transition:transform .35s cubic-bezier(.2,.8,.2,1),border-color .35s}
+.spot:hover{transform:translateY(-4px);border-color:rgba(125,211,252,.35)}
+.marquee:hover .marquee-track{animation-play-state:paused}
+.edition-card.popular{box-shadow:0 24px 70px rgba(37,99,235,.28)}
+footer{position:relative}
+footer::before{content:"";position:absolute;inset:auto 10% 0;height:1px;background:linear-gradient(90deg,transparent,rgba(56,189,248,.5),transparent)}
+.desktop-frame{box-shadow:0 40px 120px rgba(0,0,0,.6),0 0 90px rgba(37,99,235,.22)}
+@media (prefers-reduced-motion:reduce){.hero h1 .grad{animation:none}}
