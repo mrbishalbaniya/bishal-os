@@ -624,3 +624,8 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:1;opac
 .edition-card .price,.edition-card h3{letter-spacing:-.01em}
 .sha-row code{word-break:break-all}
 .step-num{box-shadow:0 8px 24px rgba(37,99,235,.35)}
+
+/* Polish 19 */
+.badge,.pill{backdrop-filter:blur(8px)}
+.card-icon{transition:transform .3s}
+.spot:hover .card-icon{transform:scale(1.08) rotate(-3deg)}
