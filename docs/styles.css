@@ -547,3 +547,19 @@ footer{position:relative}
 footer::before{content:"";position:absolute;inset:auto 10% 0;height:1px;background:linear-gradient(90deg,transparent,rgba(56,189,248,.5),transparent)}
 .desktop-frame{box-shadow:0 40px 120px rgba(0,0,0,.6),0 0 90px rgba(37,99,235,.22)}
 @media (prefers-reduced-motion:reduce){.hero h1 .grad{animation:none}}
+
+/* Polish 4: mobile finish */
+*{-webkit-tap-highlight-color:transparent}
+h1,h2,h3{text-wrap:balance}
+p{text-wrap:pretty}
+.drawer{transition:transform .38s cubic-bezier(.32,.72,.24,1)}
+.drawer-backdrop{transition:opacity .3s}
+.drawer a{transition:background .2s,transform .2s}
+.drawer a:active{transform:scale(.98)}
+@media (max-width:640px){
+  .hero{padding-top:110px}
+  .section{padding:56px 0}
+  .btn{min-height:48px}
+  .gallery-rail figure{flex-basis:82%}
+  #to-top{bottom:calc(14px + env(safe-area-inset-bottom))}
+}
