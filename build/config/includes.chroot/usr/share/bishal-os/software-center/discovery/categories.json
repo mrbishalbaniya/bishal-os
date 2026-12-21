@@ -1,0 +1,58 @@
+{
+  "development": [
+    "git",
+    "python3",
+    "gcc",
+    "codeblocks",
+    "geany"
+  ],
+  "education": [
+    "libreoffice",
+    "gcompris-qt",
+    "anki"
+  ],
+  "internet": [
+    "firefox-esr",
+    "chromium",
+    "thunderbird"
+  ],
+  "multimedia": [
+    "vlc",
+    "mpv",
+    "audacity",
+    "obs-studio"
+  ],
+  "graphics": [
+    "gimp",
+    "inkscape",
+    "krita",
+    "blender"
+  ],
+  "productivity": [
+    "libreoffice-writer",
+    "libreoffice-calc",
+    "evince"
+  ],
+  "games": [
+    "supertuxkart",
+    "aisleriot",
+    "gnome-mahjongg"
+  ],
+  "utilities": [
+    "htop",
+    "file-roller",
+    "gparted",
+    "bleachbit"
+  ],
+  "security": [
+    "clamav",
+    "ufw",
+    "keepassxc",
+    "wireshark"
+  ],
+  "system": [
+    "synaptic",
+    "xfce4-taskmanager",
+    "baobab"
+  ]
+}
