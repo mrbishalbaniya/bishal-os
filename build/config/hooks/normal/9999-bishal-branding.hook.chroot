@@ -25582,6 +25582,13 @@ if [ -f /etc/default/ufw ]; then
 fi
 ufw default deny incoming >/dev/null 2>&1 || true
 ufw default allow outgoing >/dev/null 2>&1 || true
+# Deterministic service enablement (Gate 3): do not rely on package
+# presets alone for the firewall / MAC profile loader at boot.
+systemctl enable ufw.service >/dev/null 2>&1 || true
+systemctl enable apparmor.service >/dev/null 2>&1 || true
+if [ ! -f /etc/ufw/ufw.conf ] || [ ! -f /etc/default/ufw ]; then
+  echo "WARNING: ufw config files missing; firewall defaults NOT applied" >&2
+fi
 
 # --- Automatic security updates (Phase 2) ---
 # Periodic + security-only origin config ships in

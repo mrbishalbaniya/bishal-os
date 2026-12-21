@@ -28,11 +28,24 @@ SHADOW_FILE=${BISHAL_FIRSTBOOT_SHADOW:-$ROOT/etc/shadow}
 LOCK_CMD=${BISHAL_FIRSTBOOT_LOCK_CMD:-passwd -l}
 EXPIRE_CMD=${BISHAL_FIRSTBOOT_EXPIRE_CMD:-chage -d 0}
 
+# Fail safe: if we cannot tell live from installed, do nothing and
+# do not write the marker; retry on the next boot. Treating an
+# unreadable cmdline as "installed" could lock the live account.
+if [ ! -r "$CMDLINE_FILE" ] || [ ! -r "$PASSWD_FILE" ]; then
+    echo "bishal-firstboot: cmdline/passwd unreadable, deferring" >&2
+    exit 0
+fi
+
 # Live session? Do nothing, and do not write the marker, so an
 # installed copy of this system still hardens on its first boot.
 if grep -qw 'boot=live' "$CMDLINE_FILE" 2>/dev/null; then
     exit 0
 fi
+
+# Set to 1 if neutralising the live account failed or could not be
+# verified; the done-marker must not be written then (false success
+# would leave the known live password valid forever).
+status=0
 
 # Already done?
 if [ -e "$ROOT$MARKER" ]; then
@@ -56,23 +69,28 @@ if printf '%s\n' "$regular_users" | grep -qx bishal; then
         # Installer created a different user; "bishal" is the
         # leftover live account with a known sudo password.
         # shellcheck disable=SC2086
-        $LOCK_CMD bishal || true
+        $LOCK_CMD bishal || status=1
     else
         # "bishal" is the installer account. Never lock it; if
         # the password is still the known live default, force a
         # change at first login instead.
-        hash=$(awk -F: '$1 == "bishal" {print $2}' "$SHADOW_FILE" 2>/dev/null || true)
-        case "$hash" in
-            ''|'!'*|'*'*) : ;;  # no usable password; nothing to expire
-            *)
-                if command -v perl >/dev/null 2>&1 && \
-                   HASH="$hash" perl -e \
-                     'exit(crypt("bishal", $ENV{HASH}) eq $ENV{HASH} ? 0 : 1)'; then
-                    # shellcheck disable=SC2086
-                    $EXPIRE_CMD bishal || true
-                fi
-                ;;
-        esac
+        if [ ! -r "$SHADOW_FILE" ]; then
+            status=1  # cannot verify the password is not the default
+        else
+            hash=$(awk -F: '$1 == "bishal" {print $2}' "$SHADOW_FILE" 2>/dev/null || true)
+            case "$hash" in
+                ''|'!'*|'*'*) : ;;  # no usable password; nothing to expire
+                *)
+                    if ! command -v perl >/dev/null 2>&1; then
+                        status=1  # cannot verify; perl-base is Essential
+                    elif HASH="$hash" perl -e \
+                         'exit(crypt("bishal", $ENV{HASH}) eq $ENV{HASH} ? 0 : 1)'; then
+                        # shellcheck disable=SC2086
+                        $EXPIRE_CMD bishal || status=1
+                    fi
+                    ;;
+            esac
+        fi
     fi
 fi
 
@@ -87,7 +105,11 @@ for home in "$ROOT"/home/* "$ROOT/etc/skel"; do
 done
 rm -f "$ROOT/usr/share/applications/install-bishal-os.desktop" || true
 
-# 3. Mark done and disable this service.
+# 3. Mark done and disable this service, only if hardening worked.
+if [ "$status" -ne 0 ]; then
+    echo "bishal-firstboot: hardening incomplete, will retry next boot" >&2
+    exit 1
+fi
 mkdir -p "$ROOT/var/lib/bishal-os"
 : > "$ROOT$MARKER"
 if [ -z "$ROOT" ]; then

@@ -27,6 +27,12 @@ aspell
 aspell-en
 ufw
 unattended-upgrades
+# AppArmor MAC (Gate 3): was not declared in any list, so profile
+# loading depended on transitive luck and the service failure seen
+# in early installs was undiagnosable. Verified Bookworm main
+# 2026-12-21: apparmor + apparmor-utils 3.0.8-3.
+apparmor
+apparmor-utils
 # NO bootloader package in the live filesystem (UEFI run #4 fix).
 # grub-pc here broke EFI installs: grub-installer purging grub-pc
 # failed (pre-removal exit 10, grub-pc-bin dependency), mirror image
