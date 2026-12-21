@@ -2,45 +2,104 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#070b1a">
 <title>Bishal OS Web — Sagarmatha in your browser</title>
+<meta name="description" content="Run Bishal OS 1.0 Sagarmatha in your browser. Real VM, real install, live desktop.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2316234d'/%3E%3Cpath d='M8 50 L27 18 L37 34 L45 22 L56 50 Z' fill='%23fff'/%3E%3Ccircle cx='48' cy='14' r='6' fill='%23ffb020'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header>
-  <div class="brand">
-    <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M6 52 L26 18 L36 34 L44 22 L58 52 Z" fill="#fff"/><circle cx="48" cy="14" r="6" fill="#ffb020"/></svg>
-    <div><h1>Bishal OS <span>Web</span></h1><p>1.0 “Sagarmatha” — real VM, real install, in your browser</p></div>
+<div class="spotlight" aria-hidden="true"></div>
+<div class="grid-bg" aria-hidden="true"></div>
+
+<nav class="nav">
+  <a class="brand" href="#">
+    <span class="logo"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 50 L27 18 L37 34 L45 22 L56 50 Z" fill="#fff"/><circle cx="48" cy="14" r="6" fill="#ffb020"/></svg></span>
+    <span class="brand-text">Bishal OS <em>Web</em></span>
+  </a>
+  <div class="nav-links">
+    <a href="#console">Console</a>
+    <a href="#modes">Modes</a>
+    <a href="https://github.com/mrbishalbaniya/bishal-os" target="_blank" rel="noopener">GitHub</a>
   </div>
-  <div id="pills" class="pills"></div>
+  <span id="navStatus" class="nav-status"><i class="dot"></i><span>Checking…</span></span>
+</nav>
+
+<header class="hero">
+  <span class="badge"><i class="dot ok"></i> Bishal OS 1.0 · Sagarmatha · Himalaya Edition</span>
+  <h1>Your OS, <span class="grad">in the browser.</span></h1>
+  <p class="sub">Real virtual machine. Real install. Real desktop — mouse and keyboard included. Pick a mode and boot.</p>
+  <div id="pills" class="pills" aria-live="polite"></div>
 </header>
 
 <main>
-  <section class="modes" id="modes">
-    <button class="mode" data-mode="live"><strong>▶ Live</strong><span>Boot the ISO, try the desktop. Nothing is installed.</span></button>
-    <button class="mode" data-mode="install"><strong>⬇ Install</strong><span>Boot the installer and install Bishal OS to the virtual disk.</span></button>
-    <button class="mode" data-mode="installed"><strong>💻 Installed</strong><span>Boot your installed system from the virtual disk.</span></button>
+  <section class="modes" id="modes" aria-label="Boot modes">
+    <button class="mode" data-mode="live">
+      <span class="mode-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 3 20 12 6 21 6 3" fill="currentColor" stroke="none"/></svg></span>
+      <strong>Live</strong>
+      <span class="mode-desc">Boot the ISO, try the desktop. Nothing is installed.</span>
+      <span class="mode-cta">Boot live <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </button>
+    <button class="mode featured" data-mode="install">
+      <span class="mode-tag">Recommended</span>
+      <span class="mode-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg></span>
+      <strong>Install</strong>
+      <span class="mode-desc">Boot the installer and install Bishal OS to the virtual disk.</span>
+      <span class="mode-cta">Start installer <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </button>
+    <button class="mode" data-mode="installed">
+      <span class="mode-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></span>
+      <strong>Installed</strong>
+      <span class="mode-desc">Boot your installed system from the virtual disk.</span>
+      <span class="mode-cta">Boot system <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </button>
   </section>
 
-  <section class="bar">
-    <button id="stop" class="danger" disabled>■ Stop VM</button>
-    <button id="fullscreen" disabled>⛶ Fullscreen</button>
-    <button id="reset" class="ghost">Reset disk…</button>
-    <span id="msg" role="status"></span>
+  <section class="console" id="console">
+    <div class="console-bar">
+      <span class="traffic" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span class="console-title">bishal-os — console</span>
+      <div class="console-actions">
+        <button id="fullscreen" class="btn ghost sm" disabled>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+          <span>Fullscreen</span>
+        </button>
+        <button id="reset" class="btn ghost sm">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+          <span>Reset disk</span>
+        </button>
+        <button id="stop" class="btn danger sm" disabled>
+          <svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+          <span>Stop VM</span>
+        </button>
+      </div>
+    </div>
+
+    <section id="screenWrap" class="screen hidden">
+      <iframe id="screen" title="Bishal OS screen (noVNC)" allow="fullscreen"></iframe>
+    </section>
+    <section id="placeholder" class="placeholder">
+      <svg class="placeholder-logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#16234d"/><path d="M8 50 L27 18 L37 34 L45 22 L56 50 Z" fill="#fff"/><circle cx="48" cy="14" r="6" fill="#ffb020"/></svg>
+      <p><b>Pick Live, Install or Installed above.</b><br>
+      The real Bishal OS screen appears here — mouse and keyboard work like a local VM.</p>
+    </section>
+    <p id="msg" class="msg" role="status"></p>
   </section>
 
-  <section id="screenWrap" class="screen hidden">
-    <iframe id="screen" title="Bishal OS screen (noVNC)" allow="fullscreen"></iframe>
-  </section>
-  <section id="placeholder" class="placeholder">
-    <div class="mountain">🏔️</div>
-    <p>Pick <b>Live</b>, <b>Install</b> or <b>Installed</b> above.<br>
-    The real Bishal OS screen appears here — mouse and keyboard work like a local VM.</p>
-  </section>
-
-  <details><summary>VM log</summary><pre id="log">—</pre></details>
+  <details class="log-card">
+    <summary>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4 17 6-6-6-6M12 19h8"/></svg>
+      VM log
+    </summary>
+    <pre id="log">—</pre>
+  </details>
 </main>
-<footer>Bishal OS Web · QEMU/KVM + noVNC · one VM per server — stop it when done so the next person gets a clean start.</footer>
+
+<footer>
+  <span>Bishal OS Web · QEMU/KVM + noVNC</span>
+  <span class="foot-note">One VM per server — stop it when done so the next person gets a clean start.</span>
+</footer>
 <script src="app.js"></script>
 </body>
 </html>

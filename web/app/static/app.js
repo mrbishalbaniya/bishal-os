@@ -21,8 +21,12 @@ const gb = (b) => b == null ? "missing" : (b / 1e9).toFixed(2) + " GB";
 
 function render() {
   if (!status) return;
+  const nav = $("#navStatus");
+  if (nav) nav.innerHTML = status.running
+    ? `<i class="dot ok"></i><span>Running — ${status.mode}</span>`
+    : `<i class="dot"></i><span>Stopped</span>`;
   const pills = [
-    status.running ? [`● Running — ${status.mode}`, "ok"] : ["○ Stopped", ""],
+    status.running ? [`Running — ${status.mode}`, "ok"] : ["Stopped", ""],
     status.kvm ? ["KVM acceleration", "ok"] : ["No KVM — slow emulation", "warn"],
     [`${status.cpus} CPU · ${status.ram_mb / 1024} GB RAM · ${status.firmware.toUpperCase()}`, ""],
     [`ISO ${gb(status.iso.bytes)}`, status.iso.bytes ? "ok" : "bad"],
