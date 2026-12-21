@@ -30,7 +30,7 @@ button:hover{filter:brightness(1.12)}
 <!-- /web-ui -->
 </head>
 <body>
-<header><b>Mini Bishal OS</b>
+<header><img src="assets/logo.svg" width="30" height="30" alt="Bishal OS logo"><b>Bishal OS</b><span style="color:#7dd3fc;font-size:13px">Sagarmatha · Web Edition</span>
 <a href="index.html">bishal-os</a></header>
 <div id="screen-wrap"><div id="screen"><div style="white-space:pre;font:14px monospace;line-height:14px"></div><canvas style="display:none"></canvas></div></div>
 <p id="status"><button id="boot-btn">Boot</button></p>
@@ -39,7 +39,7 @@ button:hover{filter:brightness(1.12)}
 <script src="https://cdn.jsdelivr.net/npm/v86@0.5.424/build/libv86.js"></script>
 <script>
 function bootOS(){
-  this.disabled=true;this.textContent="Booting...";
+  this.disabled=true;this.textContent="Bishal OS booting...";
   
   new V86({
     wasm_path:"https://cdn.jsdelivr.net/npm/v86@0.5.424/build/v86.wasm",
