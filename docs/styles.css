@@ -615,3 +615,7 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:1;opac
 .announce-pill{transition:transform .25s,border-color .25s}
 .announce-pill:hover{transform:translateY(-1px);border-color:rgba(125,211,252,.5)}
 .footer-word{user-select:none}
+
+/* Polish 15 */
+.section{content-visibility:auto;contain-intrinsic-size:auto 600px}
+.hero,.nav-shell{content-visibility:visible}
