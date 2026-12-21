@@ -716,3 +716,11 @@ input[type="search"]:focus{border-color:#38bdf8;box-shadow:0 0 0 4px rgba(56,189
   background:#fff!important;color:#0b1220!important;border-color:rgba(10,20,40,.15)!important}
 :root[data-theme="light"] table th{background:#eef2f8}
 :root[data-theme="light"] .sidebar a.active{background:rgba(2,132,199,.12)}
+
+/* Polish: news timeline feel */
+#main .bento-card .eyebrow{display:inline-block;padding:3px 10px;border:1px solid var(--line);
+  border-radius:999px;background:var(--surface-2)}
+.bento-card{transition:transform .25s ease,border-color .25s ease,box-shadow .25s ease}
+.bento-card:hover{transform:translateY(-4px);border-color:rgba(34,211,238,.45)}
+html{scroll-padding-top:110px}
+::selection{background:rgba(34,211,238,.35)}
