@@ -661,3 +661,8 @@ input[type="search"]:focus{border-color:#38bdf8;box-shadow:0 0 0 4px rgba(56,189
 /* Polish 27 */
 .sidebar a{transition:background .2s,color .2s,padding-left .2s}
 .sidebar a:hover{padding-left:14px}
+
+/* Polish 28 */
+.breadcrumb a{transition:color .2s}
+.pager a{transition:transform .25s,border-color .25s}
+.pager a:hover{transform:translateY(-2px);border-color:rgba(125,211,252,.4)}
