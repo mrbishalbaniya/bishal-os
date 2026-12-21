@@ -113,11 +113,43 @@ textarea.notes{width:100%;min-height:190px;background:rgba(255,255,255,.05);bord
 <link rel="alternate" hreflang="en" href="https://mrbishalbaniya.github.io/bishal-os/demo.html">
 <link rel="alternate" hreflang="x-default" href="https://mrbishalbaniya.github.io/bishal-os/demo.html">
 <!-- /hreflang -->
+
+<!-- xfce-exact -->
+<style>
+*{font-family:"DejaVu Sans",Verdana,sans-serif!important;backdrop-filter:none!important}
+#back,.hint,#weather{display:none!important}
+body{background:#000}
+#desktop{background:linear-gradient(180deg,#1a1f4d 0%,#23265c 55%,#14163e 100%)}
+#topbar{height:28px;background:#111;border-bottom:1px solid #000;font-size:12px;padding:0 8px}
+.win{background:#2b2b2b;border:1px solid #000;border-radius:5px;box-shadow:0 4px 18px rgba(0,0,0,.65);color:#e8e8e8}
+.win-head{background:#1f1f1f;padding:4px 6px;border-radius:5px 5px 0 0}
+.win-title{font-size:12px;font-weight:700}
+.dot{width:24px;height:20px;border-radius:3px;background:#333}
+.win-body{font-size:13px}
+#dock{background:#181818;border:1px solid #000;border-bottom:0;border-radius:6px 6px 0 0;padding:4px 6px;gap:2px}
+.dock-btn{width:40px;height:40px;border-radius:4px;border:0;background:none}
+.dock-btn:hover{transform:none;background:#2c2c2c}
+#start-menu{background:#1c1c1c;border:1px solid #000;border-radius:0 0 5px 0}
+#ctx{background:#222;border:1px solid #000;border-radius:4px}
+#ctx button{border-radius:2px}
+.btn{background:#3a6ea5;border-radius:4px;font-weight:600;padding:7px 14px}
+.btn.ghost{background:#333}
+#boot{background:#000}.boot-logo{font-weight:700;letter-spacing:.08em}
+.boot-bar{height:4px;border-radius:0;background:#222}.boot-bar i{background:#5b8def}
+#login{background:#10122e}
+.login-card{background:#1e1e1e;border:1px solid #000;border-radius:6px;padding:28px 44px}
+.avatar{border-radius:50%;background:#3a6ea5}
+.term{border-radius:0}
+.file,.calc button,.track,.store-app{border-radius:4px}
+#notif{background:#222;border:1px solid #000;border-radius:5px}
+.desk-icon{font-size:11px}
+</style>
+<!-- /xfce-exact -->
 </head>
 <body>
 <div id="boot"><div><div class="boot-logo">BISHAL OS</div><p style="color:#94a3b8;margin-top:6px">Sagarmatha</p><div class="boot-bar"><i></i></div></div></div>
 <div id="login"><div class="login-card"><div class="avatar">B</div><h2>Bishal</h2>
-<p style="color:#94a3b8;margin:8px 0 18px"> login — password chaina</p>
+<p style="color:#94a3b8;margin:8px 0 18px">bishal</p>
 <button class="btn" id="login-btn" style="padding:12px 34px">Log In</button></div></div>
 <div id="desktop">
   <div id="topbar"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3 22 21H2Z" fill="#38bdf8"/><path d="M12 3l4 7-4-2-4 2Z" fill="#fff"/></svg><b id="whisker-btn" style="cursor:pointer">Bishal OS</b><span class="sp"></span><span id="clock"></span><b>bishal</b><a id="back" href="index.html">Exit</a></div>
