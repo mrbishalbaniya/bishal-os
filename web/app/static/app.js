@@ -25,15 +25,13 @@ function render() {
   if (nav) nav.innerHTML = status.running
     ? `<i class="dot ok"></i><span>Running — ${status.mode}</span>`
     : `<i class="dot"></i><span>Stopped</span>`;
-  const pills = [
-    status.running ? [`Running — ${status.mode}`, "ok"] : ["Stopped", ""],
-    status.kvm ? ["KVM acceleration", "ok"] : ["No KVM — slow emulation", "warn"],
-    [`${status.cpus} CPU · ${status.ram_mb / 1024} GB RAM · ${status.firmware.toUpperCase()}`, ""],
-    [`ISO ${gb(status.iso.bytes)}`, status.iso.bytes ? "ok" : "bad"],
-    [`Disk ${status.disk.bytes ? gb(status.disk.bytes) + " used" : "not created"} / ${status.disk.size}`,
-     status.disk.bytes ? "ok" : "warn"],
+  const meta = [
+    status.kvm ? ["KVM", ""] : ["No KVM — slow", "warn"],
+    [`${status.cpus} CPU · ${status.ram_mb / 1024} GB · ${status.firmware.toUpperCase()}`, ""],
+    [`ISO ${gb(status.iso.bytes)}`, status.iso.bytes ? "" : "bad"],
+    [`Disk ${status.disk.bytes ? gb(status.disk.bytes) : "—"} / ${status.disk.size}`, ""],
   ];
-  $("#pills").innerHTML = pills.map(([t, c]) => `<span class="pill ${c}">${t}</span>`).join("");
+  $("#pills").innerHTML = meta.map(([t, c]) => `<span class="${c}">${t}</span>`).join(" · ");
   document.querySelectorAll(".mode").forEach((b) => {
     b.disabled = status.running;
     b.classList.toggle("active", status.running && b.dataset.mode === status.mode);
