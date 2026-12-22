@@ -5,7 +5,7 @@ trained here** and none can be in this repo/sandbox. "Train gara" is
 delivered as: best open Nepali speech models pinned with licences +
 sha256, a Nepali expert system prompt, a Nepali knowledge pack fed as
 prompt context, and Roman/Devanagari handling. Real Nepali fluency of
-chat answers still depends on the local LLM (Qwen 0.5B/1.5B are weak
+chat answers still depends on the local LLM (Lite/Standard are weak
 at Nepali; a larger multilingual model would be needed for expert
 quality — not claimed).
 

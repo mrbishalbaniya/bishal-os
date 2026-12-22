@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Sagarmatha AI — native assistant core for Bishal OS (user space only).
 
-Phase 2 on top of Phase 1 (bishal_ai.py: pinned llama.cpp/Qwen catalogue).
+Phase 2 on top of Phase 1 (bishal_ai.py: pinned local model catalogue).
 This module adds: a safe typed tool registry (read-only / low / high risk,
 confirmation + audit log, NO arbitrary shell, NO root execution), a
 diagnostics collector (collect -> explain -> propose, never auto-fix),
@@ -1335,7 +1335,7 @@ def wizard_catalogue():
             if m["url"] and m["sha256"]:
                 items.append({
                     "id": m["id"], "kind": "chat",
-                    "label": f"Chat model {m['id']} ({m['tier']})",
+                    "label": m["name"],
                     "size_mb": m["approx_mb"], "licence": m["licence"],
                     "installed": chat_model_installed(m["id"]),
                     "recommended": bool(rec) and m["id"] == rec["id"]})
@@ -1385,7 +1385,7 @@ def wizard_download(model_id, accept_licence=False):
     if not accept_licence:
         raise ToolError(
             f"licence {item['licence']}: accept it to download "
-            f"{model_id} ({item['size_mb']} MB)")
+            f"{item['label']} ({item['size_mb']} MB)")
     audit({"event": "wizard_download", "model": model_id})
     if item["kind"] == "chat":
         ai = _phase1()
@@ -1404,7 +1404,7 @@ def status():
         "assistant": "Sagarmatha AI",
         "tools": len(TOOLS),
         "hardware": ai.hardware() if ai else None,
-        "models": [{"id": m["id"], "tier": m["tier"],
+        "models": [{"id": m["id"], "name": m["name"], "tier": m["tier"],
                     "pinned": bool(m["url"] and m["sha256"])}
                    for m in ai.MODELS] if ai else [],
         "speech": speech_status(),

@@ -1,0 +1,24 @@
+# Third-party licences and attribution
+
+Sagarmatha AI is Bishal OS branding. The public tiers are
+**Sagarmatha Lite**, **Sagarmatha Standard** and **Sagarmatha Pro**.
+They are built on free, open-licence upstream resources; this file is
+the legal attribution record. Vendor names appear here (and in
+download URLs / internal file ids) only, not in the UI or user docs.
+
+| Public tier | Upstream model | Licence | Source |
+|---|---|---|---|
+| Sagarmatha Lite | Qwen2.5-0.5B-Instruct (GGUF Q4_K_M) | Apache-2.0 | https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF |
+| Sagarmatha Standard | Qwen2.5-1.5B-Instruct (GGUF Q4_K_M) | Apache-2.0 | https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF |
+| Sagarmatha Pro | Qwen3-4B-Instruct-2507 (GGUF Q4_K_M) | Apache-2.0 | https://huggingface.co/unsloth/Qwen3-4B-Instruct-2507-GGUF |
+
+Other free resources used by Sagarmatha AI (attribution):
+
+- llama.cpp / llama-server — MIT licence.
+- Meena Nepali voice by Santosh Dahal — CC BY 4.0.
+- Piper Nepali voices — see model cards; licence shown in wizard.
+- Nepali ASR model — licence shown in wizard before download.
+
+Models are never bundled in the ISO. The wizard shows each model's
+licence and size before any download, verifies SHA-256, and downloads
+only after explicit acceptance.

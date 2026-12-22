@@ -9,7 +9,7 @@ in a booted ISO.
 
 `llama-server` (chat), `whisper-cli` (Nepali speech-to-text) and
 `piper` (Nepali text-to-speech) are not in Debian Bookworm. Models are
-already pinned separately (Qwen GGUF, Piper Nepali voices, Nepali ASR)
+already pinned separately (Sagarmatha GGUF models, Piper Nepali voices, Nepali ASR)
 and download on user request via the first-run wizard / CLI with
 sha256 verification — models are never bundled.
 
@@ -68,7 +68,7 @@ piper with `LD_LIBRARY_PATH` pointing at `piper-lib/`).
 - GUI: auto-opens on first run (no chat model, not dismissed);
   also under the **Models** button. Tick models, accept licences,
   Download — sizes/licences shown, recommended set pre-ticked
-  (Qwen2.5-0.5B, Piper chitwan Nepali voice, Nepali ASR).
+  (Sagarmatha Lite, Piper chitwan Nepali voice, Nepali ASR).
   Skip dismisses; tools/diagnose work without models.
 - CLI: `sagarmatha-ai models`, `sagarmatha-ai download <id> --accept-licence`.
 - Every download is sha256-verified; mismatch deletes the file.

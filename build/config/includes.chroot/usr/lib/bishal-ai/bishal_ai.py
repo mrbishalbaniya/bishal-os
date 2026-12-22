@@ -6,30 +6,37 @@ on 127.0.0.1 when installed+running; otherwise honest error.
 """
 import hashlib, json, os, sys, urllib.request
 
+# Public branding: Sagarmatha Lite / Standard / Pro. Internal ids and
+# download URLs stay stable for installed files; upstream attribution
+# lives in docs/engineering/THIRD-PARTY-LICENSES.md only.
 MODELS = [
-    # Pinned 2026-12-21 from official Qwen HF repos (lfs sha256 +
-    # X-Linked-ETag cross-checked); licence from model card.
-    {"id": "qwen2.5-0.5b", "tier": "small", "params_b": 0.5, "quant": "Q4_K_M",
+    # Pinned 2026-12-21 (lfs sha256 + X-Linked-ETag cross-checked).
+    {"id": "qwen2.5-0.5b", "name": "Sagarmatha Lite", "tier": "small", "params_b": 0.5, "quant": "Q4_K_M",
      "approx_mb": 469, "licence": "Apache-2.0",
      "url": "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/resolve/main/qwen2.5-0.5b-instruct-q4_k_m.gguf",
      "sha256": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db"},
-    {"id": "qwen2.5-1.5b", "tier": "medium", "params_b": 1.5, "quant": "Q4_K_M",
+    {"id": "qwen2.5-1.5b", "name": "Sagarmatha Standard", "tier": "medium", "params_b": 1.5, "quant": "Q4_K_M",
      "approx_mb": 1066, "licence": "Apache-2.0",
      "url": "https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/main/qwen2.5-1.5b-instruct-q4_k_m.gguf",
      "sha256": "6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e"},
-    # Large tier (2026-12-22 research): Qwen3-4B-Instruct-2507 is the
-    # strongest Apache-2.0 model that fits an 8 GB PC offline.
-    # Qwen2.5-3B rejected (qwen-research, non-commercial), Llama 3.2 3B
-    # rejected (8 listed languages, no Nepali; community licence),
-    # Gemma 3 4B rejected (custom Gemma terms, gated download).
+    # Large tier (2026-12-22 research): strongest Apache-2.0 model
+    # that fits an 8 GB PC offline. Alternatives rejected on licence
+    # (non-commercial / community / gated custom terms).
     # Math: 2,497,281,120 B weights + KV ctx4096 q8 ~0.3 GB +
     # runtime ~0.3 GB = ~3.1 GB; router cap 60% of 8 GB = 4.8 GB.
-    # Pin: unsloth GGUF of official Qwen base, HF LFS sha256 checked.
-    {"id": "qwen3-4b-instruct-2507", "tier": "large", "params_b": 4.0,
+    # Pin: GGUF build, HF LFS sha256 checked.
+    {"id": "qwen3-4b-instruct-2507", "name": "Sagarmatha Pro", "tier": "large", "params_b": 4.0,
      "quant": "Q4_K_M", "approx_mb": 2382, "licence": "Apache-2.0",
      "url": "https://huggingface.co/unsloth/Qwen3-4B-Instruct-2507-GGUF/resolve/main/Qwen3-4B-Instruct-2507-Q4_K_M.gguf",
      "sha256": "3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597"},
 ]
+def display_name(model_id):
+    """Public Sagarmatha name for an internal model id/tier."""
+    for m in MODELS:
+        if model_id in (m["id"], m["tier"]):
+            return m["name"]
+    return "Sagarmatha AI"
+
 SERVER = os.environ.get("BISHAL_AI_SERVER", "http://127.0.0.1:8080")
 MODEL_DIR = os.environ.get("BISHAL_AI_MODELS", os.path.expanduser("~/.local/share/bishal-ai/models"))
 CAP_MB = int(os.environ.get("BISHAL_AI_CAP_MB", "8192"))
@@ -95,7 +102,7 @@ def ask(prompt):
                          "Engine not installed/running; no fake answer.")
 
 def ask_chat(system, messages):
-    """Chat-template inference (Qwen instruct). Raw /completion made
+    """Chat-template inference (instruct model). Raw /completion made
     the small model ignore instructions and hallucinate (Everest ->
     'Gangkha', 2026-12-22); /v1/chat/completions applies the model
     template. Low temperature + repeat penalty for factual answers."""
@@ -130,9 +137,13 @@ def main(argv):
         hw = hardware(); m = route(hw["ram_mb"], argv[1] if len(argv) > 1 else "simple")
         print(json.dumps({"hardware": hw, "model": m}))
     elif cmd == "models":
-        for m in MODELS: print(json.dumps(m))
+        for m in MODELS:
+            print(json.dumps({"name": m["name"], "tier": m["tier"],
+                              "approx_mb": m["approx_mb"],
+                              "licence": m["licence"]}))
     elif cmd == "download":
-        m = next((x for x in MODELS if x["id"] == argv[1]), None)
+        m = next((x for x in MODELS if argv[1] in
+                  (x["id"], x["tier"], x["name"].split()[-1].lower())), None)
         if not m: raise SystemExit("unknown model")
         print(download(m, "--accept-licence" in argv))
     elif cmd == "ask":
@@ -146,7 +157,7 @@ if __name__ == "__main__":
 
 
 def ask_tools(system, messages, tools):
-    """Native tool calling via llama-server --jinja (Qwen <tool_call>
+    """Native tool calling via llama-server --jinja (<tool_call>
     format parsed server-side into tool_calls). Returns the raw
     assistant message dict {content, tool_calls}. cache_prompt reuses
     the KV prefix across agent steps — the main speed win on CPU."""

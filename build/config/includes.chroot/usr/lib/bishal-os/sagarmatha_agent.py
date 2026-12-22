@@ -10,8 +10,8 @@ max_steps / deadline / repeated action. The model never executes
 anything itself; low-risk tools need explicit confirmation, high-risk
 (privileged) tools are always refused by the registry.
 
-Tiers: 4 GB PC -> Qwen2.5-1.5B Q4_K_M, ctx 2048, 4 steps.
-8 GB PC -> Qwen3-4B-Instruct-2507 Q4_K_M, ctx 4096, 6 steps.
+Tiers: 4 GB PC -> Sagarmatha Standard, ctx 2048, 4 steps.
+8 GB PC -> Sagarmatha Pro, ctx 4096, 6 steps.
 This is a small local model with tools, not a frontier agent: it can
 still pick wrong tools or wrong facts, so every step is shown/audited.
 """
@@ -224,7 +224,7 @@ def run_agent_tool(tool_id, args=None, confirmed=False):
     return result
 
 def openai_tools():
-    """Tool schemas in OpenAI/Qwen native format for llama-server
+    """Tool schemas in native function-call format for llama-server
     --jinja tool calling. High-risk tools excluded: the model cannot
     even propose privileged actions."""
     out = []
@@ -251,18 +251,18 @@ def agent_tier(ram_mb=None):
     if ram_mb is None:
         ram_mb = ai._meminfo().get("MemTotal", 4096)
     if ram_mb >= 6144:
-        return {"tier": "large", "model": "qwen3-4b-instruct-2507",
+        return {"tier": "large", "name": "Sagarmatha Pro", "model": "qwen3-4b-instruct-2507",
                 "ctx": 4096, "max_steps": 6, "ram_mb": ram_mb}
     if ram_mb >= 3072:
-        return {"tier": "medium", "model": "qwen2.5-1.5b",
+        return {"tier": "medium", "name": "Sagarmatha Standard", "model": "qwen2.5-1.5b",
                 "ctx": 2048, "max_steps": 4, "ram_mb": ram_mb}
-    return {"tier": "small", "model": "qwen2.5-0.5b", "ctx": 2048,
+    return {"tier": "small", "name": "Sagarmatha Lite", "model": "qwen2.5-0.5b", "ctx": 2048,
             "max_steps": 3, "ram_mb": ram_mb}
 
 def server_args(model_path, ram_mb=None, draft_path=None):
     """llama-server flags for speed on weak CPUs: q8 KV cache halves
     KV memory, flash-attn, one slot (parallel=1 frees KV), jinja for
-    native Qwen tool calls. Speculative decoding only with a
+    native tool calls. Speculative decoding only with a
     same-family draft AND >=12 GB RAM — on 8 GB the draft's memory
     is better spent on the main model (measured trade-off)."""
     t = agent_tier(ram_mb)
@@ -288,7 +288,7 @@ AGENT_SYSTEM = (
 
 def _parse_text_tool_call(text):
     """Fallback for models without native tool_calls: accept
-    <tool_call>{json}</tool_call> (Qwen/Hermes) or bare JSON."""
+    <tool_call>{json}</tool_call> or bare JSON."""
     if not text:
         return None
     m = re.search(r"<tool_call>\s*(\{.*?\})\s*</tool_call>", text, re.S)

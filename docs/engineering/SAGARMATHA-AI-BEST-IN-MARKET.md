@@ -20,7 +20,7 @@ Nepali, no account, no subscription.
 | Voice Nepali | partial | Piper ne TTS + whisper ne STT pinned, opt-in mic |
 | OS control | no | safe typed tools, diagnose, profiles |
 | Offline / privacy | no | yes, web off by default |
-| Model quality | frontier | small local Qwen — honest limit |
+| Model quality | frontier | small local Sagarmatha model — honest limit |
 
 ## Commands
 `sagarmatha-ai rag index|search|stats|clear`, `web [--online] <q>`,

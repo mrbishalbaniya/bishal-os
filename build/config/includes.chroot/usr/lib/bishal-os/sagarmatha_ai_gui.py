@@ -28,6 +28,21 @@ except Exception:  # agent optional, chat still works
 
 
 # ---------------------------------------------------------- pure helpers
+# Public model branding only -- vendor/internal ids never shown.
+MODEL_NAMES = {"qwen2.5-0.5b": "Sagarmatha Lite",
+               "qwen2.5-1.5b": "Sagarmatha Standard",
+               "qwen3-4b-instruct-2507": "Sagarmatha Pro",
+               "small": "Sagarmatha Lite",
+               "medium": "Sagarmatha Standard",
+               "large": "Sagarmatha Pro"}
+TIER_LABELS = {"auto": "Auto (by RAM)", "small": "Sagarmatha Lite",
+               "medium": "Sagarmatha Standard", "large": "Sagarmatha Pro"}
+
+
+def model_display(model_id):
+    return MODEL_NAMES.get(model_id, "Sagarmatha AI")
+
+
 def status_lines(status):
     """Human-readable status panel lines from ai.status()."""
     lines = [f"Tools  {status.get('tools', 0)}"]
@@ -41,7 +56,7 @@ def status_lines(status):
     models = status.get("models") or []
     if models:
         for m in models:
-            lines.append(f"{m.get('id')}  ·  {m.get('tier')}")
+            lines.append(m.get("name") or model_display(m.get("id")))
     else:
         lines.append("Model  none")
     speech = status.get("speech") or {}
@@ -140,11 +155,68 @@ SHORTCUTS = {"ctrl+n": "new_chat", "ctrl+e": "export",
              "ctrl+l": "focus_input", "ctrl+shift+c": "copy",
              "ctrl+r": "regenerate"}
 
+# ------------------------------------------------------- UX design tokens
+# 8pt spacing grid, one type scale, WCAG-checked text colours.
+SPACING = (4, 8, 12, 16, 24, 32, 48)          # every gap is one of these
+TYPE_SCALE = {"meta": 11, "small": 12, "body": 15, "title": 20,
+              "greeting": 28}
+READING_WIDTH = 768                            # chat column max width (px)
+COLOURS = {"bg": "#212121", "sidebar": "#171717", "surface": "#2f2f2f",
+           "text": "#ececec", "muted": "#a8a8a8", "faint": "#9a9a9a",
+           "accent": "#ff9a3d"}
+
+
+def _luminance(hex_colour):
+    rgb = [int(hex_colour[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+    rgb = [c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4
+           for c in rgb]
+    return 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2]
+
+
+def contrast_ratio(fg, bg):
+    """WCAG 2.x contrast ratio between two #rrggbb colours."""
+    lo, hi = sorted((_luminance(fg), _luminance(bg)))
+    return (hi + 0.05) / (lo + 0.05)
+
+
+def chat_group(updated_ts, now=None):
+    """Sidebar section for a chat: Today / Yesterday / Previous 7 days /
+    Older, by local calendar day."""
+    import datetime
+    now = now or datetime.datetime.now()
+    day = datetime.datetime.fromtimestamp(updated_ts).date()
+    delta = (now.date() - day).days
+    if delta <= 0:
+        return "Today"
+    if delta == 1:
+        return "Yesterday"
+    if delta <= 7:
+        return "Previous 7 days"
+    return "Older"
+
+
+def markdown_markup(text):
+    """Markdown -> Pango markup for message labels (escaped first)."""
+    import html
+    out = []
+    for kind, chunk in parse_markdown(text):
+        esc = html.escape(chunk)
+        if kind == "bold":
+            out.append(f"<b>{esc}</b>")
+        elif kind == "heading":
+            out.append(f'<span size="large" weight="bold">{esc}</span>')
+        elif kind in ("code", "inline_code"):
+            out.append(f'<span face="Monospace" foreground="#9fe8a9">'
+                       f"{esc}</span>")
+        else:
+            out.append(esc)
+    return "".join(out).strip("\n")
+
 
 def context_label(messages, model=None):
     """Honest token/context indicator (estimate, labelled as such)."""
     total = sum(ai.estimate_tokens(m.get("text", "")) for m in messages)
-    return f"~{total} tokens (est.)" + (f" · {model}" if model else "")
+    return f"~{total} tokens (est.)" + (f" · {model_display(model)}" if model else "")
 
 
 
@@ -249,58 +321,77 @@ def layout_mode(width):
 
 
 CSS = b"""
-/* 2025 minimal: flat neutral surfaces, Adwaita-style widgets, no glass/clutter */
+/* UX pass: 8pt grid, type scale 11/12/15/20/28, WCAG AA text,
+   flat neutral surfaces, visible focus, no glass/clutter */
 * { font-family: "Inter", "Cantarell", "DejaVu Sans", sans-serif; }
 window { background-color: #212121; color: #ececec; }
 headerbar, headerbar.titlebar, .titlebar { background-color: #212121; background-image: none; color: #ececec; border: none;
-            box-shadow: none; padding: 8px 12px; }
+            box-shadow: none; padding: 8px 16px; min-height: 48px; }
 headerbar .title { font-size: 14px; font-weight: 600; }
 .sidebar { background-color: #171717; border-right: 1px solid rgba(255,255,255,.06);
-           padding: 14px 12px 12px; }
+           padding: 16px 12px 12px; }
 .card { background-color: #2a2a2a; border: 1px solid rgba(255,255,255,.07);
-        border-radius: 16px; padding: 14px 16px; }
-.card-title { color: rgba(255,255,255,.45); font-size: 11px; font-weight: 600;
+        border-radius: 16px; padding: 16px; }
+.card-title, .group-title { color: #9a9a9a; font-size: 11px; font-weight: 600;
               letter-spacing: .8px; }
-.muted { color: rgba(255,255,255,.45); font-size: 11px; }
-.body { color: rgba(255,255,255,.82); font-size: 13px; }
+.muted { color: #a8a8a8; font-size: 12px; }
+.meta { color: #9a9a9a; font-size: 11px; }
+.body { color: #dcdcdc; font-size: 13px; }
 .eyebrow { color: #ff9a3d; font-size: 10px; font-weight: 700; letter-spacing: 1.8px; }
-.brand { color: #ffffff; font-size: 16px; font-weight: 600; letter-spacing: -.2px; }
+.brand { color: #ffffff; font-size: 15px; font-weight: 600; letter-spacing: -.2px; }
 .accent { color: #ff9a3d; }
+.greeting { color: #f2f2f2; font-size: 28px; font-weight: 600; letter-spacing: -.4px; }
+.greeting-sub { color: #a8a8a8; font-size: 14px; }
+.msg-assistant { color: #ececec; font-size: 15px; }
+.msg-user { background-color: #2f2f2f; color: #f4f4f4; font-size: 15px;
+            border-radius: 20px; padding: 10px 16px; }
+.msg-error { background-color: rgba(255,90,90,.10); color: #ffb4b4;
+             font-size: 14px; border-radius: 16px; padding: 12px 16px; }
+.thinking { color: #a8a8a8; font-size: 14px; }
 textview, textview text { background-color: transparent; color: #ececec; font-size: 15px; }
-.composer { background-color: #2f2f2f; border: 1px solid rgba(255,255,255,.08);
-            border-radius: 28px; padding: 6px 8px;
-            box-shadow: 0 8px 28px rgba(0,0,0,.28); }
+.composer { background-color: #2f2f2f; border: 1px solid rgba(255,255,255,.10);
+            border-radius: 28px; padding: 4px 8px;
+            box-shadow: 0 8px 24px rgba(0,0,0,.28);
+            transition: border-color 160ms ease, box-shadow 160ms ease; }
+.composer:focus-within { border-color: rgba(255,255,255,.32);
+            box-shadow: 0 8px 24px rgba(0,0,0,.28), 0 0 0 3px rgba(255,255,255,.08); }
 entry { background-color: transparent; color: #f4f4f4; border: none;
-        box-shadow: none; padding: 10px 8px; font-size: 15px; caret-color: #ffffff; }
+        box-shadow: none; padding: 12px 8px; font-size: 15px; caret-color: #ffffff; }
 entry:focus { border: none; box-shadow: none; }
 button { background-image: none; background-color: transparent; color: #ececec;
          border: none; box-shadow: none; border-radius: 10px;
-         padding: 8px 12px; font-size: 13px; }
+         padding: 8px 12px; font-size: 13px;
+         transition: background-color 140ms ease, color 140ms ease; }
 button:hover { background-color: rgba(255,255,255,.07); }
 button:active, button:checked { background-color: rgba(255,255,255,.12); }
-button.ghost { color: rgba(255,255,255,.65); padding: 7px 10px; font-size: 12.5px; }
+button:focus { outline: 2px solid rgba(255,255,255,.45); outline-offset: -2px; }
+button.ghost { color: #c9c9c9; padding: 8px; font-size: 12px; }
 button.ghost:hover { background-color: rgba(255,255,255,.07); color: #ffffff; }
-button.newchat { font-weight: 500; padding: 10px 12px; }
+button.destructive:hover { background-color: rgba(255,90,90,.14); color: #ffb4b4; }
+button.newchat { font-weight: 500; font-size: 14px; padding: 10px 12px; }
 button.icon { border-radius: 999px; padding: 8px; min-width: 20px; min-height: 20px; }
-button.chip { border: 1px solid rgba(255,255,255,.12); border-radius: 999px;
-              padding: 8px 14px; color: rgba(255,255,255,.75); font-size: 12.5px; }
-button.chip:hover { background-color: rgba(255,255,255,.07); color: #ffffff; }
+button.chip { border: 1px solid rgba(255,255,255,.14); border-radius: 999px;
+              padding: 10px 16px; color: #d8d8d8; font-size: 13px; }
+button.chip:hover { background-color: rgba(255,255,255,.08); color: #ffffff;
+              border-color: rgba(255,255,255,.24); }
 button.send { background-color: #ffffff; color: #111111; font-weight: 700;
-              border-radius: 999px; padding: 8px 13px; font-size: 15px; }
+              border-radius: 999px; padding: 8px; min-width: 20px; min-height: 20px; }
 button.send:hover { background-color: #e8e8e8; }
-button.send:disabled { background-color: rgba(255,255,255,.18);
-                       color: rgba(255,255,255,.4); }
-checkbutton { color: rgba(255,255,255,.7); font-size: 12.5px; }
+button.send:disabled { background-color: rgba(255,255,255,.16);
+                       color: rgba(255,255,255,.35); }
+checkbutton { color: #c9c9c9; font-size: 12px; }
 separator { background-color: rgba(255,255,255,.08); min-height: 1px; }
 scrollbar { background-color: transparent; border: none; }
 scrollbar slider { background-color: rgba(255,255,255,.18); border-radius: 999px;
                    min-width: 6px; min-height: 6px; }
-.chatrow { padding: 9px 10px; font-size: 13px; }
+scrollbar slider:hover { background-color: rgba(255,255,255,.32); }
+.chatrow { padding: 8px 12px; font-size: 13px; color: #dcdcdc; }
 row { background-color: transparent; border-radius: 10px; }
 row:hover { background-color: rgba(255,255,255,.06); }
 row:selected { background-color: rgba(255,255,255,.10); }
-combobox button { background-color: transparent; color: rgba(255,255,255,.85);
-                  font-weight: 600; border-radius: 10px; padding: 6px 10px; }
+row:selected .chatrow { color: #ffffff; }
+combobox button { background-color: transparent; color: #e8e8e8;
+                  font-weight: 600; font-size: 14px; border-radius: 10px; padding: 8px 12px; }
 combobox button:hover { background-color: rgba(255,255,255,.07); }
 menu, popover { background-color: #2a2a2a; color: #ececec;
                 border: 1px solid rgba(255,255,255,.10); border-radius: 14px;
@@ -309,6 +400,7 @@ menuitem { padding: 8px 12px; border-radius: 8px; font-size: 13px; }
 menuitem:hover { background-color: rgba(255,255,255,.09); }
 dialog { background-color: #242424; color: #ececec; }
 button.plus-on { color: #ffb066; }
+selection { background-color: rgba(255,154,61,.35); color: #ffffff; }
 """
 
 
@@ -316,11 +408,24 @@ CSS_LIGHT = b"""
 window { background-color: #ffffff; color: #1a1a1a; }
 headerbar, headerbar.titlebar, .titlebar { background-color: #ffffff; background-image: none; color: #1a1a1a; }
 .sidebar { background-color: #f7f7f7; border-right-color: rgba(0,0,0,.07); }
-.card, .composer { background-color: #f4f4f4; border-color: rgba(0,0,0,.08); }
-.brand { color: #1a1a1a; } .body { color: #333333; }
-.muted { color: #8a8a8a; } textview, textview text { color: #1a1a1a; }
-entry { color: #1a1a1a; } button { color: #262626; }
+.card { background-color: #f4f4f4; border-color: rgba(0,0,0,.08); }
+.composer { background-color: #ffffff; border-color: rgba(0,0,0,.14); }
+.composer:focus-within { border-color: rgba(0,0,0,.38);
+            box-shadow: 0 8px 24px rgba(0,0,0,.10), 0 0 0 3px rgba(0,0,0,.06); }
+.brand, .greeting { color: #1a1a1a; } .body, .chatrow { color: #333333; }
+.muted, .greeting-sub, .thinking { color: #5f5f5f; }
+.meta, .card-title, .group-title { color: #666666; }
+.msg-assistant { color: #1a1a1a; }
+.msg-user { background-color: #f0f0f0; color: #1a1a1a; }
+textview, textview text { color: #1a1a1a; }
+entry { color: #1a1a1a; caret-color: #1a1a1a; } button { color: #262626; }
+button.ghost { color: #444444; }
+button.chip { color: #333333; border-color: rgba(0,0,0,.16); }
 button.send { background-color: #111111; color: #ffffff; }
+button.send:disabled { background-color: rgba(0,0,0,.14); color: rgba(0,0,0,.35); }
+row:hover { background-color: rgba(0,0,0,.05); }
+row:selected { background-color: rgba(0,0,0,.08); }
+row:selected .chatrow { color: #111111; }
 dialog { background-color: #ffffff; color: #1a1a1a; }
 """
 
@@ -457,7 +562,7 @@ def build_window(Gtk, GLib):
              "mode": "wide", "web": False, "settings": load_settings()}
 
     # --- sidebar (Adwaita-style: flat list, footer actions)
-    side = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
+    side = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
     side.get_style_context().add_class("sidebar")
     side.set_size_request(264, -1)
     brand_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
@@ -468,31 +573,34 @@ def build_window(Gtk, GLib):
     brand_text.pack_start(_label(Gtk, "Bishal OS", "muted", wrap=False),
                           False, False, 0)
     brand_row.pack_start(brand_text, False, False, 0)
-    side.pack_start(brand_row, False, False, 6)
+    side.pack_start(brand_row, False, False, 8)
     new_btn = _icon_button(Gtk, Gtk.Button(), "new_chat", "New chat")
     new_btn.get_style_context().add_class("newchat"); new_btn.set_alignment(0, 0.5)
-    side.pack_start(new_btn, False, False, 0)
-    side.pack_start(_label(Gtk, "Chats", "card-title", wrap=False),
-                    False, False, 4)
+    side.pack_start(new_btn, False, False, 8)
     chat_list = Gtk.ListBox()
     chat_list.set_selection_mode(Gtk.SelectionMode.SINGLE)
     list_scroll = Gtk.ScrolledWindow()
     list_scroll.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
     list_scroll.add(chat_list)
     side.pack_start(list_scroll, True, True, 0)
-    status_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
+    side.pack_start(Gtk.Separator(), False, False, 4)
+    status_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
     _ready_icon = _icon(Gtk, "ready", 14)
     if _ready_icon is not None:
         status_row.pack_start(_ready_icon, False, False, 0)
     status_label = _label(Gtk, "", "muted", wrap=False)
     status_row.pack_start(status_label, False, False, 0)
-    side.pack_start(status_row, False, False, 2)
+    status_row.set_margin_start(8)
+    side.pack_start(status_row, False, False, 0)
     footer = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=4)
     settings_btn = _icon_button(Gtk, Gtk.Button(), "settings", "Settings")
     settings_btn.get_style_context().add_class("ghost")
+    settings_btn.set_tooltip_text("Settings")
     footer.pack_start(settings_btn, False, False, 0)
     del_btn = _icon_button(Gtk, Gtk.Button(), "delete", "Delete chat")
     del_btn.get_style_context().add_class("ghost")
+    del_btn.get_style_context().add_class("destructive")
+    del_btn.set_tooltip_text("Delete this chat")
     footer.pack_end(del_btn, False, False, 0)
     side.pack_start(footer, False, False, 0)
     root.pack_start(side, False, False, 0)
@@ -521,90 +629,104 @@ def build_window(Gtk, GLib):
     win.connect("size-allocate", lambda _w, a: apply_layout(a.width))
     toggle.connect("toggled", lambda b: side.set_visible(b.get_active()))
 
-    # --- main
-    main_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14)
-    main_box.set_border_width(20)
-    main_box.get_style_context().add_class("glass-main")
+    # --- main: one centred reading column (768px), 8pt grid
+    main_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+    main_box.set_border_width(16)
     root.pack_start(main_box, True, True, 0)
-    history = Gtk.TextView(editable=False, cursor_visible=False,
-                           wrap_mode=Gtk.WrapMode.WORD_CHAR)
-    history.set_left_margin(72); history.set_right_margin(72)
-    history.set_top_margin(20); history.set_bottom_margin(20)
-    buf = history.get_buffer()
-    tags = {
-        "user": buf.create_tag("user", foreground="#ffab5e", weight=800,
-                               scale=0.78, pixels_above_lines=14,
-                               pixels_below_lines=4, justification=Gtk.Justification.RIGHT),
-        "assistant": buf.create_tag("assistant", foreground="rgba(198,211,233,.55)",
-                                    weight=800, scale=0.78,
-                                    pixels_above_lines=14,
-                                    pixels_below_lines=4),
-        "error": buf.create_tag("error", foreground="#ff8a8a", weight=800,
-                                scale=0.78, pixels_above_lines=14,
-                                pixels_below_lines=4),
-        "body": buf.create_tag("body", foreground="#e3ecf9",
-                               pixels_below_lines=2),
-        "user_body": buf.create_tag("user_body", foreground="#ffffff",
-                                    paragraph_background="#2f2f2f",
-                                    left_margin=180, right_margin=6,
-                                    pixels_above_lines=3,
-                                    pixels_below_lines=3,
-                                    justification=Gtk.Justification.RIGHT),
-        "heading": buf.create_tag("heading", foreground="#ffffff",
-                                  weight=820, scale=1.18,
-                                  pixels_above_lines=8,
-                                  pixels_below_lines=4),
-        "bold": buf.create_tag("bold", foreground="#ffffff", weight=740),
-        "code": buf.create_tag("code", foreground="#9fe8a9",
-                               family="Monospace",
-                               paragraph_background="#081120",
-                               left_margin=10, right_margin=10,
-                               pixels_above_lines=4,
-                               pixels_below_lines=4),
-        "inline_code": buf.create_tag("inline_code", foreground="#a9ecb2",
-                                      family="Monospace",
-                                      background="#0d1a30"),
-    }
+    column_widgets = []          # widgets aligned to the reading column
+
+    def align_column(width):
+        margin = max(8, (width - READING_WIDTH) // 2)
+        for w in column_widgets:
+            w.set_margin_start(margin); w.set_margin_end(margin)
+    win.connect("size-allocate",
+                lambda _w, a: align_column(a.width - 264
+                                           if side.get_visible()
+                                           else a.width))
+
+    # empty state: greeting + suggestion chips, only before first message
+    empty_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
+    empty_box.set_valign(Gtk.Align.CENTER)
+    empty_box.set_no_show_all(True)  # visibility owned by _show_empty()
+    greet = _label(Gtk, "Namaste.", "greeting", wrap=False)
+    greet.set_xalign(0.5); greet.set_halign(Gtk.Align.CENTER)
+    empty_box.pack_start(greet, False, False, 0)
+    sub = _label(Gtk, "Ask anything \u2014 offline, on this device.",
+                 "greeting-sub", wrap=False)
+    sub.set_xalign(0.5); sub.set_halign(Gtk.Align.CENTER)
+    empty_box.pack_start(sub, False, False, 8)
+    chips = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+    chips.set_halign(Gtk.Align.CENTER)
+    empty_box.pack_start(chips, False, False, 0)
+    main_box.pack_start(empty_box, True, True, 0)
+
+    # messages: real rows (user bubble right, assistant plain column)
+    msg_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=24)
+    msg_box.set_border_width(8)
+    msg_box.set_valign(Gtk.Align.START)
     scroll = Gtk.ScrolledWindow()
-    scroll.set_policy(Gtk.PolicyType.AUTOMATIC, Gtk.PolicyType.AUTOMATIC)
-    scroll.add(history)
+    scroll.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
+    scroll.add(msg_box)
+    scroll.set_no_show_all(True)
     main_box.pack_start(scroll, True, True, 0)
-    token_label = _label(Gtk, "", "muted", wrap=False)
+    column_widgets.append(scroll)
+    token_label = _label(Gtk, "", "meta", wrap=False)
     token_label.set_xalign(1.0)
     main_box.pack_start(token_label, False, False, 0)
+    column_widgets.append(token_label)
 
-    def render_markdown(text, role="assistant"):
-        for kind, chunk in parse_markdown(text):
-            if role == "user" and kind == "plain":
-                tag = tags["user_body"]
-            else:
-                tag = tags.get(kind, tags["body"])
-            buf.insert_with_tags(buf.get_end_iter(), chunk, tag)
-        buf.insert(buf.get_end_iter(), "\n\n")
-        mark = buf.create_mark(None, buf.get_end_iter(), False)
-        history.scroll_to_mark(mark, 0.0, False, 0.0, 1.0)
+    def _scroll_bottom():
+        adj = scroll.get_vadjustment()
+        GLib.idle_add(lambda: (adj.set_value(adj.get_upper()), False)[-1])
+
+    def _message_row(role, text):
+        row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=0)
+        lab = Gtk.Label(xalign=0, yalign=0)
+        lab.set_line_wrap(True)
+        lab.set_selectable(True)
+        lab.set_markup(markdown_markup(text))
+        if role == "user":
+            lab.get_style_context().add_class("msg-user")
+            lab.set_max_width_chars(64)
+            row.pack_end(lab, False, False, 0)
+        elif role == "error":
+            lab.get_style_context().add_class("msg-error")
+            lab.set_markup("<b>Error</b>\n" + markdown_markup(text))
+            row.pack_start(lab, True, True, 0)
+        else:
+            lab.get_style_context().add_class("msg-assistant")
+            row.pack_start(lab, True, True, 0)
+        msg_box.pack_start(row, False, False, 0)
+        row.show_all()
+        return lab
+
+    def _show_empty(show):
+        empty_box.set_visible(show)
+        scroll.set_visible(not show)
 
     def append(role, text, stream=False):
-        if role == "error":
-            buf.insert_with_tags(buf.get_end_iter(), "Error\n", tags["error"])
+        _show_empty(False)
         if stream and role == "assistant":
+            lab = _message_row(role, "")
             chunks = ai.chunk_text(text)
             state["cancel"] = False
-            def step(i=[0]):
+            def step(i=[0], shown=[""]):
                 if state["cancel"] or i[0] >= len(chunks):
-                    if i[0] >= len(chunks):
-                        buf.insert(buf.get_end_iter(), "\n\n")
+                    lab.set_markup(markdown_markup(text))
+                    _scroll_bottom()
                     return False
-                buf.insert_with_tags(buf.get_end_iter(), chunks[i[0]],
-                                     tags["body"])
+                shown[0] += chunks[i[0]]
+                lab.set_markup(markdown_markup(shown[0]))
                 i[0] += 1
+                _scroll_bottom()
                 return True
             GLib.timeout_add(18, step)
         else:
-            render_markdown(text, role)
+            _message_row(role, text)
+        _scroll_bottom()
 
     def current_model():
-        return model_combo.get_active_text()
+        return model_combo.get_active_id()
 
     def refresh_tokens():
         msgs = ai.chat_messages(state["chat_id"]) if state["chat_id"] else []
@@ -612,19 +734,38 @@ def build_window(Gtk, GLib):
 
     def load_chat(chat_id):
         state["chat_id"] = chat_id
-        buf.set_text("")
-        for m in ai.chat_messages(chat_id):
+        for child in msg_box.get_children():
+            msg_box.remove(child)
+        msgs = ai.chat_messages(chat_id)
+        for m in msgs:
             append(m["role"], m["text"])
+        _show_empty(not msgs)
         refresh_tokens()
+        entry.grab_focus()
 
     def refresh_list(select_id=None):
         for row in chat_list.get_children():
             chat_list.remove(row)
+        group = None
         for c in ai.chat_list():
+            g = chat_group(c.get("updated") or 0)
+            if g != group:                      # section header row
+                group = g
+                head = Gtk.ListBoxRow()
+                head.set_selectable(False); head.set_activatable(False)
+                head.chat_id = None
+                hlab = _label(Gtk, g.upper(), "group-title", wrap=False)
+                hlab.set_margin_start(12); hlab.set_margin_top(12)
+                hlab.set_margin_bottom(4)
+                head.add(hlab)
+                chat_list.add(head)
             row = Gtk.ListBoxRow()
             row.chat_id = c["id"]
-            lab = _label(Gtk, c["title"] or "New chat", "body", wrap=False)
-            lab.get_style_context().add_class("chatrow")
+            title = c["title"] or "New chat"
+            lab = _label(Gtk, title, "chatrow", wrap=False)
+            lab.set_ellipsize(3)                # PANGO_ELLIPSIZE_END
+            lab.set_single_line_mode(True)
+            row.set_tooltip_text(title)
             row.add(lab)
             chat_list.add(row)
             if c["id"] == select_id:
@@ -634,8 +775,7 @@ def build_window(Gtk, GLib):
     def new_chat(_w=None):
         cid = ai.chat_create(model=current_model())
         refresh_list(cid)
-        load_chat(cid)
-        append("assistant", "Namaste.")
+        load_chat(cid)          # empty state greets; no fake message
     new_btn.connect("clicked", new_chat)
 
     def on_select(_lb, row):
@@ -660,7 +800,7 @@ def build_window(Gtk, GLib):
             models = [m["id"] for m in st.get("models", []) if m.get("pinned")]
             model_combo.remove_all()
             for mid in models:
-                model_combo.append_text(mid)
+                model_combo.append(mid, model_display(mid))
             if models:
                 model_combo.set_active(0)
         except Exception as exc:
@@ -673,6 +813,8 @@ def build_window(Gtk, GLib):
         state["busy"] = on
         send_btn.set_visible(not on)
         stop_btn.set_visible(on)
+        if not on:
+            send_btn.set_sensitive(bool(entry.get_text().strip()))
 
     def ask(text, prompt_for_engine=None):
         if state["busy"] or not text:
@@ -687,6 +829,9 @@ def build_window(Gtk, GLib):
         remember = remember_check.get_active()
         model = current_model()
         set_busy(True); state["cancel"] = False
+        thinking = _message_row("assistant", "Thinking\u2026")
+        thinking.get_style_context().add_class("thinking")
+        thinking_row = thinking.get_parent()
         web_on = state["web"]
         agent_on = agent_check.get_active()
         def job():
@@ -708,6 +853,8 @@ def build_window(Gtk, GLib):
                 result, error = None, exc
             def finish():
                 set_busy(False)
+                if thinking_row.get_parent() is msg_box:
+                    msg_box.remove(thinking_row)
                 if state["cancel"]:
                     append("assistant", "Stopped.")
                     return False
@@ -735,7 +882,7 @@ def build_window(Gtk, GLib):
             name, body = state["attachment"]
             prompt = f"File {name}:\n{body}\n\n{text}"
             state["attachment"] = None
-            attach_label.set_text("")
+            attach_label.set_text(""); attach_label.hide()
         ask(text, prompt_for_engine=prompt)
 
     def on_stop(_w=None):
@@ -784,6 +931,7 @@ def build_window(Gtk, GLib):
                     body = fh.read()
                 state["attachment"] = (os.path.basename(path), body)
                 attach_label.set_text(os.path.basename(path))
+                attach_label.show()
             except Exception as exc:
                 append("error", format_error(exc))
         dlg.destroy()
@@ -987,7 +1135,7 @@ def build_window(Gtk, GLib):
                 return done
             def finish(done):
                 ai.wizard_mark(dismissed=True, downloaded=done)
-                append("assistant", "Downloaded: " + ", ".join(done)
+                append("assistant", "Downloaded: " + ", ".join(model_display(d) for d in done)
                        + ". Restart the engine service if chat still "
                          "reports it unreachable.")
                 refresh_status()
@@ -1015,7 +1163,8 @@ def build_window(Gtk, GLib):
         remember_check.set_active(cfg["memory"])
         agent_check.set_active(cfg["agent"])
         entry.set_placeholder_text(
-            "Sodhnus\u2026" if cfg["language"] != "en" else "Ask\u2026")
+            "Sodhnus\u2026" if cfg["language"] != "en"
+            else "Ask anything")
         light = Gtk.CssProvider()
         if cfg["theme"] == "light":
             light.load_from_data(CSS_LIGHT)
@@ -1032,7 +1181,7 @@ def build_window(Gtk, GLib):
         rows = [("voice", "Voice", [("main", "Main (Meena)"),
                                      ("clone", "Clone (my voice)"),
                                      ("sush", "Sush (trained)")]),
-                ("model_tier", "Model tier", [(t, t.title()) for t in SETTINGS_CHOICES["model_tier"]]),
+                ("model_tier", "Model", [(t, TIER_LABELS[t]) for t in SETTINGS_CHOICES["model_tier"]]),
                 ("theme", "Theme", [("dark", "Dark"), ("light", "Light")]),
                 ("language", "Language", [("en", "English"), ("ne", "Nepali"),
                                           ("roman-ne", "Roman Nepali")]),
@@ -1134,16 +1283,19 @@ def build_window(Gtk, GLib):
     more_menu.show_all()
 
     attach_label = _label(Gtk, "", "muted", wrap=False)
+    attach_label.set_no_show_all(True)   # no empty row stealing space
     main_box.pack_start(attach_label, False, False, 0)
+    column_widgets.append(attach_label)
     input_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=4)
     input_row.get_style_context().add_class("composer")
-    input_row.set_margin_start(56); input_row.set_margin_end(56)
+    column_widgets.append(input_row)     # aligned with reading column
     plus_btn = _icon_button(Gtk, Gtk.MenuButton(), "plus", size=18)
     plus_btn.get_style_context().add_class("icon")
     plus_btn.set_popup(plus_menu)
     plus_btn.set_tooltip_text("Tools and attachments")
     entry = Gtk.Entry(placeholder_text="Ask anything")
     entry.connect("activate", on_send)
+    entry.get_accessible().set_name("Message Sagarmatha AI")
     mic_btn = _icon_button(Gtk, Gtk.Button(), "mic", size=18)
     mic_btn.get_style_context().add_class("icon")
     mic_btn.set_tooltip_text("Voice input")
@@ -1159,7 +1311,15 @@ def build_window(Gtk, GLib):
     send_btn = _icon_button(Gtk, Gtk.Button(), "send", size=18)
     send_btn.get_style_context().add_class("send")
     send_btn.set_tooltip_text("Send")
+    send_btn.get_accessible().set_name("Send message")
+    send_btn.set_sensitive(False)        # enabled only with text
     send_btn.connect("clicked", on_send)
+    entry.connect("changed", lambda e: send_btn.set_sensitive(
+        bool(e.get_text().strip()) and not state["busy"]))
+    for btn, name in ((plus_btn, "Tools and attachments"),
+                      (mic_btn, "Voice input"), (more_btn, "More actions"),
+                      (stop_btn, "Stop generating")):
+        btn.get_accessible().set_name(name)
     input_row.pack_start(plus_btn, False, False, 0)
     input_row.pack_start(entry, True, True, 0)
     input_row.pack_start(more_btn, False, False, 0)
@@ -1167,15 +1327,12 @@ def build_window(Gtk, GLib):
     input_row.pack_start(stop_btn, False, False, 0)
     input_row.pack_start(send_btn, False, False, 0)
     main_box.pack_start(input_row, False, False, 0)
-    # suggestion chips (empty-state pattern)
-    chips = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
-    chips.set_halign(Gtk.Align.CENTER)
+    # suggestion chips live in the empty state only (no permanent clutter)
     for text in ("Aaja kati gate ho?", "123*45 kati huncha",
                  "Disk usage hera", "Nepal ko capital k ho?"):
         chip = Gtk.Button(label=text); chip.get_style_context().add_class("chip")
         chip.connect("clicked", lambda _b, t=text: ask(t))
         chips.pack_start(chip, False, False, 0)
-    main_box.pack_start(chips, False, False, 2)
     # features panel (right rail, toggled from header)
     features_panel = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
     features_panel.get_style_context().add_class("sidebar")

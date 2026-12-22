@@ -6,10 +6,10 @@ super-intelligent. It can pick wrong tools/facts; the runtime —
 not the model — owns safety, step caps and evidence.
 
 ## Research conclusions
-- Qwen3-4B-Instruct-2507: native `<tool_call>` format, BFCL-v3 61.9,
+- Sagarmatha Pro: native `<tool_call>` format, BFCL-v3 61.9,
   Apache-2.0, non-thinking (fast). llama-server needs `--jinja` so
   tool calls parse into structured `tool_calls`.
-- Qwen2.5-1.5B (4 GB tier) also emits native tool calls via the same
+- Sagarmatha Standard (4 GB tier) also emits native tool calls via the same
   template (verified live 2026-12-22), but reasoning is weaker.
 - ReAct loop with hard caps (3-7 steps QA agents), one action per
   step, observation fed back, repeat-action stop, deadline.
@@ -45,15 +45,15 @@ not the model — owns safety, step caps and evidence.
 ## Tiers
 | RAM | Model | ctx | steps |
 |---|---|---|---|
-| <3 GB | Qwen2.5-0.5B Q4_K_M | 2048 | 3 |
-| 4 GB | Qwen2.5-1.5B Q4_K_M | 2048 | 4 |
-| 8 GB | Qwen3-4B-Instruct-2507 Q4_K_M | 4096 | 6 |
+| <3 GB | Sagarmatha Lite Q4_K_M | 2048 | 3 |
+| 4 GB | Sagarmatha Standard Q4_K_M | 2048 | 4 |
+| 8 GB | Sagarmatha Pro Q4_K_M | 4096 | 6 |
 
 ## Verified 2026-12-22
 - Mock-LLM tests 8/8: tiers, safe tools, fast path, loop,
   reflection+repeat stop, text tool-call fallback, step cap,
   confirm gate.
-- Real Qwen2.5-1.5B via llama-server --jinja: native tool call
+- Real Sagarmatha Standard via llama-server --jinja: native tool call
   emitted (disk.usage); multi-part goal then fixed by hybrid
   planner (disk + calc both tool-sourced, 5535 correct, ~0 s).
 - files.search attempt failed on `/home` path; home aliases now

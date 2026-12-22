@@ -1,7 +1,7 @@
 # Sagarmatha AI — native assistant (Phase 2)
 
 Local-first, user-space only. Builds on Phase 1 (`bishal_ai.py`: pinned
-llama.cpp v1.2.0 + Qwen2.5 0.5B/1.5B GGUF catalogue, licence gate,
+llama.cpp v1.2.0 + Sagarmatha Lite/Standard GGUF catalogue, licence gate,
 checksum-or-delete downloads, hardware router capped at 60% RAM).
 No kernel AI, no arbitrary shell, no root execution, no telemetry.
 

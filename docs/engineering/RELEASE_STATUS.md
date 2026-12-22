@@ -229,7 +229,7 @@ Gate 1 PASSED: run #32 ISO, one uninterrupted clean install, zero manual repair,
   mandatory source provenance (no schedule invented),
   remittance calculator, offline-maps links/cache design,
   school-mode profile. Tests 16/16 at push time.
-- AI engine: llama.cpp v1.2.0 + Qwen2.5 model pins pushed
+- AI engine: llama.cpp v1.2.0 + Sagarmatha Lite/Standard model pins pushed
   `9d089f6`; build workflow added via web UI `d93694e` and
   run #1 dispatched (50799859035). Engine artifact, model
   download, and offline inference are **unverified** — no

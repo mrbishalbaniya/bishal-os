@@ -10,11 +10,11 @@ scripts/build-llama.sh verifies that hash before building
 llama-server (CPU, GGML_NATIVE=OFF for portability).
 .github/workflows/build-llama.yml is a LOCAL DRAFT: the connector
 cannot push workflow files; apply via GitHub web UI, then dispatch.
-Model catalogue (pinned, Apache-2.0, official Qwen HF repos,
+Model catalogue (pinned, Apache-2.0, official upstream repos,
 lfs sha256 cross-checked with X-Linked-ETag 2026-12-21):
-qwen2.5-0.5b Q4_K_M 491,400,032 B sha256 74a4da8c...;
-qwen2.5-1.5b Q4_K_M 1,117,320,736 B sha256 6a1a2eb6...
-Large tier unpinned on purpose (3B is qwen-research licence,
+Sagarmatha Lite Q4_K_M 491,400,032 B sha256 74a4da8c...;
+Sagarmatha Standard Q4_K_M 1,117,320,736 B sha256 6a1a2eb6...
+Large tier unpinned on purpose (3B sibling is non-commercial licence,
 7B GGUF split-file); manager refuses it.
 Service: sysusers.d creates unprivileged bishal-ai user,
 tmpfiles.d state dirs, branding hook runs both; unit only starts

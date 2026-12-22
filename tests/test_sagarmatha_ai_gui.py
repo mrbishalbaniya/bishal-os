@@ -101,7 +101,7 @@ def test_artist_polish():
     assert len(peaks) == 6 and sun[2] >= 3
     assert peaks[3][1] < peaks[0][1]  # tallest peak above base
     src = open(os.path.join(lib, "sagarmatha_ai_gui.py")).read()
-    for needle in ("_mountain_area", "user_body", "paragraph_background",
+    for needle in ("_mountain_area", "msg-user", "border-radius: 20px",
                    "button.ghost", "button.newchat", ".eyebrow",
                    "border-radius: 28px"):
         assert needle in src, needle
@@ -178,7 +178,7 @@ def test_settings_and_features():
     src = open(os.path.join(lib, "sagarmatha_ai_gui.py")).read()
     for needle in ("on_settings", "Settings", "features_panel",
                    "FEATURES", "Clear memory", "Tools permission",
-                   "Model tier", "CSS_LIGHT", "suggestion chips",
+                   "TIER_LABELS", "CSS_LIGHT", "suggestion chips",
                    "Aaja kati gate ho?"):
         assert needle in src, needle
 
@@ -196,3 +196,53 @@ def test_symbolic_icons_no_emoji():
         assert names[0].endswith("-symbolic"), (key, names)
     assert "new_from_icon_name" in src and "has_icon" in src
     assert "_icon_button" in src
+
+
+def test_ux_expert_pass():
+    import datetime, time
+    # WCAG AA (>=4.5) for every text colour on its surface
+    c = gui.COLOURS
+    for fg, bg in ((c["text"], c["bg"]), (c["muted"], c["bg"]),
+                   (c["muted"], c["sidebar"]), (c["faint"], c["sidebar"]),
+                   (c["text"], c["surface"])):
+        assert gui.contrast_ratio(fg, bg) >= 4.5, (fg, bg)
+    assert gui.contrast_ratio("#ffffff", "#000000") > 20
+    # 8pt grid + type scale tokens
+    assert all(v % 4 == 0 for v in gui.SPACING)
+    assert gui.TYPE_SCALE["body"] == 15 and gui.READING_WIDTH == 768
+    # sidebar grouping by calendar day
+    now = datetime.datetime(2026, 12, 23, 12, 0)
+    ts = lambda d: int(datetime.datetime(2026, 12, d, 9, 0).timestamp())
+    assert gui.chat_group(ts(23), now) == "Today"
+    assert gui.chat_group(ts(22), now) == "Yesterday"
+    assert gui.chat_group(ts(19), now) == "Previous 7 days"
+    assert gui.chat_group(ts(1), now) == "Older"
+    # markup escaping (no injection into Pango)
+    mk = gui.markdown_markup("a <b> **bold** `x<y`")
+    assert "&lt;b&gt;" in mk and "<b>bold</b>" in mk and "x&lt;y" in mk
+    src = open(os.path.join(lib, "sagarmatha_ai_gui.py")).read()
+    for needle in ("empty_box", "Namaste.", "msg-user", "msg-assistant",
+                   "group-title", "chat_group", "set_ellipsize",
+                   "composer:focus-within", "button:focus",
+                   "set_sensitive(False)", "Thinking", "align_column",
+                   "get_accessible().set_name", "READING_WIDTH"):
+        assert needle in src, needle
+    # old broken full-width user bar is gone
+    assert "paragraph_background" not in src
+    assert "left_margin=180" not in src
+
+def test_sagarmatha_branding_no_vendor_names():
+    # Public tiers only; vendor/internal ids never displayed.
+    assert gui.model_display("qwen2.5-0.5b") == "Sagarmatha Lite"
+    assert gui.model_display("qwen2.5-1.5b") == "Sagarmatha Standard"
+    assert gui.model_display("qwen3-4b-instruct-2507") == "Sagarmatha Pro"
+    assert gui.TIER_LABELS["large"] == "Sagarmatha Pro"
+    shown = "\n".join(gui.status_lines(gui.ai.status()))
+    shown += gui.context_label([{"text": "hi"}], "qwen3-4b-instruct-2507")
+    shown += " ".join(i["label"] for i in gui.ai.wizard_catalogue()
+                       if i["kind"] == "chat")
+    assert "Sagarmatha Lite" in shown and "Sagarmatha Pro" in shown
+    assert "qwen" not in shown.lower()
+    src = open(os.path.join(lib, "sagarmatha_ai_gui.py")).read()
+    assert "append(mid, model_display(mid))" in src
+    assert "get_active_id()" in src
