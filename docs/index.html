@@ -684,5 +684,17 @@ bishal-theme list</code></pre>
 
 </script>
 <!-- /prefs -->
-</body>
+<div id="agent-chat" style="position:fixed;right:16px;bottom:16px;z-index:9999;font-family:Inter,sans-serif">
+<button id="agent-open" style="background:#38bdf8;color:#07111f;border:0;border-radius:999px;padding:12px 18px;font-weight:700;cursor:pointer">Sagarmatha AI</button>
+<div id="agent-box" style="display:none;width:320px;max-width:90vw;background:#0b1729;color:#e5eefc;border:1px solid #1e3a5f;border-radius:16px;padding:14px;margin-bottom:10px">
+<b>Sagarmatha AI</b><p style="font-size:13px;opacity:.8">Bishal OS bare sodha. Demo assistant ho.</p>
+<div id="agent-log" style="font-size:14px;max-height:220px;overflow:auto"></div>
+<input id="agent-in" placeholder="Question..." style="width:100%;padding:10px;border-radius:10px;border:1px solid #1e3a5f;background:#07111f;color:#fff">
+</div></div>
+<script>
+(function(){var b=document.getElementById('agent-open'),box=document.getElementById('agent-box'),inp=document.getElementById('agent-in'),log=document.getElementById('agent-log');
+b.onclick=function(){box.style.display=box.style.display=='none'?'block':'none'};
+function ans(q){q=q.toLowerCase();if(q.includes('download'))return 'Download page ma Light, Full, UEFI cha.';if(q.includes('nepali')||q.includes('nepal'))return 'Nepali language, BS date, Nepal Hub cha.';if(q.includes('secure')||q.includes('security'))return 'Signed update repo, firewall, AppArmor hardening cha.';if(q.includes('update'))return 'ISO feri install nagari signed repo bata update huncha.';return 'Bishal OS: Nepalese Linux, Sagarmatha 1.0. Download, docs, demo hera.'}
+inp.onkeydown=function(e){if(e.key=='Enter'&&inp.value){log.innerHTML+='<p><b>You:</b> '+inp.value+'</p><p><b>AI:</b> '+ans(inp.value)+'</p>';inp.value='';log.scrollTop=9999}}})();
+</script></body>
 </html>
