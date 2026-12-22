@@ -777,3 +777,6 @@ html{scroll-padding-top:110px}
 /* polish button hover */
 .btn{transition:transform .18s ease,box-shadow .18s ease}
 .btn:hover{transform:translateY(-1px)}
+/* polish card lift */
+.bento-card{transition:transform .2s ease}
+.bento-card:hover{transform:translateY(-2px)}
