@@ -1,9 +1,78 @@
-<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Bishal OS Tiny</title>
-<style>body{margin:0;background:#07111f;color:#e5eefc;font-family:Inter,system-ui,sans-serif;text-align:center;padding:24px}button{background:linear-gradient(135deg,#38bdf8,#2563eb);color:#fff;border:0;border-radius:999px;padding:13px 22px;font-weight:700;cursor:pointer}#screen{margin:18px auto;max-width:900px;background:#000;border:1px solid #1e3a5f;border-radius:16px;overflow:hidden}#screen canvas{width:100%}</style>
-<script src="https://cdn.jsdelivr.net/npm/v86@0.5.424/build/libv86.js"></script></head>
-<body><h1>Bishal OS Tiny</h1><p>7.3 MB GUI edition. Boot in browser.</p><button id="boot">Boot Tiny</button>
-<div id="screen"><div></div><canvas></canvas></div>
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="theme-color" content="#05070d">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bishal OS Tiny — Real OS Running in Your Browser</title>
+<meta name="description" content="Bishal OS Tiny is a real 32-bit Linux GUI OS (custom kernel + framebuffer desktop) booting live in your browser with v86. No install needed.">
+<link rel="icon" href="assets/logo.svg">
+<style>
+*{box-sizing:border-box;margin:0;font-family:Inter,system-ui,sans-serif}
+body{background:#05070d;color:#e2e8f0;min-height:100dvh;display:flex;flex-direction:column;align-items:center;padding:18px 14px 28px}
+h1{font-size:clamp(26px,5vw,44px);font-weight:900;color:#f4f6ff;text-align:center}
+.sub{color:#9db8e8;margin:8px 0 4px;text-align:center;font-size:15px}
+.meta{color:#8b93b8;font-size:13px;text-align:center;margin-bottom:16px}
+#screen-wrap{background:#000;border:1px solid rgba(255,255,255,.16);border-radius:12px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.6);max-width:1024px;width:100%}
+#screen{width:100%;aspect-ratio:4/3;background:#000;position:relative}
+#screen canvas{width:100%!important;height:100%!important;display:block}
+#screen>div{white-space:pre;font:14px monospace;line-height:1.2;color:#e5e5e5;position:absolute;inset:0;overflow:hidden}
+.bar{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:14px}
+.btn{background:#2563eb;color:#fff;border:0;padding:10px 18px;border-radius:10px;font-weight:700;cursor:pointer;font-size:14px;text-decoration:none}
+.btn.ghost{background:rgba(255,255,255,.08);color:#e2e8f0}
+.btn:disabled{opacity:.5;cursor:wait}
+#status{margin-top:12px;color:#7dd3fc;font-size:14px;min-height:20px;text-align:center}
+.hint{color:#8b93b8;font-size:13px;margin-top:8px;text-align:center;max-width:760px;line-height:1.55}
+</style></head>
+<body>
+<h1>Bishal OS Tiny</h1>
+<p class="sub">Real OS, live in your browser — custom 32-bit Linux kernel + framebuffer GUI desktop, emulated with v86.</p>
+<p class="meta" id="meta">Kernel + initramfs embedded in this page. No install, nothing uploaded.</p>
+<div id="screen-wrap"><div id="screen"><div></div><canvas></canvas></div></div>
+<div class="bar">
+  <button class="btn" id="boot-btn">Boot Tiny OS</button>
+  <button class="btn ghost" id="reset-btn" disabled>Reset</button>
+  <button class="btn ghost" id="fs-btn" disabled>Fullscreen</button>
+  <a class="btn ghost" href="demo.html">Desktop Demo</a>
+  <a class="btn ghost" href="index.html">Home</a>
+</div>
+<p id="status">Press Boot — the real kernel starts in a few seconds.</p>
+<p class="hint">Click the screen to use mouse and keyboard inside Tiny. Desktop icons: About, Terminal, Files, Clock. Press Esc inside Tiny to drop to the BusyBox shell (type <b>commands</b> or <b>about</b>). This is the actual Tiny GUI build running on an emulated i686 PC — not a mockup.</p>
+<script src="https://cdn.jsdelivr.net/npm/v86@0.5.494/build/libv86.js"></script>
+<script src="tiny-data.js"></script>
 <script>
-document.getElementById('boot').onclick=function(){this.textContent='Booting...';
-new V86({wasm_path:'https://cdn.jsdelivr.net/npm/v86@0.5.424/build/v86.wasm',memory_size:128*1024*1024,vga_memory_size:8*1024*1024,screen_container:document.getElementById('screen'),bios:{url:'https://cdn.jsdelivr.net/gh/copy/v86@master/bios/seabios.bin'},vga_bios:{url:'https://cdn.jsdelivr.net/gh/copy/v86@master/bios/vgabios.bin'},cdrom:{url:'https://cdn.jsdelivr.net/gh/copy/images@master/linux.iso'},autostart:true});};
-</script></body></html>
+function b64buf(s){var bin=atob(s),buf=new ArrayBuffer(bin.length),v=new Uint8Array(buf);for(var i=0;i<bin.length;i++)v[i]=bin.charCodeAt(i);return buf;}
+var emulator=null;
+var statusEl=document.getElementById('status');
+if(window.TINY_META){document.getElementById('meta').textContent=window.TINY_META;}
+function boot(){
+  var btn=document.getElementById('boot-btn');btn.disabled=true;btn.textContent='Booting…';
+  statusEl.textContent='Starting v86 emulator, loading kernel…';
+  try{
+    emulator=new V86({
+      wasm_path:"https://cdn.jsdelivr.net/npm/v86@0.5.494/build/v86.wasm",
+      memory_size:128*1024*1024,
+      vga_memory_size:16*1024*1024,
+      screen_container:document.getElementById('screen'),
+      bios:{url:"https://copy.sh/v86/bios/seabios.bin"},
+      vga_bios:{url:"https://copy.sh/v86/bios/vgabios.bin"},
+      bzimage:{buffer:b64buf(window.TINY_KERNEL_B64)},
+      initrd:{buffer:b64buf(window.TINY_INITRD_B64)},
+      cmdline:"console=tty0 loglevel=3 video=1024x768-32",
+      autostart:true
+    });
+    emulator.add_listener("emulator-ready",function(){
+      statusEl.textContent='Tiny is booting — desktop appears after kernel start. Click screen for mouse/keyboard.';
+      document.getElementById('reset-btn').disabled=false;
+      document.getElementById('fs-btn').disabled=false;
+      btn.textContent='Running';
+    });
+  }catch(e){
+    statusEl.textContent='Failed to start: '+e.message;
+    btn.disabled=false;btn.textContent='Boot Tiny OS';
+  }
+}
+document.getElementById('boot-btn').addEventListener('click',boot);
+document.getElementById('reset-btn').addEventListener('click',function(){if(emulator){emulator.restart();statusEl.textContent='Reset — Tiny rebooting.';}});
+document.getElementById('fs-btn').addEventListener('click',function(){var el=document.getElementById('screen-wrap');if(el.requestFullscreen)el.requestFullscreen();});
+document.getElementById('screen').addEventListener('click',function(){if(emulator&&emulator.lock_mouse)emulator.lock_mouse();});
+</script>
+</body></html>
