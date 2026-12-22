@@ -7,12 +7,14 @@ def test_hardware():
     hw = ai.hardware(); assert hw["ram_mb"] > 0 and hw["cpus"] >= 1
 def test_router_tiers():
     assert ai.route(2048, "complex") is None or ai.route(2048, "complex")["tier"] == "small"
-    assert ai.route(16384, "complex")["tier"] == "medium"  # large unpinned
+    assert ai.route(16384, "complex")["tier"] == "large"
+    assert ai.route(8192, "complex")["id"] == "qwen3-4b-instruct-2507"  # 8GB PC
+    assert ai.route(4096, "complex")["tier"] == "medium"  # 4GB PC: 1.5B max
     assert ai.route(8192, "code")["tier"] in ("small", "medium")
     assert ai.route(512, "simple") is None
 def test_download_refuses_unpinned():
     try:
-        ai.download(ai.MODELS[-1], accept_licence=True); assert False
+        ai.download({"id": "x", "url": "", "sha256": "", "licence": "?"}, accept_licence=True); assert False
     except SystemExit as e:
         assert "pinned" in str(e)
 def test_ask_honest_error():
@@ -24,9 +26,9 @@ def test_ask_honest_error():
 
 def test_catalogue_pinned():
     import re
-    for m in ai.MODELS[:2]:
+    for m in ai.MODELS:
         assert m["licence"] == "Apache-2.0"
-        assert m["url"].startswith("https://huggingface.co/Qwen/")
+        assert m["url"].startswith("https://huggingface.co/")
         assert re.fullmatch(r"[0-9a-f]{64}", m["sha256"])
 def test_download_licence_gate():
     try:

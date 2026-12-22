@@ -17,10 +17,18 @@ MODELS = [
      "approx_mb": 1066, "licence": "Apache-2.0",
      "url": "https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/main/qwen2.5-1.5b-instruct-q4_k_m.gguf",
      "sha256": "6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e"},
-    # Large tier deliberately unpinned: Qwen2.5-3B is qwen-research
-    # (non-commercial) and 7B GGUF is split-file; manager refuses it.
-    {"id": "large-unpinned", "tier": "large", "params_b": 7.0, "quant": "Q4_K_M",
-     "approx_mb": 4200, "licence": "VERIFY-PER-MODEL", "url": "", "sha256": ""},
+    # Large tier (2026-12-22 research): Qwen3-4B-Instruct-2507 is the
+    # strongest Apache-2.0 model that fits an 8 GB PC offline.
+    # Qwen2.5-3B rejected (qwen-research, non-commercial), Llama 3.2 3B
+    # rejected (8 listed languages, no Nepali; community licence),
+    # Gemma 3 4B rejected (custom Gemma terms, gated download).
+    # Math: 2,497,281,120 B weights + KV ctx4096 q8 ~0.3 GB +
+    # runtime ~0.3 GB = ~3.1 GB; router cap 60% of 8 GB = 4.8 GB.
+    # Pin: unsloth GGUF of official Qwen base, HF LFS sha256 checked.
+    {"id": "qwen3-4b-instruct-2507", "tier": "large", "params_b": 4.0,
+     "quant": "Q4_K_M", "approx_mb": 2382, "licence": "Apache-2.0",
+     "url": "https://huggingface.co/unsloth/Qwen3-4B-Instruct-2507-GGUF/resolve/main/Qwen3-4B-Instruct-2507-Q4_K_M.gguf",
+     "sha256": "3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597"},
 ]
 SERVER = os.environ.get("BISHAL_AI_SERVER", "http://127.0.0.1:8080")
 MODEL_DIR = os.environ.get("BISHAL_AI_MODELS", os.path.expanduser("~/.local/share/bishal-ai/models"))

@@ -21,14 +21,17 @@ def test_engine_catalogue_honest():
 def test_wizard_catalogue_pinned_only():
     cat = ai.wizard_catalogue()
     ids = [i["id"] for i in cat]
-    assert "qwen2.5-0.5b" in ids and "large-unpinned" not in ids
+    assert "qwen3-4b-instruct-2507" in ids and "large-unpinned" not in ids
     assert "piper-ne-chitwan-medium" in ids
     assert "ngo-nepali-asr-v2-q4_k" in ids
     for i in cat:
         assert i["size_mb"] > 0 and i["licence"]
     rec = [i["id"] for i in cat if i["recommended"]]
-    assert rec == ["qwen2.5-0.5b", "piper-ne-chitwan-medium",
-                   "ngo-nepali-asr-v2-q4_k"]
+    # chat recommendation follows RAM (0.5B/1.5B/Qwen3-4B by tier)
+    assert rec[0] in ("qwen2.5-0.5b", "qwen2.5-1.5b",
+                      "qwen3-4b-instruct-2507")
+    assert rec[1:] == ["piper-ne-chitwan-medium",
+                       "ngo-nepali-asr-v2-q4_k"]
 
 def test_wizard_needed_and_dismiss():
     assert ai.wizard_needed() is True  # fresh DATA_HOME, no models

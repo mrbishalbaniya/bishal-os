@@ -1326,6 +1326,7 @@ def wizard_catalogue():
     items = []
     ai = _phase1()
     if ai:
+        rec = ai.route(ai.hardware()["ram_mb"], "complex")
         for m in ai.MODELS:
             if m["url"] and m["sha256"]:
                 items.append({
@@ -1333,7 +1334,7 @@ def wizard_catalogue():
                     "label": f"Chat model {m['id']} ({m['tier']})",
                     "size_mb": m["approx_mb"], "licence": m["licence"],
                     "installed": chat_model_installed(m["id"]),
-                    "recommended": m["tier"] == "small"})
+                    "recommended": bool(rec) and m["id"] == rec["id"]})
     for m in VOICE_MODELS:
         items.append({
             "id": m["id"], "kind": m["kind"],
