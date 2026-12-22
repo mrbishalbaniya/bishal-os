@@ -876,6 +876,21 @@ def chat(text, remember=False, history=None, model=None):
 # Pinned open Nepali voice models (verified 2026-12-21 via HF API).
 # NOT bundled in ISO (size); downloaded on user request with sha256 check.
 VOICE_MODELS = [
+    # Meena (santoshdahal/meena-small, meena-large): most natural
+    # offline Nepali voice tested 2026-12-22 (author UTMOS 3.97/5).
+    # CC BY 4.0: credit "Meena by Santosh Dahal" wherever shipped.
+    # One ONNX file, no phonemizer; Devanagari in, 22050 Hz out.
+    # Large = clearest pronunciation, Small = 90 MB default.
+    {"id": "meena-nepali-large", "kind": "tts", "lang": "ne_NP",
+     "license": "CC-BY-4.0 (Meena by Santosh Dahal, attribution)",
+     "size": 354555198,
+     "sha256": "4fced73019d96cca23d8387ea9b1063f38efdcfe6641e2035a80403c6dab786c",
+     "url": "https://huggingface.co/santoshdahal/meena-large/resolve/main/meena-large.onnx"},
+    {"id": "meena-nepali-small", "kind": "tts", "lang": "ne_NP",
+     "license": "CC-BY-4.0 (Meena by Santosh Dahal, attribution)",
+     "size": 90135249,
+     "sha256": "669fdda4bc6c01b30782ab4ad2fcd482cd823a8ce2e3d7885e5d755a00428b5d",
+     "url": "https://huggingface.co/santoshdahal/meena-small/resolve/main/meena-small.onnx"},
     # Kala v0.2 (ampixa/real-nepali-v0.2-kala): hand-crafted Nepali
     # G2P, 5 speakers; most natural offline Nepali voice tested
     # 2026-12-22. CC-BY-SA-4.0: attribution + share-alike required;
@@ -1019,11 +1034,29 @@ def speak(text, lang=None, out_wav=None):
     if lang == "ne-roman":
         text = roman_to_devanagari(text); lang = "ne"
     out_wav = out_wav or os.path.join(data_dir(), "speech.wav")
-    # Most natural Nepali voice first: Kala v0.2 (CC-BY-SA, hand-
-    # crafted Nepali G2P) via kala-tts CLI at speed 0.89 (length
-    # 1.12, clearest tune tested 2026-12-22), then Piper chitwan,
-    # google; espeak-ng robot only as fallback. Failures fall
-    # through instead of erroring.
+    # Most natural Nepali voice first: Meena (CC BY 4.0, Meena by
+    # Santosh Dahal) via meena-tts at speed 0.94 / variation 0.75
+    # (clearest tune tested 2026-12-22, Large preferred, Small
+    # fallback), then Kala v0.2, Piper chitwan/google; espeak-ng
+    # robot only as fallback. Failures fall through.
+    meena = shutil.which("meena-tts")
+    if lang == "ne" and meena:
+        for model_id in ("meena-nepali-large",
+                         "meena-nepali-small"):
+            model = voice_model_path(model_id)
+            if not os.path.isfile(model):
+                continue
+            r = subprocess.run([meena, "--model", model,
+                                "--speed", "0.94",
+                                "--variation", "0.75",
+                                "-o", out_wav, text],
+                               capture_output=True, timeout=180)
+            if r.returncode == 0 and os.path.isfile(out_wav):
+                normalize_wav(out_wav)
+                audit({"event": "speak", "engine": model_id,
+                       "lang": lang, "chars": len(text)})
+                return {"engine": model_id, "lang": lang,
+                        "wav": out_wav}
     kala = shutil.which("kala-tts")
     if lang == "ne" and kala:
         r = subprocess.run([kala, "--speaker", "kala",

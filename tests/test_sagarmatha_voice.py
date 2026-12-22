@@ -17,10 +17,16 @@ def test_roman_to_devanagari():
 
 def test_voice_models_pinned():
     ids = {m["id"] for m in ai.VOICE_MODELS}
-    assert ids == {"kala-nepali-v02", "piper-ne-chitwan-medium",
+    assert ids == {"meena-nepali-large", "meena-nepali-small",
+                   "kala-nepali-v02", "piper-ne-chitwan-medium",
                    "piper-ne-google-medium",
                    "ngo-nepali-asr-v2-q4_k"}
-    kala = ai.VOICE_MODELS[0]
+    meena = ai.VOICE_MODELS[0]
+    assert meena["id"] == "meena-nepali-large"  # first preference
+    assert "CC-BY-4.0" in meena["license"]
+    assert "Santosh Dahal" in meena["license"]  # CC BY attribution
+    kala = next(m for m in ai.VOICE_MODELS
+                if m["id"] == "kala-nepali-v02")
     assert "CC-BY-SA" in kala["license"]
     assert "ampixa" in kala["license"]  # attribution documented
     for m in ai.VOICE_MODELS:
@@ -32,7 +38,7 @@ def test_speech_status_honest():
     st = ai.speech_status()
     assert st["tts_espeak_ne"] is True
     assert "Opt-in" in st["note"] and "always-on" in st["note"]
-    assert len(st["models"]) == 4
+    assert len(st["models"]) == 6
 
 def test_speak_honest_error_or_wav():
     try:
@@ -87,3 +93,13 @@ if __name__ == "__main__":
         if name.startswith("test_"):
             fn(); print("PASS", name)
     print("ALL PASS")
+
+
+def test_meena_runner_and_speak_order():
+    runner = open(os.path.join(
+        base, "usr/local/bin/meena-tts"), encoding="utf-8").read()
+    assert "Meena by Santosh Dahal, CC BY 4.0" in runner
+    assert "onnxruntime" in runner
+    src = open(p, encoding="utf-8").read()
+    assert src.index('shutil.which("meena-tts")') < \
+        src.index('shutil.which("kala-tts")')
