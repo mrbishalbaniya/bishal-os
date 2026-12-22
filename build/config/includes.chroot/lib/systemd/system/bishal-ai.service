@@ -5,7 +5,7 @@ ConditionPathExists=/usr/local/bin/llama-server
 ConditionPathExists=/var/lib/bishal-ai/models/current.gguf
 [Service]
 User=bishal-ai
-ExecStart=/usr/local/bin/llama-server --host 127.0.0.1 --port 8080 --model /var/lib/bishal-ai/models/current.gguf
+ExecStart=/usr/local/bin/llama-server --host 127.0.0.1 --port 8080 --model /var/lib/bishal-ai/models/current.gguf --jinja -c 4096 --parallel 1 --flash-attn on --cache-type-k q8_0 --cache-type-v q8_0
 Restart=on-failure
 NoNewPrivileges=true
 ProtectSystem=strict

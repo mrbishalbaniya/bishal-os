@@ -21,6 +21,10 @@ sys.path.insert(0, "/usr/lib/bishal-os")
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import sagarmatha_ai as ai
 import sagarmatha_ai_plus as plus
+try:
+    import sagarmatha_agent as agent
+except Exception:  # agent optional, chat still works
+    agent = None
 
 
 # ---------------------------------------------------------- pure helpers
@@ -50,6 +54,13 @@ def format_chat_result(out):
     """Render one ai.chat() result dict as chat text."""
     if "answer" in out:
         text = out["answer"]
+        steps = out.get("steps") or []
+        if steps:
+            lines = ["", "Agent steps:"]
+            for i, st in enumerate(steps, 1):
+                mark = "ok" if st.get("ok") else "failed"
+                lines.append(f"{i}. {st.get('tool')} [{mark}]")
+            text += "\n" + "\n".join(lines)
         if out.get("sources"):
             text += "\nSources: " + ", ".join(out["sources"])
         return text
@@ -552,15 +563,21 @@ def build_window(Gtk, GLib):
         model = current_model()
         set_busy(True); state["cancel"] = False
         web_on = state["web"]
+        agent_on = agent_check.get_active()
         def job():
             try:
                 prompt = prompt_for_engine or text
                 if web_on:
                     hits = plus.web_search(text, online=True)
                     prompt = web_context(hits) + prompt
-                out = ai.chat(prompt,
-                              remember=remember, history=history_msgs,
-                              model=model)
+                if agent_on and agent is not None:
+                    out = agent.run_agent(
+                        prompt, remember=remember,
+                        confirm=lambda tid, args: False)
+                else:
+                    out = ai.chat(prompt,
+                                  remember=remember,
+                                  history=history_msgs, model=model)
                 result, error = format_chat_result(out), None
             except Exception as exc:
                 result, error = None, exc
@@ -889,6 +906,12 @@ def build_window(Gtk, GLib):
     controls.pack_end(voice_combo, False, False, 0)
     remember_check = Gtk.CheckButton(label="Remember")
     controls.pack_end(remember_check, False, False, 0)
+    agent_check = Gtk.CheckButton(label="Agent")
+    agent_check.set_active(True)  # tool loop on; uncheck = plain chat
+    agent_check.set_tooltip_text(
+        "Agent: plan + safe tools + reflection (low-risk actions "
+        "still need confirmation in CLI)")
+    controls.pack_end(agent_check, False, False, 0)
     main_box.pack_start(controls, False, False, 0)
     plus_row = Gtk.FlowBox()
     plus_row.set_selection_mode(Gtk.SelectionMode.NONE)

@@ -13,6 +13,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__),
                                 "../../lib/bishal-os"))
 import sagarmatha_ai as ai
 import sagarmatha_ai_plus as plus
+import sagarmatha_agent as agent
 
 
 def parse_kv(items):
@@ -38,6 +39,28 @@ def main(a):
     elif cmd == "tool" and rest:
         result = ai.run_tool(rest[0], parse_kv(rest[1:]), confirmed=yes)
         print(json.dumps(result, indent=2, ensure_ascii=False))
+    elif cmd == "agent" and rest:
+        if rest[0] == "status":
+            print(json.dumps(agent.agent_status(), indent=2,
+                             ensure_ascii=False))
+        else:
+            remember = "--remember" in rest
+            goal = " ".join(x for x in rest if x != "--remember")
+            def confirm(tid, args):
+                if yes:
+                    return True
+                try:
+                    ans = input(f"Allow {tid} {args}? [y/N] ")
+                except EOFError:
+                    return False
+                return ans.strip().lower() in ("y", "yes")
+            out = agent.run_agent(goal, confirm=confirm,
+                                  remember=remember)
+            for i, st in enumerate(out["steps"], 1):
+                print(f"[{i}] {st['tool']} "
+                      f"{'ok' if st['ok'] else 'FAILED: ' + str(st.get('error'))}",
+                      file=sys.stderr)
+            print(out["answer"])
     elif cmd == "diagnose":
         print(json.dumps(ai.diagnose(), indent=2, ensure_ascii=False))
     elif cmd == "chat" and rest:
@@ -212,7 +235,8 @@ def main(a):
     else:
         print(__doc__)
         print("Commands: status | tools | tool <id> [k=v ...] [--yes] | "
-              "diagnose | chat [--remember] <words...> | memory ... | "
+              "diagnose | agent [--yes] <goal...> | agent status | "
+              "chat [--remember] <words...> | memory ... | "
               "knowledge ... | voice ... | rag ... | web [--online] <q> | "
               "vision <img> | run --yes <python> | artifact ... | "
               "prompt ... | profile ... | plugin ... | plus | models | "

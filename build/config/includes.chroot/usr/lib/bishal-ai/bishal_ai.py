@@ -105,7 +105,7 @@ def ask_chat(system, messages):
     req = urllib.request.Request(
         SERVER + "/v1/chat/completions",
         data=json.dumps({"messages": msgs, "max_tokens": 256,
-                         "temperature": 0.2, "top_p": 0.9,
+                         "temperature": 0.2, "top_p": 0.9, "cache_prompt": True,
                          "repeat_penalty": 1.1}).encode(),
         headers={"Content-Type": "application/json"})
     try:
@@ -143,3 +143,38 @@ def main(argv):
 
 if __name__ == "__main__":
     sys.exit(main(sys.argv[1:]))
+
+
+def ask_tools(system, messages, tools):
+    """Native tool calling via llama-server --jinja (Qwen <tool_call>
+    format parsed server-side into tool_calls). Returns the raw
+    assistant message dict {content, tool_calls}. cache_prompt reuses
+    the KV prefix across agent steps — the main speed win on CPU."""
+    msgs = [{"role": "system", "content": system}] + list(messages)
+    body = {"messages": msgs, "max_tokens": 384, "temperature": 0.1,
+            "top_p": 0.9, "repeat_penalty": 1.1,
+            "cache_prompt": True}
+    if tools:
+        body["tools"] = tools
+        body["tool_choice"] = "auto"
+    req = urllib.request.Request(
+        SERVER + "/v1/chat/completions",
+        data=json.dumps(body).encode(),
+        headers={"Content-Type": "application/json"})
+    try:
+        with urllib.request.urlopen(req, timeout=300) as r:
+            data = json.load(r)
+    except OSError as e:
+        raise SystemExit(f"llama-server not reachable at {SERVER}: {e}. "
+                         "Engine not installed/running; no fake answer.")
+    try:
+        msg = data["choices"][0]["message"]
+    except (KeyError, IndexError, TypeError):
+        raise SystemExit(f"unexpected llama-server reply: {str(data)[:200]}")
+    calls = []
+    for c in msg.get("tool_calls") or []:
+        fn = c.get("function") or {}
+        calls.append({"name": fn.get("name", ""),
+                      "arguments": fn.get("arguments") or {}})
+    return {"content": (msg.get("content") or "").strip(),
+            "tool_calls": calls}
