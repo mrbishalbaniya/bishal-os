@@ -78,6 +78,18 @@ COMMON=(-machine pc -accel "$ACCEL" -cpu "$CPU" -smp "$CPUS" -m "$MEM"
 UEFI=(-drive "if=pflash,format=raw,readonly=on,file=$OVMF_CODE"
       -drive "if=pflash,format=raw,file=$WORK/OVMF_VARS.fd")
 CDROM=(-drive "file=$ISO,format=raw,if=ide,index=2,media=cdrom,readonly=on,cache=unsafe")
+# Phase B must NOT use the IDE CD-ROM: with OVMF + direct -kernel boot
+# the installer kernel never enumerates the ATAPI device on the PIIX
+# IDE bus (cloud gate run 51031664416: preseed loaded, but no /dev/sr*,
+# only target /dev/vda, cdrom-detect stalled at "Retry mounting
+# installation media?"; reproduced locally 2026-12-22 -- same args
+# without OVMF give sr0, with OVMF they do not). Presenting the ISO
+# as an AHCI SATA CD-ROM enumerates as /dev/sr0 under OVMF direct
+# kernel boot (verified locally: ata3.00 ATAPI QEMU DVD-ROM, sr0,
+# no media-retry prompt). Phase A keeps IDE (proven GRUB boot).
+CDROM_AHCI=(-device ahci,id=ahci0
+            -drive "file=$ISO,format=raw,if=none,id=cd0,media=cdrom,readonly=on,cache=unsafe"
+            -device ide-cd,drive=cd0,bus=ahci0.0)
 
 qemu-img create -f qcow2 "$WORK/install-test.qcow2" 20G >/dev/null \
     || die "qemu-img create failed"
@@ -126,7 +138,7 @@ gzip -dc "$WORK/preseed.cpio.gz" | cpio -t --quiet 2>/dev/null \
     | grep -qx preseed.cfg || die "preseed archive does not contain preseed.cfg"
 
 rm -f "$WORK/qmp-b.sock"
-"$QEMU_BIN" "${COMMON[@]}" "${UEFI[@]}" "${CDROM[@]}" \
+"$QEMU_BIN" "${COMMON[@]}" "${UEFI[@]}" "${CDROM_AHCI[@]}" \
     -kernel "$WORK/iso-install/vmlinuz" -initrd "$WORK/initrd-gate.gz" \
     -append "console=ttyS0,115200n8 auto=true priority=critical preseed/file=/preseed.cfg file=/preseed.cfg DEBIAN_FRONTEND=text netcfg/get_hostname=bishal-os ---" \
     -serial "file:$EVIDENCE/serial-install.log" \
@@ -157,7 +169,7 @@ while kill -0 "$PID_B" 2>/dev/null; do
         [ -z "$PROMPT_SINCE" ] && PROMPT_SINCE=$SECONDS
         if [ $((SECONDS - PROMPT_SINCE)) -ge 180 ]; then
             verdict PHASE-B "FAIL (installer stuck at media-mount prompt; see serial-tail.txt)"
-            grep -aE "mount:|couldn't be mounted|Retry mounting" \
+            grep -aE "mount:|couldn't be mounted|Retry mounting|GATE-PRESEED-LOADED|/dev/sr|ATAPI" \
                 "$EVIDENCE/serial-install.log" | tail -n 20 \
                 > "$EVIDENCE/serial-tail.txt" 2>/dev/null
             kill "$PID_B" 2>/dev/null; fail=1; break

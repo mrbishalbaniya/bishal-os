@@ -86,6 +86,13 @@ check("kernel append names preseed file",
 check("ISO attached as IDE cdrom, target is virtio disk",
       "media=cdrom" in script and "if=ide" in script
       and "virtio-blk-pci" in script)
+# Run 51031664416 regression guards: OVMF + direct -kernel boot never
+# enumerates the PIIX IDE ATAPI device (preseed loaded, no /dev/sr*),
+# so Phase B must present the ISO as an AHCI SATA CD-ROM instead.
+check("phase B ISO is AHCI cdrom, not IDE",
+      "CDROM_AHCI" in script and "-device ahci,id=ahci0" in script
+      and "ide-cd,drive=cd0,bus=ahci0.0" in script
+      and '"${CDROM_AHCI[@]}"' in script)
 check("fail-fast on media-mount prompt",
       "Retry mounting installation media" in script
       and "serial-tail.txt" in script)
