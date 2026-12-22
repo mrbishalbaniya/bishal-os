@@ -772,3 +772,5 @@ html{scroll-padding-top:110px}
 .bento-card h3{letter-spacing:-.01em}
 /* polish community */
 .bento-card a{font-weight:600}
+/* polish final */
+::selection{background:#38bdf8;color:#07111f}
