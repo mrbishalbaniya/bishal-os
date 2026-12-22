@@ -124,3 +124,49 @@ def test_low_risk_confirm_gate():
                           confirm=lambda tid, args: False)
     assert out["steps"][0]["ok"] is False
     assert "confirmation" in out["steps"][0]["error"]
+
+def test_roman_nepali_date_calc_files_intents():
+    # Demo failures 2026-12-22: these phrasings missed the planner
+    # and the model invented answers (incl. a fake file list).
+    for goal in ("aaja kati gate ho", "aaja kun bar ho",
+                 "mero miti kati ho bs ma", "aaja ko miti k ho"):
+        tools = [s["tool"] for s in agent.plan(goal)]
+        assert "date.today" in tools, (goal, tools)
+    for goal, want in (("123*45 kati huncha", "5535"),
+                       ("15 guna 8 kati huncha", "120"),
+                       ("10 jod 5", "15"), ("20 bhag 4", "5")):
+        out = agent.run_agent(goal, llm=lambda *a: (_ for _ in ()).throw(
+            AssertionError("LLM must not be called")))
+        assert out["steps"][0]["tool"] == "calc.eval", goal
+        assert want in out["answer"], (goal, out["answer"])
+    for goal in ("mero home folder ma k k file cha",
+                 "file haru dekhau", "downloads ma k cha",
+                 "list my documents folder"):
+        tools = [s["tool"] for s in agent.plan(goal)]
+        assert "files.list" in tools, (goal, tools)
+    # How-to questions are not file-list requests.
+    assert not agent.plan("file kasari delete garne")
+
+def test_no_fake_file_list_forced_tool():
+    # Model tries prose first; guard reprompts, then tool runs and
+    # the answer names only real entries from the tool result.
+    seq = [{"content": "Tapai ko folder ma report.pdf cha.",
+            "tool_calls": []},
+           {"content": "", "tool_calls": [
+               {"name": "files_list", "arguments": {"path": "~"}}]},
+           {"content": "done", "tool_calls": []}]
+    out = agent.run_agent("mero folder ko file haru",
+                          llm=lambda *a: seq.pop(0))
+    assert any(s["tool"] == "files.list" and s["ok"]
+               for s in out["steps"])
+    assert "report.pdf" not in out["answer"]
+
+def test_summary_ctx_budget():
+    steps = [{"tool": "files.list", "ok": True,
+              "result": {"path": "/home/x", "entries": [
+                  {"name": f"f{i}.txt", "dir": False, "size": 1}
+                  for i in range(200)]}}]
+    ev = agent._compact_evidence(steps, 2048)
+    assert len(ev) <= 1024, len(ev)
+    exact = agent._evidence_answer(steps, "ne-roman")
+    assert "200 ota" in exact and "f0.txt" in exact

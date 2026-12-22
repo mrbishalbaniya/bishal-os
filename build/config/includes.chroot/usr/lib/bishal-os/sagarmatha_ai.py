@@ -758,9 +758,13 @@ NEPAL_FACTS = (
     "answer; do not repeat the question.")
 
 INTENTS = [
-    (r"(today|aaja|आज).{0,20}(date|miti|मिति|day|bar|बार)|"
-     r"(date|miti|मिति).{0,20}(today|aaja|आज)|"
-     r"what (is )?(the )?date|kun miti|कुन मिति|bs date|"
+    (r"(today|aaja|aja|आज).{0,25}(date|miti|मिति|day|bar|baar|बार|"
+     r"gate|gatae|गते|din|दिन)|"
+     r"(date|miti|मिति|gate|गते).{0,25}(today|aaja|aja|आज|kati|"
+     r"kun|कति|कुन)|"
+     r"what (is )?(the )?(date|day)|kun (miti|bar|baar|gate)|"
+     r"kati gate|aaja kati|आज कति|कुन (मिति|बार|गते)|"
+     r"bs (date|miti|ma)|nepali (date|miti|calendar)|"
      r"bikram sambat|विक्रम संवत्.{0,10}(मिति|आज)",
      "date.today", {}),
     (r"(disk|डिस्क|storage)", "disk.usage", {}),

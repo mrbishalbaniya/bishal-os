@@ -327,28 +327,92 @@ def _default_llm(system, messages, tools):
         raise ai.ToolError(str(e))
     return {"content": text, "tool_calls": []}
 
+_CALC_WORDS = [(r"\b(guna|gunan|गुणा|गुणन)\b", "*"),
+               (r"\b(bhag|bhaag|भाग)\b", "/"),
+               (r"\b(jod|jodne|जोड)\b", "+"),
+               (r"\b(ghatau|ghataune|घटाउ)\b", "-")]
+
+def _calc_expr(goal):
+    """Arithmetic from English/Roman-Nepali phrasing: 'calculate
+    15*8', bare '123*45 kati huncha', '15 guna 8', '10 jod 5'."""
+    text = goal.lower().replace("×", "*").replace("÷", "/")
+    for pat, op in _CALC_WORDS:
+        text = re.sub(pat, op, text)
+    text = re.sub(r"(\d)\s*x\s*(\d)", r"\1*\2", text)
+    m = re.search(r"\(?\s*\d[\d\s.]*\s*[+\-*/%]\s*\(?\s*\d"
+                  r"[\d\s+\-*/().%]*", text)
+    if not m:
+        return None
+    expr = m.group(0).strip(" .")
+    # Drop trailing words the char class cannot include anyway;
+    # require a real operator between numbers.
+    return expr if re.search(r"\d\s*[+\-*/%]\s*\(?\s*\d", expr) \
+        else None
+
+_FOLDER_WORDS = {"documents": "~/Documents", "document": "~/Documents",
+                 "downloads": "~/Downloads", "download": "~/Downloads",
+                 "desktop": "~/Desktop", "pictures": "~/Pictures",
+                 "photos": "~/Pictures", "music": "~/Music",
+                 "videos": "~/Videos", "home": "~"}
+
+def _files_list_step(goal):
+    """'mero home folder ma k k file cha', 'file haru dekhau',
+    'list my downloads' -> files.list. The model must never invent
+    a file list (demo failure 2026-12-22): force the tool."""
+    low = goal.lower()
+    if re.search(r"\b(kasari|how (do|to|can)|kina|why)\b", low):
+        return None
+    folder = next((p for w, p in _FOLDER_WORDS.items()
+                   if re.search(rf"\b{w}\b", low)), None)
+    wants = re.search(
+        r"(file|folder|files|फाइल|फोल्डर).{0,30}"
+        r"(cha|chha|chan|dekhau|dekha|list|hera|herna|k k|ke ke|"
+        r"छ|देखाउ|हेर)|"
+        r"(list|show|dekhau|dekha|hera|हेर).{0,25}"
+        r"(file|folder|files|फाइल|फोल्डर)|"
+        r"\b(k k|ke ke|के के)\b.{0,20}\b(cha|chha|छ)\b|"
+        r"\bls\b", low)
+    if wants or (folder and re.search(
+            r"\b(ma|bhitra|inside|in)\b.{0,20}"
+            r"(k|ke|cha|chha|file|folder)", low)):
+        return {"tool": "files.list",
+                "args": {"path": folder or "~"}, "why": "intent"}
+    return None
+
 def plan(goal):
-    """Deterministic planner: known intents become a 1-step plan
+    """Deterministic planner: known intents become plan steps
     with zero LLM calls (fast path on weak hardware)."""
-    # Hybrid planner: deterministic sub-tasks (intent + arithmetic)
-    # become plan steps even in multi-part goals — the 1.5B model
-    # hallucinated both disk size and 123*45 when left to itself
-    # (real test 2026-12-22), so numbers come from tools, not prose.
-    steps = []
+    # Hybrid planner: deterministic sub-tasks (intent + arithmetic
+    # + file list) become plan steps even in multi-part goals —
+    # the 1.5B model hallucinated disk size, 123*45 and a whole
+    # file list when left to itself (real tests 2026-12-22), so
+    # facts come from tools, not prose.
+    steps, seen = [], set()
+    def add(tool, args):
+        if tool not in seen:
+            seen.add(tool)
+            steps.append({"tool": tool, "args": args,
+                          "why": "intent"})
     hit = ai.intent(goal)
     if hit:
-        steps.append({"tool": hit[0], "args": hit[1], "why": "intent"})
-    m = re.search(r"(?:calculate|calc|hisab|हिसाब)\s+"
-                  r"([\d][\d\s+\-*/().%]*)", goal, re.I)
-    if m and re.search(r"[+\-*/]", m.group(1)):
-        steps.append({"tool": "calc.eval",
-                      "args": {"expr": m.group(1).strip(" .")},
-                      "why": "intent"})
+        add(hit[0], hit[1])
+    expr = _calc_expr(goal)
+    if expr:
+        add("calc.eval", {"expr": expr})
+    fl = _files_list_step(goal)
+    if fl:
+        add(fl["tool"], fl["args"])
     if steps and not re.search(
             r"\b(find|search|open|save|write|delete|install|"
             r"compare|explain why|fix)\b", goal, re.I):
         return steps
     return steps if len(steps) > 1 else []
+
+# Goals that must be answered from a tool, never model prose.
+_NEEDS_TOOL = re.compile(
+    r"(file|folder|miti|gate|aaja|today|date|disk|storage|"
+    r"memory|ram|wifi|network|kati hun|calculate|hisab|"
+    r"\d\s*[+\-*/x]\s*\d)", re.I)
 
 def run_agent(goal, llm=None, confirm=None, max_steps=None,
               deadline_s=300, remember=False):
@@ -396,6 +460,7 @@ def run_agent(goal, llm=None, confirm=None, max_steps=None,
                          "Reflect and try another approach."})
     tools = openai_tools()
     answer = None
+    forced_once = False
     for _ in range(max_steps):
         if time.time() - started > deadline_s:
             steps.append({"tool": None, "ok": False,
@@ -408,6 +473,21 @@ def run_agent(goal, llm=None, confirm=None, max_steps=None,
             if parsed:
                 calls = [{"name": parsed[0], "arguments": parsed[1]}]
         if not calls:
+            # Fake-fact guard: a date/calc/file/disk goal answered
+            # in prose with no successful tool step is how the
+            # demo got an invented file list. Reprompt once
+            # forcing a tool; deterministic plan() normally
+            # catches these before the loop even starts.
+            if (not forced_once and _NEEDS_TOOL.search(goal)
+                    and not steps):
+                forced_once = True
+                messages.append({"role": "user", "content":
+                                 "Do not answer from memory. Call "
+                                 "exactly one tool now (files_list "
+                                 "for files/folders, date_today "
+                                 "for date, calc_eval for maths, "
+                                 "disk_usage for disk)."})
+                continue
             answer = (msg.get("content") or "").strip()
             break
         call = calls[0]  # one action per step: next step sees result
@@ -459,28 +539,81 @@ def run_agent(goal, llm=None, confirm=None, max_steps=None,
         answer = _summarize(goal, steps, llm, lang, optional=False)
     return _finish(goal, answer, steps, tier, lang, remember)
 
+def _evidence_answer(steps, lang):
+    """Exact deterministic answer for known tools — no model, so
+    no invented dates/numbers/file names, and no ctx spent."""
+    lines = []
+    for s in steps:
+        if not s["ok"]:
+            lines.append(f"{s['tool']} failed: {s.get('error')}")
+            continue
+        r = s.get("result") or {}
+        if s["tool"] == "date.today":
+            bs = r.get("bs_long_ne") or r.get("bs", "?")
+            lines.append(f"Aaja {bs} ({r.get('bs', '?')} BS), "
+                         f"{r.get('ad_long', r.get('ad', '?'))}, "
+                         f"{r.get('time_npt', '')} NPT.")
+        elif s["tool"] == "calc.eval":
+            lines.append(f"{r.get('expr')} = {r.get('result')}")
+        elif s["tool"] == "files.list":
+            names = [e["name"] + ("/" if e.get("dir") else "")
+                     for e in r.get("entries", [])]
+            lines.append(f"{r.get('path')} ma {len(names)} ota "
+                         f"cha: " + (", ".join(names[:40])
+                                     or "(khali)"))
+        elif s["tool"] == "disk.usage":
+            lines.append(f"Disk {r.get('path')}: "
+                         f"{r.get('used_gb')}/{r.get('total_gb')} GB "
+                         f"used ({r.get('used_pct')}%), "
+                         f"{r.get('free_gb')} GB free.")
+        else:
+            return None  # unknown shape: model/evidence path
+    return "\n".join(lines) if lines else None
+
+def _compact_evidence(steps, ctx):
+    """Evidence sized to the tier ctx: 4000 chars + system +
+    384 output tokens overflowed the 2048-ctx medium tier and
+    the summary failed (demo 2026-12-22). Budget ~ctx/2 chars,
+    file entries trimmed to names, long strings cut."""
+    budget = max(800, ctx // 2)
+    rows = []
+    for s in steps:
+        r = s.get("result")
+        if isinstance(r, dict) and "entries" in r:
+            r = {"path": r.get("path"),
+                 "entries": [e["name"] for e in r["entries"][:25]]}
+        elif isinstance(r, dict):
+            r = {k: (v[:300] if isinstance(v, str) else v)
+                 for k, v in list(r.items())[:12]}
+        rows.append({"tool": s["tool"], "ok": s["ok"],
+                     "result": r, "error": s.get("error")})
+    return json.dumps(rows, ensure_ascii=False,
+                      default=str)[:budget]
+
 def _summarize(goal, steps, llm, lang, optional):
-    """Final answer from evidence. With no LLM available, return the
-    raw tool evidence honestly instead of inventing prose."""
-    evidence = json.dumps(
-        [{"tool": s["tool"], "ok": s["ok"],
-          "result": s.get("result"), "error": s.get("error")}
-         for s in steps], ensure_ascii=False, default=str)[:4000]
+    """Final answer from evidence. Known tools answer exactly
+    with no model call; other evidence is compacted to ctx
+    before any model summary; no LLM -> raw evidence honestly."""
+    exact = _evidence_answer(steps, lang)
+    if exact and all(s["ok"] for s in steps):
+        return exact
+    evidence = _compact_evidence(steps, agent_tier()["ctx"])
     if llm is not None or not optional:
         try:
             fn = llm or _default_llm
-            msg = fn(AGENT_SYSTEM,
+            msg = fn("Answer briefly from the tool evidence only. "
+                     "Never invent facts or file names. Say "
+                     "plainly what failed.",
                      [{"role": "user", "content":
-                       f"Goal: {goal}\nTool evidence: {evidence}\n"
-                       "Answer briefly from the evidence only. "
-                       "Say plainly what failed."}], [])
+                       f"Goal: {goal[:300]}\n"
+                       f"Tool evidence: {evidence}"}], [])
             text = (msg.get("content") or "").strip()
             if text:
                 return text
         except Exception:
             pass
-    return ("Tool evidence (no model summary available):\n"
-            + evidence)
+    return exact or ("Tool evidence (no model summary "
+                     "available):\n" + evidence)
 
 def _finish(goal, answer, steps, tier, lang, remember):
     ai.audit({"event": "agent_run", "goal": ai.redact(goal)[:200],
