@@ -684,11 +684,11 @@ bishal-theme list</code></pre>
 
 </script>
 <!-- /prefs -->
-<div id="agent-chat" style="position:fixed;right:16px;bottom:16px;z-index:9999;font-family:Inter,system-ui,sans-serif;display:flex;flex-direction:column;align-items:flex-end;gap:10px">
-<div id="agent-box" style="display:none;width:340px;max-width:92vw;background:#0b1729;color:#e5eefc;border:1px solid #1e3a5f;border-radius:20px;overflow:hidden;box-shadow:0 24px 70px rgba(0,0,0,.55)">
+<div id="agent-chat" style="position:fixed;right:12px;bottom:12px;left:auto;max-width:calc(100vw - 24px);z-index:9999;font-family:Inter,system-ui,sans-serif;display:flex;flex-direction:column;align-items:flex-end;gap:10px">
+<div id="agent-box" style="display:none;width:min(340px,calc(100vw - 24px));background:#0b1729;color:#e5eefc;border:1px solid #1e3a5f;border-radius:20px;overflow:hidden;box-shadow:0 24px 70px rgba(0,0,0,.55)">
 <div style="padding:14px 16px;background:linear-gradient(135deg,#0ea5e9,#2563eb);color:#fff"><b>Sagarmatha AI</b><div style="font-size:12px;opacity:.9">Bishal OS assistant</div></div>
 <div id="agent-log" style="font-size:14px;line-height:1.5;max-height:260px;overflow:auto;padding:14px 16px"></div>
-<div style="padding:12px;border-top:1px solid #1e3a5f"><input id="agent-in" placeholder="Sodha... download, Nepali, security" style="width:100%;box-sizing:border-box;padding:11px 12px;border-radius:12px;border:1px solid #1e3a5f;background:#07111f;color:#fff;outline:none"></div>
+<div style="padding:12px;border-top:1px solid #1e3a5f"><input id="agent-in" placeholder="Sodha..." style="width:100%;box-sizing:border-box;padding:11px 12px;border-radius:12px;border:1px solid #1e3a5f;background:#07111f;color:#fff;outline:none;font-size:16px"></div>
 </div>
 <button id="agent-open" style="background:#38bdf8;color:#07111f;border:0;border-radius:999px;padding:13px 20px;font-weight:700;cursor:pointer;box-shadow:0 10px 30px rgba(56,189,248,.35)">Sagarmatha AI</button>
 </div>
