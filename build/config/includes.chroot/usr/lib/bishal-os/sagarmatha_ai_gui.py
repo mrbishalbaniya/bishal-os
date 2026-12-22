@@ -150,6 +150,46 @@ def context_label(messages, model=None):
 
 PLUS_BUTTONS = ("Files", "Index", "Web", "Artifacts", "Prompts",
                 "Profile", "Models")
+FEATURES = ("Agent tools", "Files (RAG)", "Web search", "Artifacts",
+            "Prompts", "Profile", "Models", "Diagnose", "Memory",
+            "Voice: Main / Clone / Sush", "Nepali + BS date")
+SETTINGS_DEFAULTS = {"voice": "main", "model_tier": "auto",
+                     "theme": "dark", "language": "en",
+                     "memory": True, "tools_permission": "ask",
+                     "agent": True}
+SETTINGS_CHOICES = {"voice": ("main", "clone", "sush"),
+                    "model_tier": ("auto", "small", "medium", "large"),
+                    "theme": ("dark", "light"),
+                    "language": ("en", "ne", "roman-ne"),
+                    "tools_permission": ("ask", "read-only", "allow-low")}
+
+def settings_path():
+    return os.path.join(ai.data_dir(), "gui-settings.json")
+
+def load_settings():
+    cfg = dict(SETTINGS_DEFAULTS)
+    try:
+        with open(settings_path(), encoding="utf-8") as fh:
+            cfg.update(json.load(fh))
+    except Exception:
+        pass
+    for key, choices in SETTINGS_CHOICES.items():
+        if cfg.get(key) not in choices:
+            cfg[key] = SETTINGS_DEFAULTS[key]
+    cfg["memory"] = bool(cfg.get("memory"))
+    cfg["agent"] = bool(cfg.get("agent"))
+    return cfg
+
+def save_settings(cfg):
+    clean = dict(SETTINGS_DEFAULTS); clean.update(cfg or {})
+    for key, choices in SETTINGS_CHOICES.items():
+        if clean.get(key) not in choices:
+            raise ValueError(f"bad {key}: {clean.get(key)}")
+    path = settings_path()
+    with open(path, "w", encoding="utf-8") as fh:
+        json.dump(clean, fh, indent=2)
+    os.chmod(path, 0o600)
+    return clean
 
 
 def format_rag_hits(hits, stats=None):
@@ -279,6 +319,18 @@ button.plus-on { border-color: rgba(255,154,61,.65); color: #ffb066; }
 """
 
 
+CSS_LIGHT = b"""
+window { background-image: linear-gradient(150deg, #f4f6fb, #e9eef8); color: #17233c; }
+headerbar { background-image: none; background-color: #ffffff; color: #17233c; }
+.sidebar, .card, .chat-card, .composer { background-color: #ffffff;
+  background-image: none; border-color: rgba(20,35,70,.12); }
+.brand { color: #17233c; } .body { color: #33415e; }
+.muted { color: #71809c; } textview, textview text { color: #1c2942; }
+entry { background-color: #f0f3fa; color: #17233c; }
+button { color: #24334f; }
+dialog { background-image: none; background-color: #ffffff; color: #17233c; }
+"""
+
 def _icon(Gtk, names, size=16):
     """Symbolic theme icon with graceful fallback (no emoji)."""
     for name in names:
@@ -323,7 +375,7 @@ def _mountain_area(Gtk):
 def build_window(Gtk, GLib):
     from gi.repository import Gdk
     win = Gtk.Window(title="Sagarmatha AI \u2014 Bishal OS")
-    win.set_default_size(1100, 700)
+    win.set_default_size(1280, 760)
     win.set_size_request(420, 480)
     win.connect("destroy", Gtk.main_quit)
     provider = Gtk.CssProvider()
@@ -339,7 +391,7 @@ def build_window(Gtk, GLib):
 
     state = {"chat_id": None, "busy": False, "cancel": False,
              "last_answer": "", "last_prompt": "", "attachment": None,
-             "mode": "wide", "web": False}
+             "mode": "wide", "web": False, "settings": load_settings()}
 
     # --- sidebar: new chat, history, model, status
     side = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14)
@@ -379,11 +431,17 @@ def build_window(Gtk, GLib):
     status_label = _label(Gtk, "", "body", selectable=True)
     status_card.pack_start(status_label, False, False, 0)
     side.pack_start(status_card, False, False, 0)
+    settings_btn = Gtk.Button(label="Settings")
+    side.pack_start(settings_btn, False, False, 0)
     root.pack_start(side, False, False, 0)
 
     toggle = Gtk.ToggleButton(label="Panel")
     toggle.set_active(True)
     header.pack_start(toggle)
+    features_toggle = Gtk.ToggleButton(label="Features")
+    header.pack_end(features_toggle)
+    header_settings = Gtk.Button(label="Settings")
+    header.pack_end(header_settings)
     def apply_layout(width):
         mode = layout_mode(width)
         if mode != state["mode"]:
@@ -573,7 +631,7 @@ def build_window(Gtk, GLib):
                 if agent_on and agent is not None:
                     out = agent.run_agent(
                         prompt, remember=remember,
-                        confirm=lambda tid, args: False)
+                        confirm=lambda tid, args: state["settings"]["tools_permission"] == "allow-low")
                 else:
                     out = ai.chat(prompt,
                                   remember=remember,
@@ -882,6 +940,65 @@ def build_window(Gtk, GLib):
         dlg.destroy()
 
 
+    def apply_settings(cfg):
+        state["settings"] = cfg
+        try: ai.set_voice(cfg["voice"])
+        except Exception: pass
+        voice_combo.set_active_id(cfg["voice"])
+        remember_check.set_active(cfg["memory"])
+        agent_check.set_active(cfg["agent"])
+        entry.set_placeholder_text(
+            "Sodhnus\u2026" if cfg["language"] != "en" else "Ask\u2026")
+        light = Gtk.CssProvider()
+        if cfg["theme"] == "light":
+            light.load_from_data(CSS_LIGHT)
+            Gtk.StyleContext.add_provider_for_screen(
+                win.get_screen(), light,
+                Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION + 1)
+        state["light_provider"] = light if cfg["theme"] == "light" else None
+
+    def on_settings(_w=None):
+        cfg = dict(state["settings"])
+        dlg, box = _dialog("Settings")
+        dlg.set_default_size(520, 560)
+        combos = {}
+        rows = [("voice", "Voice", [("main", "Main (Meena)"),
+                                     ("clone", "Clone (my voice)"),
+                                     ("sush", "Sush (trained)")]),
+                ("model_tier", "Model tier", [(t, t.title()) for t in SETTINGS_CHOICES["model_tier"]]),
+                ("theme", "Theme", [("dark", "Dark"), ("light", "Light")]),
+                ("language", "Language", [("en", "English"), ("ne", "Nepali"),
+                                          ("roman-ne", "Roman Nepali")]),
+                ("tools_permission", "Tools permission",
+                 [("ask", "Ask before low-risk tools"),
+                  ("read-only", "Read-only only"),
+                  ("allow-low", "Allow low-risk tools")])]
+        for key, title, opts in rows:
+            box.pack_start(_label(Gtk, title.upper(), "card-title", wrap=False), False, False, 0)
+            combo = Gtk.ComboBoxText()
+            for val, lab in opts: combo.append(val, lab)
+            combo.set_active_id(cfg[key]); combos[key] = combo
+            box.pack_start(combo, False, False, 0)
+        mem_check = Gtk.CheckButton(label="Memory (remember conversations)")
+        mem_check.set_active(cfg["memory"]); box.pack_start(mem_check, False, False, 0)
+        agent_set = Gtk.CheckButton(label="Agent mode (tools + planning)")
+        agent_set.set_active(cfg["agent"]); box.pack_start(agent_set, False, False, 0)
+        clear_mem = Gtk.Button(label="Clear memory")
+        clear_mem.connect("clicked", lambda _b: ai.memory_delete(all_rows=True))
+        box.pack_start(clear_mem, False, False, 0)
+        box.pack_start(_label(Gtk, "Offline-first. Web search is off unless you enable it. "
+                              "High-risk tools are never offered to the model.", "muted"), False, False, 0)
+        dlg.add_buttons("Cancel", Gtk.ResponseType.CANCEL, "Save", Gtk.ResponseType.OK)
+        dlg.show_all()
+        if dlg.run() == Gtk.ResponseType.OK:
+            for key, combo in combos.items(): cfg[key] = combo.get_active_id()
+            cfg["memory"] = mem_check.get_active(); cfg["agent"] = agent_set.get_active()
+            apply_settings(save_settings(cfg))
+            append("assistant", "Settings saved.")
+        dlg.destroy()
+    settings_btn.connect("clicked", on_settings)
+    header_settings.connect("clicked", on_settings)
+
     def pill(label, handler):
         btn = Gtk.Button(label=label)
         btn.get_style_context().add_class("ghost")
@@ -947,6 +1064,41 @@ def build_window(Gtk, GLib):
     input_row.pack_start(stop_btn, False, False, 0)
     input_row.pack_start(send_btn, False, False, 0)
     main_box.pack_start(input_row, False, False, 0)
+    # suggestion chips (ChatGPT/Claude empty-state pattern)
+    chips = Gtk.FlowBox(); chips.set_selection_mode(Gtk.SelectionMode.NONE)
+    chips.set_max_children_per_line(6); chips.set_column_spacing(8)
+    for text in ("Aaja kati gate ho?", "123*45 kati huncha",
+                 "Disk usage hera", "Nepal ko capital k ho?",
+                 "Mero home folder ma k k file cha"):
+        chip = Gtk.Button(label=text); chip.get_style_context().add_class("ghost")
+        chip.connect("clicked", lambda _b, t=text: ask(t))
+        chips.add(chip)
+    main_box.pack_start(chips, False, False, 0)
+    # features panel (right rail, toggled from header)
+    features_panel = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
+    features_panel.get_style_context().add_class("card")
+    features_panel.set_size_request(250, -1)
+    features_panel.pack_start(_label(Gtk, "FEATURES", "card-title", wrap=False), False, False, 0)
+    for feat in FEATURES:
+        features_panel.pack_start(_label(Gtk, "•  " + feat, "body", wrap=False), False, False, 0)
+    features_panel.pack_start(_label(Gtk, "TOOLS", "card-title", wrap=False), False, False, 0)
+    try:
+        tool_names = tool_lines(ai.tool_catalogue())
+    except Exception:
+        tool_names = []
+    tools_label = _label(Gtk, "\n".join(tool_names[:24]), "muted")
+    features_panel.pack_start(tools_label, False, False, 0)
+    root.pack_start(features_panel, False, False, 0)
+    def on_features(btn):
+        if not btn.get_active(): return
+        dlg, box = _dialog("Features")
+        for feat in FEATURES:
+            box.pack_start(_label(Gtk, "\u2022  " + feat, "body", wrap=False), False, False, 0)
+        box.pack_start(_label(Gtk, "TOOLS", "card-title", wrap=False), False, False, 0)
+        box.pack_start(_label(Gtk, "\n".join(tool_names[:24]), "muted"), False, False, 0)
+        dlg.add_button("Close", Gtk.ResponseType.CLOSE)
+        dlg.show_all(); dlg.run(); dlg.destroy(); btn.set_active(False)
+    features_toggle.connect("toggled", on_features)
 
     def on_key(_w, event):
         key = Gdk.keyval_name(event.keyval).lower()
@@ -964,8 +1116,18 @@ def build_window(Gtk, GLib):
     win.connect("key-press-event", on_key)
 
     refresh_status()
+    apply_settings(state["settings"])
+    GLib.idle_add(lambda: (features_panel.hide(), False)[-1])
+    if os.environ.get("SAGARMATHA_GUI_SHOT") == "settings":
+        GLib.timeout_add(600, lambda: (on_settings(), False)[-1])
+    if os.environ.get("SAGARMATHA_GUI_SHOT") == "features":
+        GLib.timeout_add(600, lambda: (features_toggle.set_active(True), False)[-1])
     if ai.wizard_needed():
         GLib.idle_add(on_wizard)
+    if os.environ.get("SAGARMATHA_GUI_SHOT") == "settings":
+        GLib.timeout_add(600, lambda: (on_settings(), False)[-1])
+    if os.environ.get("SAGARMATHA_GUI_SHOT") == "features":
+        GLib.timeout_add(600, lambda: (features_toggle.set_active(True), False)[-1])
     chats = ai.chat_list()
     if chats:
         refresh_list(chats[0]["id"]); load_chat(chats[0]["id"])

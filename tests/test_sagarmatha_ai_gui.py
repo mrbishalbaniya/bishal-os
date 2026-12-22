@@ -157,3 +157,23 @@ def test_css_loads_in_gtk3():
                      lambda p, s, e: errors.append(str(e)))
     provider.load_from_data(gui.CSS)  # must not raise
     assert errors == [], errors
+
+def test_settings_and_features():
+    cfg = gui.save_settings({"voice": "sush", "theme": "light",
+                             "language": "roman-ne", "memory": False,
+                             "tools_permission": "read-only",
+                             "model_tier": "large", "agent": True})
+    assert gui.load_settings() == cfg
+    assert cfg["voice"] == "sush"
+    try:
+        gui.save_settings({"voice": "nope"}); assert False
+    except ValueError:
+        pass
+    gui.save_settings(gui.SETTINGS_DEFAULTS)
+    assert "Voice: Main / Clone / Sush" in gui.FEATURES
+    src = open(os.path.join(lib, "sagarmatha_ai_gui.py")).read()
+    for needle in ("on_settings", "Settings", "features_panel",
+                   "FEATURES", "Clear memory", "Tools permission",
+                   "Model tier", "CSS_LIGHT", "suggestion chips",
+                   "Aaja kati gate ho?"):
+        assert needle in src, needle
