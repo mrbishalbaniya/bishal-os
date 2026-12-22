@@ -876,6 +876,16 @@ def chat(text, remember=False, history=None, model=None):
 # Pinned open Nepali voice models (verified 2026-12-21 via HF API).
 # NOT bundled in ISO (size); downloaded on user request with sha256 check.
 VOICE_MODELS = [
+    # Kala v0.2 (ampixa/real-nepali-v0.2-kala): hand-crafted Nepali
+    # G2P, 5 speakers; most natural offline Nepali voice tested
+    # 2026-12-22. CC-BY-SA-4.0: attribution + share-alike required;
+    # credit "ampixa real-nepali-v0.2-kala" wherever shipped.
+    {"id": "kala-nepali-v02", "kind": "tts", "lang": "ne_NP",
+     "license": "CC-BY-SA-4.0 (ampixa/real-nepali-v0.2-kala, attribution)",
+     "size": 77746361,
+     "sha256": "ab85d482a61d9d76dad79b492f5ef3985698b24735497fe9646cd7a0c4b75ffd",
+     "url": "https://huggingface.co/ampixa/real-nepali-v0.2-kala/resolve/main/real_nepali_v02_kala.fp32.onnx",
+     "config_url": "https://huggingface.co/ampixa/real-nepali-v0.2-kala/resolve/main/config.json"},
     {"id": "piper-ne-chitwan-medium", "kind": "tts", "lang": "ne_NP",
      "license": "CC0 (dataset, OHF-Voice)", "size": 63221984,
      "sha256": "093c497b0cbe9385bb3af2f2cf3fbc400fe1e07803b2ab43e369c49991ba7e82",
@@ -926,7 +936,8 @@ def download_voice_model(model_id):
     os.replace(tmp, dest)
     if m.get("config_url"):
         urllib.request.urlretrieve(m["config_url"], dest + ".json")
-        patch_piper_config(dest + ".json")
+        if model_id.startswith("piper-"):
+            patch_piper_config(dest + ".json")
     return {"model": model_id, "path": dest, "sha256": h}
 
 def patch_piper_config(path):
@@ -1008,9 +1019,22 @@ def speak(text, lang=None, out_wav=None):
     if lang == "ne-roman":
         text = roman_to_devanagari(text); lang = "ne"
     out_wav = out_wav or os.path.join(data_dir(), "speech.wav")
-    # Natural Nepali voice first: Piper chitwan (CC0), then google;
-    # espeak-ng robot voice only as fallback. A Piper failure falls
-    # through to espeak instead of erroring (verified 2026-12-22).
+    # Most natural Nepali voice first: Kala v0.2 (CC-BY-SA, hand-
+    # crafted Nepali G2P) via kala-tts CLI at speed 0.89 (length
+    # 1.12, clearest tune tested 2026-12-22), then Piper chitwan,
+    # google; espeak-ng robot only as fallback. Failures fall
+    # through instead of erroring.
+    kala = shutil.which("kala-tts")
+    if lang == "ne" and kala:
+        r = subprocess.run([kala, "--speaker", "kala",
+                            "--speed", "0.89", "-o", out_wav, text],
+                           capture_output=True, timeout=180)
+        if r.returncode == 0 and os.path.isfile(out_wav):
+            normalize_wav(out_wav)
+            audit({"event": "speak", "engine": "kala-nepali-v02",
+                   "lang": lang, "chars": len(text)})
+            return {"engine": "kala-nepali-v02", "lang": lang,
+                    "wav": out_wav}
     piper = shutil.which("piper")
     if lang == "ne" and piper:
         for model_id, engine in (

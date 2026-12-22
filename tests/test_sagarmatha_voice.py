@@ -17,8 +17,12 @@ def test_roman_to_devanagari():
 
 def test_voice_models_pinned():
     ids = {m["id"] for m in ai.VOICE_MODELS}
-    assert ids == {"piper-ne-chitwan-medium", "piper-ne-google-medium",
+    assert ids == {"kala-nepali-v02", "piper-ne-chitwan-medium",
+                   "piper-ne-google-medium",
                    "ngo-nepali-asr-v2-q4_k"}
+    kala = ai.VOICE_MODELS[0]
+    assert "CC-BY-SA" in kala["license"]
+    assert "ampixa" in kala["license"]  # attribution documented
     for m in ai.VOICE_MODELS:
         assert len(m["sha256"]) == 64 and m["size"] > 0
         assert "NC" not in m["license"]  # no non-commercial weights
@@ -28,7 +32,7 @@ def test_speech_status_honest():
     st = ai.speech_status()
     assert st["tts_espeak_ne"] is True
     assert "Opt-in" in st["note"] and "always-on" in st["note"]
-    assert len(st["models"]) == 3
+    assert len(st["models"]) == 4
 
 def test_speak_honest_error_or_wav():
     try:
