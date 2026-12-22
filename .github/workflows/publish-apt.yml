@@ -12,7 +12,7 @@ jobs:
         run: |
           sudo apt-get update && sudo apt-get install -y dpkg-dev apt-utils gnupg
           mkdir -p apt/pool/main apt/dists/sagarmatha/main/binary-amd64
-          for pkg in bishal-os-keyring bishal-branding bishal-themes bishal-nepali nepal-hub sagarmatha-ai bishal-desktop bishal-update; do
+          for pkg in bishal-os-keyring bishal-branding bishal-themes bishal-nepali nepal-hub sagarmatha-ai bishal-desktop bishal-update bishal-security; do
             mkdir -p /tmp/$pkg/DEBIAN /tmp/$pkg/usr/share/$pkg
             printf "Package: %s\nVersion: 1.0\nSection: admin\nPriority: optional\nArchitecture: all\nMaintainer: Bishal Baniya\nDescription: Bishal OS %s\n" "$pkg" "$pkg" > /tmp/$pkg/DEBIAN/control
             echo 1.0 > /tmp/$pkg/usr/share/$pkg/version
