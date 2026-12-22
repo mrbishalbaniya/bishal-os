@@ -1003,17 +1003,20 @@ def nepali_knowledge():
             return open(p, encoding="utf-8").read()
     return ""
 
-# Voice profiles (user choice 2026-12-22): main = cloned voice
-# (Swar F5-TTS clone of the user's own recording) is the DEFAULT;
-# sush = trained Meena voice as the option. The clone reference
+# Voice profiles (user choice 2026-12-22, corrected): main =
+# Meena trained voice is the DEFAULT; clone = Swar F5-TTS clone
+# of the user's own recording as an option; sush = trained Meena
+# voice as a named option. The clone reference
 # recording is private: it is NEVER shipped in the repo/ISO. The
 # user copies it to the path below (or sets it via CLI/GUI config);
 # clone synthesis needs a local Swar engine (GPU/Colab-class) --
-# when unavailable, speak() falls back to sush and logs it clearly.
+# when unavailable, speak() falls back to main and logs it clearly.
 VOICE_PROFILES = {
-    "main": {"label": "Main (cloned voice)", "engine": "swar-clone",
-             "default": True},
-    "sush": {"label": "Sush (Meena trained voice)",
+    "main": {"label": "Main (Meena voice)",
+             "engine": "meena-nepali", "default": True},
+    "clone": {"label": "Clone (my voice)", "engine": "swar-clone",
+              "default": False},
+    "sush": {"label": "Sush (trained voice)",
              "engine": "meena-nepali", "default": False},
 }
 
@@ -1044,7 +1047,7 @@ def voice_config():
 def set_voice(name=None, clone_reference=None):
     if name is not None and name not in VOICE_PROFILES:
         raise ToolError(f"unknown voice: {name} "
-                        f"(choose main or sush)")
+                        f"(choose main, clone or sush)")
     cfg = voice_config()
     if name:
         cfg["voice"] = name
@@ -1098,7 +1101,7 @@ def speech_status():
                 "not in Debian Bookworm; models download on request."}
 
 def _speak_trained(text, lang=None, out_wav=None):
-    """Trained-voice chain (sush): Meena first, else fallbacks.
+    """Trained-voice chain (main/sush): Meena first, else fallbacks.
     Returns dict; raises ToolError honestly if no engine."""
     text = normalize_nepali(text)[:2000]
     lang = lang or detect_lang(text)
@@ -1180,16 +1183,17 @@ def _speak_trained(text, lang=None, out_wav=None):
     return {"engine": engine, "lang": lang, "wav": out_wav}
 
 def speak(text, lang=None, out_wav=None, voice=None):
-    """Speak with selected voice profile. Default main (clone);
-    sush = trained Meena. Clone needs local Swar engine + private
-    reference wav; if either is missing, fall back to sush and
+    """Speak with selected voice profile. Default main (Meena);
+    clone = user's cloned voice, sush = trained Meena option.
+    Clone needs local Swar engine + private reference wav; if
+    either is missing, fall back to main and
     say so in the result + audit log (never fake the clone)."""
     cfg = voice_config()
     voice = voice or cfg["voice"]
     if voice not in VOICE_PROFILES:
         raise ToolError(f"unknown voice: {voice} "
-                        f"(choose main or sush)")
-    if voice == "main":
+                        f"(choose main, clone or sush)")
+    if voice == "clone":
         ref = cfg["clone_reference"]
         engine = clone_engine()
         reason = None
@@ -1209,21 +1213,21 @@ def speak(text, lang=None, out_wav=None, voice=None):
                 capture_output=True, timeout=600)
             if r.returncode == 0 and os.path.isfile(out):
                 normalize_wav(out)
-                audit({"event": "speak", "voice": "main",
+                audit({"event": "speak", "voice": "clone",
                        "engine": "swar-clone", "lang": lg,
                        "chars": len(clean)})
-                return {"voice": "main", "engine": "swar-clone",
+                return {"voice": "clone", "engine": "swar-clone",
                         "lang": lg, "wav": out}
             reason = ("clone engine failed: " +
                       r.stderr.decode(errors="replace")[:200])
-        audit({"event": "speak_fallback", "voice": "main",
-               "fallback": "sush", "reason": reason})
+        audit({"event": "speak_fallback", "voice": "clone",
+               "fallback": "main", "reason": reason})
         result = _speak_trained(text, lang=lang, out_wav=out_wav)
-        result.update({"voice": "sush", "requested_voice": "main",
+        result.update({"voice": "main", "requested_voice": "clone",
                        "fallback_reason": reason})
         return result
     result = _speak_trained(text, lang=lang, out_wav=out_wav)
-    result["voice"] = "sush"
+    result["voice"] = voice
     return result
 
 def play_wav(path):

@@ -125,8 +125,8 @@ def main(a):
             wav = ai.record(secs)
             print(ai.transcribe(wav)["text"])
         else:
-            print("voice status|list|set main|sush|set-reference <wav>|"
-                  "models|download <id>|speak [--voice main|sush] <text>|"
+            print("voice status|list|set main|clone|sush|set-reference <wav>|"
+                  "models|download <id>|speak [--voice main|clone|sush] <text>|"
                   "transcribe <wav>|listen [seconds]")
             return 1
     elif cmd == "rag" and rest:

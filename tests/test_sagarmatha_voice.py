@@ -67,6 +67,7 @@ def test_gui_voice_buttons():
     assert '("Mic", on_mic)' in gui and '("Speak", on_speak)' in gui
     assert "ai.record(5)" in gui and "ai.speak(text, voice=" in gui
     assert 'voice_combo.append("main"' in gui
+    assert 'voice_combo.append("clone"' in gui
     assert 'voice_combo.append("sush"' in gui
 
 
@@ -90,30 +91,32 @@ def test_piper_config_patch_and_normalize():
     samples = struct.unpack("<3h", w.readframes(3))
     assert max(abs(s) for s in samples) <= 29204
 
-def test_voice_profiles_main_default_sush_option():
-    assert set(ai.VOICE_PROFILES) == {"main", "sush"}
+def test_voice_profiles_main_meena_default_clone_sush_options():
+    assert set(ai.VOICE_PROFILES) == {"main", "clone", "sush"}
+    assert ai.VOICE_PROFILES["main"]["engine"] == "meena-nepali"
     assert ai.VOICE_PROFILES["main"]["default"] is True
+    ai.set_voice("main")
     assert ai.voice_config()["voice"] == "main"
     cfg = ai.set_voice("sush")
     assert cfg["voice"] == "sush"
     assert ai.voice_config()["voice"] == "sush"  # persisted
-    ai.set_voice("main", clone_reference="/tmp/ref.wav")
+    ai.set_voice("clone", clone_reference="/tmp/ref.wav")
     assert ai.voice_config()["clone_reference"] == "/tmp/ref.wav"
     try:
         ai.set_voice("nope"); assert False
     except ai.ToolError:
         pass
     st = ai.voice_profiles_status()
-    assert st["selected"] == "main"
+    assert st["selected"] == "clone"
     # reference must be user-local, never a shipped repo path
     assert "includes.chroot" not in st["clone_reference"]
 
-def test_speak_main_falls_back_to_sush_logged():
-    ai.set_voice("main", clone_reference="/nonexistent/ref.wav")
+def test_speak_clone_falls_back_to_main_logged():
+    ai.set_voice("clone", clone_reference="/nonexistent/ref.wav")
     try:
-        out = ai.speak("नमस्ते", voice="main")
-        assert out["requested_voice"] == "main"
-        assert out["voice"] == "sush"
+        out = ai.speak("नमस्ते", voice="clone")
+        assert out["requested_voice"] == "clone"
+        assert out["voice"] == "main"
         assert "clone" in out["fallback_reason"]
     except ai.ToolError as e:
         assert "no TTS engine" in str(e)

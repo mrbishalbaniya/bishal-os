@@ -879,8 +879,9 @@ def build_window(Gtk, GLib):
                            ("Diagnose", on_diagnose)]:
         controls.pack_start(pill(label, handler), False, False, 0)
     voice_combo = Gtk.ComboBoxText()
-    voice_combo.append("main", "Voice: Main (clone)")
-    voice_combo.append("sush", "Voice: Sush (Meena)")
+    voice_combo.append("main", "Voice: Main (Meena)")
+    voice_combo.append("clone", "Voice: Clone (my voice)")
+    voice_combo.append("sush", "Voice: Sush (trained)")
     voice_combo.set_active_id(ai.voice_config()["voice"])
     voice_combo.connect(
         "changed",
