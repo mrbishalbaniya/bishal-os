@@ -780,3 +780,6 @@ html{scroll-padding-top:110px}
 /* polish card lift */
 .bento-card{transition:transform .2s ease}
 .bento-card:hover{transform:translateY(-2px)}
+/* polish footer hover */
+footer a{transition:opacity .18s ease}
+footer a:hover{opacity:.75}
