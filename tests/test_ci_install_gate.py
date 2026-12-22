@@ -113,6 +113,25 @@ check("preseed no root password", "passwd/root-password" not in preseed)
 check("preseed cdrom-detect answered",
       "cdrom-detect/eject boolean false" in preseed
       and "cdrom-detect/manual_config boolean false" in preseed)
+# Run 51125313936 regression guards: username correct, password
+# rejected all attempts despite preseed plain == gate typed value.
+# Live FS already has user bishal (live default); live-installer
+# copies it, so user-setup password may not land in target shadow
+# and firstboot expires the default. late_command must force the
+# gate password inside the target and clear expiry/lock.
+import re as _re
+_gate_pw = _re.search(r'GATE_PASSWORD="?([^"\n]+)"?', script).group(1)
+_pre_pw = _re.search(r'passwd/user-password password (\S+)', preseed).group(1)
+check("gate password equals preseed plain password", _gate_pw == _pre_pw)
+check("gate password keyboard-safe charset",
+      bool(_re.fullmatch(r'[a-z0-9]+', _gate_pw)))
+_late = [l for l in preseed.splitlines() if 'preseed/late_command' in l]
+check("late_command forces gate password in target",
+      len(_late) == 1 and 'in-target' in _late[0]
+      and 'chpasswd' in _late[0] and _gate_pw in _late[0])
+check("late_command unlocks and clears expiry",
+      len(_late) == 1 and 'passwd -u bishal' in _late[0]
+      and 'chage' in _late[0] and '-M 99999' in _late[0])
 check("preseed early_command diagnostic",
       "preseed/early_command" in preseed
       and "GATE-PRESEED-LOADED" in preseed)
