@@ -52,8 +52,8 @@ function boot(){
       memory_size:128*1024*1024,
       vga_memory_size:16*1024*1024,
       screen_container:document.getElementById('screen'),
-      bios:{url:"https://copy.sh/v86/bios/seabios.bin"},
-      vga_bios:{url:"https://copy.sh/v86/bios/vgabios.bin"},
+      bios:{buffer:b64buf(window.TINY_BIOS_B64)},
+      vga_bios:{buffer:b64buf(window.TINY_VGA_BIOS_B64)},
       bzimage:{buffer:b64buf(window.TINY_KERNEL_B64)},
       initrd:{buffer:b64buf(window.TINY_INITRD_B64)},
       cmdline:"console=tty0 loglevel=3 video=1024x768-32",
@@ -70,6 +70,7 @@ function boot(){
     btn.disabled=false;btn.textContent='Boot Tiny OS';
   }
 }
+window.addEventListener('error',function(e){statusEl.textContent='Error: '+(e.message||'failed to load emulator');});
 document.getElementById('boot-btn').addEventListener('click',boot);
 document.getElementById('reset-btn').addEventListener('click',function(){if(emulator){emulator.restart();statusEl.textContent='Reset — Tiny rebooting.';}});
 document.getElementById('fs-btn').addEventListener('click',function(){var el=document.getElementById('screen-wrap');if(el.requestFullscreen)el.requestFullscreen();});
