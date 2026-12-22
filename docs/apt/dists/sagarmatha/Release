@@ -1,22 +1,22 @@
 Architectures: amd64
 Codename: sagarmatha
 Components: main
-Date: Tue, 22 Dec 2026 16:14:54 +0000
+Date: Tue, 22 Dec 2026 15:59:37 +0000
 Origin: Bishal OS
 Suite: sagarmatha
 MD5Sum:
- 8d57cf7d5488e6ed2aa61c52ebecf1f0              133 Release
- 1202643a0f65dd969d76e66d68bbad5d             4569 main/binary-amd64/Packages
- 260a4afa1a0b5cd2050413c1e1cd942d             1877 main/binary-amd64/Packages.gz
+ 0e255648134b619212894846da7694e8              133 Release
+ e204ff08c9ce0ed56e12eec4496ca08c             4075 main/binary-amd64/Packages
+ e7445c11060a1d9ae3331be8f1055cf0             1722 main/binary-amd64/Packages.gz
 SHA1:
- 8089bc7f9e225898089e67598dc2194d65f0d05b              133 Release
- b5ab22502592681ab402f10aae0dfd767d8bcd23             4569 main/binary-amd64/Packages
- e2bd2a84a4eaac7e10a5255c58292df91086ad94             1877 main/binary-amd64/Packages.gz
+ da6a57251d7d98e479a6995807f0741cc37aa9ec              133 Release
+ c5fa3ff7323860adb06b28339a3c62f67d5a84e7             4075 main/binary-amd64/Packages
+ 0d6a20b27ff4980a4124023f9e005c1120417c1a             1722 main/binary-amd64/Packages.gz
 SHA256:
- 4e766bf6ba38e784bda9550a8ff4a2bcbcb158fa8bac5a36aeb670816daf5073              133 Release
- 3b598ad2057086a18ef6aba3ca254a2c15f134e4d7c17b86a92b2915af42ef8f             4569 main/binary-amd64/Packages
- b5fbba95355802e70e23a314cdc8c7f38eae70700fc7449b9c5716452be5bcd9             1877 main/binary-amd64/Packages.gz
+ 689e00b71f16d94101495da773fea8b316327c533c9fd5f19aa0a19696de994a              133 Release
+ f8971d2c153d6fa4c7f1bb4387566ff3d43d9697796ad395f61e115ef7f03aec             4075 main/binary-amd64/Packages
+ be27412dcd7c0b5b0ead81d409839994c1f711f166fde28447f62addb7c463c0             1722 main/binary-amd64/Packages.gz
 SHA512:
- ee1031d777d4e2a4d9a91d4582f93b28d4c5809ea84c2c8744ca07178954afffecffbfd98a1a28c107a509e755bfd79490fe89a459dd303ee8afaec9b216559b              133 Release
- 61c48d219f13fcb6da076241ad5fa9d6e363c8a0f4856275a678e4d0663b704b3d7bd5c81c1e2cdc5a2ef8247568c9863361db2bb90d6bc8f3a6558c75b3782b             4569 main/binary-amd64/Packages
- 9ea17611da3498b31c1b55a7121842376ab88e5c938ed49f754a84b35a8c0473a6c31d361072cc569b3d1391ce44f84d512e02c0726b7478bcd738ed29bbaa73             1877 main/binary-amd64/Packages.gz
+ 26d040e30f2b39baf508696f776498e2d1d94136c5ca6aa688ec001ebb34e3a9b6b08fe706f138d6a3f23b5f7fc936f78b3713f3800edc4e0516f0eccc288ad4              133 Release
+ 18d8644711a6a13fe974602bbc8e0d99277fab8b95aea4a1b9f68facce4a27615094193c8b48ec0337d9e4c04ce0b1f4e61ab47a1a27fe9d955e66dcd05c2aa3             4075 main/binary-amd64/Packages
+ 6d27129401e0486d32e613a793bd922c70162ed0ae30d4b1a43dc1dbf3f5b7fb668f9a79e880fc1157e22e851ac9b9b452d9a1eb4be8b4c6faa3bde69548ca8a             1722 main/binary-amd64/Packages.gz
