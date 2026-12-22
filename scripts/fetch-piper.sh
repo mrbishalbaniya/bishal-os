@@ -17,7 +17,12 @@ echo "$SHA256  $WORK/piper.tar.gz" | sha256sum -c -
 tar xzf "$WORK/piper.tar.gz" -C "$WORK"
 mkdir -p "$OUT/piper-lib"
 cp "$WORK/piper/piper" "$OUT/"
+# espeak-ng-data MUST ship beside the binary: without it Piper
+# cannot phonemize Nepali (verified 2026-12-22). speak() passes
+# --espeak_data pointing here.
+cp -r "$WORK/piper/espeak-ng-data" "$OUT/"
 cp "$WORK"/piper/*.so* "$OUT/piper-lib/" 2>/dev/null || true
+cp "$WORK"/piper/*.so* "$OUT/" 2>/dev/null || true
 cp "$WORK/piper/libtashkeel_model.ort" "$OUT/piper-lib/" 2>/dev/null || true
 # piper binary looks for its libs beside itself / via rpath $ORIGIN;
 # keep bundle together and expose a wrapper name the core finds.

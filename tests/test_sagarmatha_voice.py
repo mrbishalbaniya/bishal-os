@@ -57,6 +57,27 @@ def test_gui_voice_buttons():
     assert '("Mic", on_mic)' in gui and '("Speak", on_speak)' in gui
     assert "ai.record(5)" in gui and "ai.speak(text)" in gui
 
+
+def test_piper_config_patch_and_normalize():
+    import json, struct, wave
+    d = tempfile.mkdtemp()
+    cfg = os.path.join(d, "v.onnx.json")
+    json.dump({"vowel_clusters": [["a", "ɪ"]],
+               "phoneme_id_map": {"a": [1], "aɪ": [161]}},
+              open(cfg, "w"))
+    assert ai.patch_piper_config(cfg)
+    out = json.load(open(cfg))
+    assert "vowel_clusters" not in out
+    assert list(out["phoneme_id_map"]) == ["a"]
+    wav = os.path.join(d, "t.wav")
+    w = wave.open(wav, "wb"); w.setnchannels(1); w.setsampwidth(2)
+    w.setframerate(22050)
+    w.writeframes(struct.pack("<3h", 32767, -32767, 100)); w.close()
+    assert ai.normalize_wav(wav)
+    w = wave.open(wav)
+    samples = struct.unpack("<3h", w.readframes(3))
+    assert max(abs(s) for s in samples) <= 29204
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):

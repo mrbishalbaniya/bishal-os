@@ -926,7 +926,48 @@ def download_voice_model(model_id):
     os.replace(tmp, dest)
     if m.get("config_url"):
         urllib.request.urlretrieve(m["config_url"], dest + ".json")
+        patch_piper_config(dest + ".json")
     return {"model": model_id, "path": dest, "sha256": h}
+
+def patch_piper_config(path):
+    """Make a Piper 1.5 voice config load in the pinned Piper
+    2023.11.14-2 binary: it aborts on multi-codepoint phoneme keys
+    (aɪ/aʊ/eɪ/oʊ/ɔɪ from vowel_clusters). Dropping those keys lets
+    the phonemizer emit the parts separately; verified 2026-12-22
+    with both Nepali voices (natural voice, no crash)."""
+    try:
+        cfg = json.load(open(path, encoding="utf-8"))
+    except Exception:
+        return False
+    cfg.pop("vowel_clusters", None)
+    pm = cfg.get("phoneme_id_map") or {}
+    cfg["phoneme_id_map"] = {k: v for k, v in pm.items()
+                             if len(k) == 1}
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(cfg, f, ensure_ascii=False)
+    return True
+
+def normalize_wav(path, ceiling=0.891):
+    """Peak-normalize a 16-bit mono wav to -1 dBFS (Piper output
+    clips at 32767). Stdlib only; no-op on unexpected formats."""
+    import array, wave
+    try:
+        w = wave.open(path, "rb")
+        params, n = w.getparams(), w.getnframes()
+        raw = w.readframes(n); w.close()
+        if params.sampwidth != 2 or params.nchannels != 1 or not n:
+            return False
+        samples = array.array("h"); samples.frombytes(raw)
+        peak = max(abs(s) for s in samples) or 1
+        scale = ceiling * 32767 / peak
+        if scale >= 0.999:
+            return False
+        out = array.array("h", (int(s * scale) for s in samples))
+        w = wave.open(path, "wb"); w.setparams(params)
+        w.writeframes(out.tobytes()); w.close()
+        return True
+    except Exception:
+        return False
 
 def nepali_knowledge():
     for base in (SHARE_DIR, os.path.join(os.path.dirname(__file__),
@@ -967,14 +1008,35 @@ def speak(text, lang=None, out_wav=None):
     if lang == "ne-roman":
         text = roman_to_devanagari(text); lang = "ne"
     out_wav = out_wav or os.path.join(data_dir(), "speech.wav")
-    model = voice_model_path("piper-ne-chitwan-medium")
-    if lang == "ne" and shutil.which("piper") and os.path.isfile(model):
-        r = subprocess.run(["piper", "--model", model,
-                            "--output_file", out_wav],
-                           input=text.encode(), capture_output=True,
-                           timeout=120)
-        engine = "piper-ne-chitwan"
-    elif shutil.which("espeak-ng"):
+    # Natural Nepali voice first: Piper chitwan (CC0), then google;
+    # espeak-ng robot voice only as fallback. A Piper failure falls
+    # through to espeak instead of erroring (verified 2026-12-22).
+    piper = shutil.which("piper")
+    if lang == "ne" and piper:
+        for model_id, engine in (
+                ("piper-ne-chitwan-medium", "piper-ne-chitwan"),
+                ("piper-ne-google-medium", "piper-ne-google")):
+            model = voice_model_path(model_id)
+            if not os.path.isfile(model):
+                continue
+            if os.path.isfile(model + ".json"):
+                patch_piper_config(model + ".json")
+            argv = [piper, "--model", model,
+                    "--output_file", out_wav]
+            for cand in (os.path.join(os.path.dirname(piper),
+                                      "espeak-ng-data"),
+                         "/usr/share/espeak-ng-data"):
+                if os.path.isdir(cand):
+                    argv += ["--espeak_data", cand]; break
+            r = subprocess.run(argv, input=text.encode(),
+                               capture_output=True, timeout=120)
+            if r.returncode == 0 and os.path.isfile(out_wav):
+                normalize_wav(out_wav)
+                audit({"event": "speak", "engine": engine,
+                       "lang": lang, "chars": len(text)})
+                return {"engine": engine, "lang": lang,
+                        "wav": out_wav}
+    if shutil.which("espeak-ng"):
         voice = "ne" if lang == "ne" else "en"
         r = subprocess.run(["espeak-ng", "-v", voice, "-w", out_wav,
                             text], capture_output=True, timeout=60)
