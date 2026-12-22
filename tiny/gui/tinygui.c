@@ -7,6 +7,7 @@
 #include <time.h>
 #include <termios.h>
 #include <sys/mman.h>
+#include <sys/mount.h>
 #include <sys/ioctl.h>
 #include <sys/select.h>
 #include <linux/fb.h>
@@ -70,14 +71,14 @@ static void click(int x,int y){
  if(win&&y>wy&&y<wy+38&&x>wx&&x<wx+460){drag=1;dx=x-wx;dy=y-wy;return;}
  if(x>24&&x<76){ if(y>36&&y<88)win=1; else if(y>126&&y<178)win=2; else if(y>216&&y<268)win=3; else if(y>306&&y<358)win=4; }
 }
-int main(void){
- int fd=open("/dev/fb0",O_RDWR); if(fd<0){perror("fb0");return 1;}
+int main(void){ mount("dev","/dev","devtmpfs",0,0); mount("proc","/proc","proc",0,0);
+ int fd=-1; for(int i=0;i<100&&fd<0;i++){fd=open("/dev/fb0",O_RDWR); if(fd<0)usleep(100000);} if(fd<0){perror("fb0");return 1;}
  struct fb_var_screeninfo v; struct fb_fix_screeninfo f;
  ioctl(fd,FBIOGET_VSCREENINFO,&v); ioctl(fd,FBIOGET_FSCREENINFO,&f);
  W=v.xres;H=v.yres;bpp=v.bits_per_pixel;stride=f.line_length;
  fb=mmap(NULL,stride*H,PROT_READ|PROT_WRITE,MAP_SHARED,fd,0);
  back=malloc(W*H*4); mx=W/2;my=H/2;
- int mouse=open("/dev/input/mice",O_RDONLY|O_NONBLOCK);
+ int mouse=-1; for(int i=0;i<50&&mouse<0;i++){mouse=open("/dev/input/mice",O_RDONLY|O_NONBLOCK); if(mouse<0)usleep(100000);}
  struct termios oldt,raw; tcgetattr(0,&oldt); raw=oldt; raw.c_lflag&=~(ICANON|ECHO); raw.c_cc[VMIN]=0;raw.c_cc[VTIME]=0; tcsetattr(0,TCSANOW,&raw);
  printf("\033[?25l"); fflush(stdout);
  while(1){

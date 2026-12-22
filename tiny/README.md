@@ -16,7 +16,7 @@ no GUI, no persistence and no package manager.
 Build: `tiny/build.sh` (downloads pinned kernel/BusyBox sources,
 compiles the tiny kernel, packs initramfs, makes the ISO).
 
-## Tiny GUI edition (7.3 MB ISO)
+## Tiny GUI edition (2.3 MB ISO, slim)
 
 Framebuffer desktop with no X/Wayland: custom C program (`tiny/gui/tinygui.c`,
 ~900 KB static, XZ-compressed in initramfs) drawing directly to `/dev/fb0`
@@ -25,11 +25,14 @@ wallpaper, bottom panel with clock, desktop icons (About, Terminal, Files,
 Clock), draggable windows, PS/2 mouse cursor, keyboard terminal window.
 Esc exits the GUI to the BusyBox shell.
 
-- ISO: 7,622,656 bytes (7.3 MB), sha256
-  95b0b331afbbdf89dd7282f804c6f24eccde50d9b42cc128a7368010b6b372c5
+- ISO: 2,299,904 bytes (2.3 MB), sha256
+  e75e237a91c0b7aa6be344d12a98135f3e8f6d3043894ee5d8c732b7b84fd136
+- Slim: BIOS-only (no duplicate EFI image), trimmed kernel 1.43 MB
+  (no net/usb/sound/block/modules), GUI-only initramfs 334 KB
+  (tinygui is /init, mounts devtmpfs itself; no BusyBox in GUI ISO)
 - Verified: QEMU 128 MB RAM, 1280x800 desktop screenshot, mouse move +
   icon click opens Terminal window.
 - Honest size comparison: KolibriOS fits a GUI OS in 1.44 MB (non-Linux,
   assembly) and TinyCore Linux GUI is ~17-23 MB, so this is NOT the
-  world's smallest GUI OS overall - it is a very small Linux GUI ISO,
+  world's smallest GUI OS overall - it is a very small Linux GUI ISO (2.3 MB),
   smaller than TinyCore's GUI editions.
