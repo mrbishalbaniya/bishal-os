@@ -25608,7 +25608,7 @@ systemctl enable bishal-firstboot.service >/dev/null 2>&1 || {
 # Exec bits: connector pushes lose them, and bishal-profile is run
 # from the Plank autostart entry, so the hook is the guarantee.
 chmod +x /usr/local/bin/bishal-theme || true
-chmod +x /usr/local/bin/bishal-profile || true
+chmod +x /usr/local/bin/bishal-profile /usr/local/bin/bishal-profile-gui || true
 chmod +x /usr/local/bin/bishal-ai || true
 # AI service user (sysusers.d) + state dir; service stays off
 # until llama-server binary + model exist (unit conditions).
