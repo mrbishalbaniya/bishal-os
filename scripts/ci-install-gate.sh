@@ -111,31 +111,57 @@ xorriso -osirrox on -indev "$ISO" \
     -extract /install/initrd.gz "$WORK/iso-install/initrd.gz" >/dev/null 2>&1 \
     || die "could not extract /install/vmlinuz + initrd.gz from ISO"
 cp "$PRESEED" "$WORK/preseed-root/preseed.cfg"
+# The preseed archive MUST be gzip-compressed before appending to the
+# gzip initrd. Appending a raw cpio makes the kernel log "Initramfs
+# unpacking failed: invalid magic at start of compressed archive"
+# (cloud gate run 50869331048) and /preseed.cfg never appears, so
+# hw-detect/cdrom-detect run unanswered, no /dev/sr0 is created, and
+# the installer stalls at "Retry mounting installation media?" after
+# "mount: mounting /dev/vda on /media failed: Invalid argument".
 (cd "$WORK/preseed-root" && echo preseed.cfg | cpio -o -H newc --quiet \
-    > "$WORK/preseed.cpio") || die "preseed cpio failed"
-cat "$WORK/iso-install/initrd.gz" "$WORK/preseed.cpio" > "$WORK/initrd-gate.gz"
+    | gzip -9 > "$WORK/preseed.cpio.gz") || die "preseed cpio failed"
+cat "$WORK/iso-install/initrd.gz" "$WORK/preseed.cpio.gz" > "$WORK/initrd-gate.gz"
+# Cheap proof the appended archive is readable and holds /preseed.cfg.
+gzip -dc "$WORK/preseed.cpio.gz" | cpio -t --quiet 2>/dev/null \
+    | grep -qx preseed.cfg || die "preseed archive does not contain preseed.cfg"
 
 rm -f "$WORK/qmp-b.sock"
 "$QEMU_BIN" "${COMMON[@]}" "${UEFI[@]}" "${CDROM[@]}" \
     -kernel "$WORK/iso-install/vmlinuz" -initrd "$WORK/initrd-gate.gz" \
-    -append "console=ttyS0,115200n8 auto=true priority=critical DEBIAN_FRONTEND=text netcfg/get_hostname=bishal-os ---" \
+    -append "console=ttyS0,115200n8 auto=true priority=critical preseed/file=/preseed.cfg file=/preseed.cfg DEBIAN_FRONTEND=text netcfg/get_hostname=bishal-os ---" \
     -serial "file:$EVIDENCE/serial-install.log" \
     -qmp "unix:$WORK/qmp-b.sock,server,nowait" >"$WORK/qemu-b.log" 2>&1 &
 PID_B=$!
 ( # periodic installer screenshots while phase B runs
     n=0
     while kill -0 "$PID_B" 2>/dev/null; do
-        sleep 120; n=$((n + 1))
+        sleep 60; n=$((n + 1))
         kill -0 "$PID_B" 2>/dev/null || break
         shot "$WORK/qmp-b.sock" "02-installing-$n.png"
     done
 ) &
 SHOT_LOOP=$!
 SECONDS=0
+PROMPT_SINCE=""
 while kill -0 "$PID_B" 2>/dev/null; do
     if [ "$SECONDS" -ge "$TIMEOUT_INSTALL" ]; then
         verdict PHASE-B "FAIL (install timed out after ${TIMEOUT_INSTALL}s; installer likely waiting at a prompt, see serial-install.log)"
+        tail -n 40 "$EVIDENCE/serial-install.log" > "$EVIDENCE/serial-tail.txt" 2>/dev/null
         kill "$PID_B" 2>/dev/null; fail=1; break
+    fi
+    # Fail fast instead of burning the full timeout at a dead prompt
+    # (run 50869331048 sat 3600s at the media-retry prompt). If the
+    # fatal prompt is in the serial log and no install progress
+    # markers appear within 180s, stop and keep the log tail.
+    if grep -q "Retry mounting installation media" "$EVIDENCE/serial-install.log" 2>/dev/null; then
+        [ -z "$PROMPT_SINCE" ] && PROMPT_SINCE=$SECONDS
+        if [ $((SECONDS - PROMPT_SINCE)) -ge 180 ]; then
+            verdict PHASE-B "FAIL (installer stuck at media-mount prompt; see serial-tail.txt)"
+            grep -aE "mount:|couldn't be mounted|Retry mounting" \
+                "$EVIDENCE/serial-install.log" | tail -n 20 \
+                > "$EVIDENCE/serial-tail.txt" 2>/dev/null
+            kill "$PID_B" 2>/dev/null; fail=1; break
+        fi
     fi
     sleep 10
 done

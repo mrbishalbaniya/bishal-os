@@ -73,6 +73,22 @@ for marker in ("PHASE-A", "PHASE-B", "PHASE-C", "OVMF", "preseed",
     check(f"script has {marker}", marker.lower() in script.lower())
 check("script no shell injection of ISO name",
       'eval' not in script)
+# Run 50869331048 regression guards: raw cpio appended to a gzip
+# initrd is ignored by the kernel ("invalid magic"), so the preseed
+# never loads and cdrom-detect stalls at the media-retry prompt.
+check("preseed archive gzip-compressed before append",
+      "cpio -o -H newc" in script and "gzip -9" in script
+      and "preseed.cpio.gz" in script)
+check("no raw cpio append", 'cat "$WORK/iso-install/initrd.gz" "$WORK/preseed.cpio"' not in script)
+check("kernel append names preseed file",
+      "preseed/file=/preseed.cfg" in script and "auto=true" in script
+      and "priority=critical" in script)
+check("ISO attached as IDE cdrom, target is virtio disk",
+      "media=cdrom" in script and "if=ide" in script
+      and "virtio-blk-pci" in script)
+check("fail-fast on media-mount prompt",
+      "Retry mounting installation media" in script
+      and "serial-tail.txt" in script)
 
 with open(PRESEED) as f:
     preseed = f.read()
@@ -87,6 +103,12 @@ for key in ("netcfg/get_hostname string bishal-os",
              "debian-installer/exit/poweroff boolean true"):
     check(f"preseed {key.split()[1]}", key in preseed)
 check("preseed no root password", "passwd/root-password" not in preseed)
+check("preseed cdrom-detect answered",
+      "cdrom-detect/eject boolean false" in preseed
+      and "cdrom-detect/manual_config boolean false" in preseed)
+check("preseed early_command diagnostic",
+      "preseed/early_command" in preseed
+      and "GATE-PRESEED-LOADED" in preseed)
 
 check("qmp_shot compiles", subprocess.run(
     [sys.executable, "-m", "py_compile", QMP]).returncode == 0)
