@@ -69,12 +69,14 @@ def test_profiles_modern_icons_with_shipped_fallback():
         assert re.search(rf"^icons_fallback={re.escape(fb)}$", text, re.M), name
 
 
-def test_shipped_default_is_numix_circle():
+def test_shipped_default_is_numix_circle_light():
     core = (ROOT / "build/config/package-lists/bishal-os.list.chroot").read_text()
     assert re.search(r"^numix-icon-theme-circle$", core, re.M)
     xsettings = (ROOT / "build/config/includes.chroot/etc/xdg/xfce4/xfconf"
                  "/xfce-perchannel-xml/xsettings.xml").read_text()
-    assert 'IconThemeName" type="string" value="Numix-Circle"' in xsettings
+    # macOS-inspired is the default profile; WhiteSur is downloadable,
+    # so the shipped default icon theme is its Numix-Circle-Light fallback
+    assert 'IconThemeName" type="string" value="Numix-Circle-Light"' in xsettings
     for hook in ("build/config/hooks/9999-bishal-branding.chroot",
                  "build/config/hooks/normal/9999-bishal-branding.hook.chroot"):
         text = (ROOT / hook).read_text()

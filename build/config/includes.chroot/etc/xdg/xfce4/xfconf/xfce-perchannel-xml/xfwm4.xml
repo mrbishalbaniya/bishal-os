@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Bishal OS default window manager look: macOS-inspired profile
+     (Bishal-Mac xfwm theme, traffic-light buttons on the left). -->
+<channel name="xfwm4" version="1.0">
+  <property name="general" type="empty">
+    <property name="theme" type="string" value="Bishal-Mac"/>
+    <property name="button_layout" type="string" value="CHM|"/>
+    <property name="title_font" type="string" value="Inter Bold 10"/>
+  </property>
+</channel>
