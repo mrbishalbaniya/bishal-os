@@ -26,4 +26,4 @@ jobs:
         run: |
           mkdir -p docs/apt && cp -r apt/* docs/apt/
           git config user.name "Bishal OS CI" && git config user.email "ci@bishal-os.local"
-          git add docs/apt && git commit -m "Publish apt repository packages" && git push
+          git add -f docs/apt && git commit -m "Publish apt repository packages" && git push
