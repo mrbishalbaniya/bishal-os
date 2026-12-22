@@ -5,12 +5,12 @@ Priority: optional
 Section: admin
 Maintainer: Bishal Baniya
 Filename: pool/main/bishal-branding_1.0_all.deb
-Size: 564
-MD5sum: c7970d208b63cabd425993de8934d336
-SHA1: d9b185c8a401c59923e860f5b390375c672af7f8
-SHA256: 3c762a843dd4a3a3dc0c304586404564176423ca6ca0f3c169fd91f6f851e85a
-SHA512: 9d7c3a47b0baab772e43867f821fb91f1e75520f368fbd3342c20fddba1010c8d8e3154389d9e4b5bfaf3c788dcf10c17ba13c256180495b245a75647089d371
-Description: Bishal OS branding and themes
+Size: 556
+MD5sum: 639705437118796a531b7ace6d0ac03f
+SHA1: 0c9c0d779a7893e9c6b42d446799e01f54995680
+SHA256: 4666e519abac994454d759586f142c7bf112d8b6b7a9a2e4f80539563ca80f70
+SHA512: e1cbfc994a67ec57a5426459d08e9c3003d69f7b543a210e2e859a23b208cfc4b0cc973bb16ae400044cb2470a03ff63bc5b78f37eb87818667c719c0be34f25
+Description: Bishal OS bishal-branding
 
 Package: bishal-desktop
 Architecture: all
@@ -19,11 +19,11 @@ Priority: optional
 Section: admin
 Maintainer: Bishal Baniya
 Filename: pool/main/bishal-desktop_1.0_all.deb
-Size: 550
-MD5sum: 02519991beec7cfc487c81946898768d
-SHA1: fb302f260ebead57b47b3b23d0d1f161b026a57f
-SHA256: 5257c3efc16b50b162dbf5eee3a3477d9554f65633e578dfc268243ab0ef0d89
-SHA512: f434f2c51517e0c4ca0fb1cd03df5037203a396c1e01fbef2ce37466e1dcaec20db174234f1ec3d03956c012205ba91fee9f1d1ea5d8ea06e57cccfecf8a1f23
+Size: 554
+MD5sum: 55ec82a96ff6b0ff299c981c1f7322bc
+SHA1: d019aeb54018d2c3229c21bf3826e7c3fa251499
+SHA256: 2794802b7d9a4ccbf64d2ad9efac5951a17065604330a49d2e51fa9ef242d0b3
+SHA512: 372901fc412f6c72895006b2225fa60c5dabf604e971e372bb7656f0fa53cbacfff0c8a176939984543dd022cafe7579ade67f72d1ddb2cbb3e8d49fed22bb33
 Description: Bishal OS bishal-desktop
 
 Package: bishal-nepali
@@ -33,11 +33,11 @@ Priority: optional
 Section: admin
 Maintainer: Bishal Baniya
 Filename: pool/main/bishal-nepali_1.0_all.deb
-Size: 546
-MD5sum: 4cfa34ad8fcc78539ac6191a47935fed
-SHA1: d741afa927a30302bdcb257f71f38d4ecef6e559
-SHA256: 21be56481c9d06d9400a43710fe45b55a451e80577fb889dc0ef567a43742560
-SHA512: a606d08d999e55ad8de1f1cb7cb5b2edbf601a90c3ba85c11466752c4d0c99c256ec588509f216a63a55598b1c33e96e58dcf1f4df14b41ed3cdb9466af35c85
+Size: 550
+MD5sum: ecb163df982250424d28222dfbe87a47
+SHA1: f5d740b8b40fb9297bc4131a16f00a7cd844bf71
+SHA256: 88e64f3848fb8cf973b2af9ecae4671dc01c20f3e0d8cda712465cde4269a847
+SHA512: e788f32f8263697f8927c1fdd5cf235cdb540e520b4b52a2bea8fd845b6db44ad2b9852a676d6369f091c5c796bdd565a467b099e71bf00c7b90ba9d791aacc6
 Description: Bishal OS bishal-nepali
 
 Package: bishal-os-keyring
@@ -47,12 +47,12 @@ Priority: optional
 Section: admin
 Maintainer: Bishal Baniya
 Filename: pool/main/bishal-os-keyring_1.0_all.deb
-Size: 676
-MD5sum: 0cd7313892cf1879688c194e6ebd44e9
-SHA1: 13ad74100d97874e7615bf5056699da209f4bb62
-SHA256: 3b4004a992fd54025f35c1ad4451b0c023c59b70b6ce1b1d996720617bf572f0
-SHA512: b2be04abeb1f9cc298c248d0aa9f25501c810c22894b707fe359730bcc4ab4f2fd365fd1d5985e90ec35db033cf5ccd520d4a2284b1d75713eda1b0d19332ed2
-Description: Bishal OS update repository configuration
+Size: 558
+MD5sum: 1b0b6984046a4ada62360ed68658543f
+SHA1: bcba2ef6553bc343853ffdd837944d1ba5d231d7
+SHA256: c7d4841b6babbc968dc200f7398869846e2c2a94e085d793341d928bcbedaf0c
+SHA512: dd1b473658a427866c6da07402c8f10e0fc1a93c6fafcfd4f659b249eea74b141024a30c1c5b6eec9cd7e7d2f6c836f30cb7cdbe620ed515681e1f7f9e2658c3
+Description: Bishal OS bishal-os-keyring
 
 Package: bishal-themes
 Architecture: all
@@ -62,10 +62,10 @@ Section: admin
 Maintainer: Bishal Baniya
 Filename: pool/main/bishal-themes_1.0_all.deb
 Size: 552
-MD5sum: 380010dfcb48d76001bb147531b32f9b
-SHA1: 6b33fc084917676044fa3e8dee8f82aae38fa55c
-SHA256: 4774c58a26b160a470c9d61a9cd841cd73f8ed5be76c06deae07d3113bf9532f
-SHA512: 7f7a9a65129a06a3f017f152093fbd80aaa17c6ea55288582cf33fb44fbb16763d3de34a2fff0335bd7f73e3e6a8f86f4e87b2c300b9175d39bbe3eca1379304
+MD5sum: 137dd5a2461e2e22dce504bcd341900f
+SHA1: b1f04fc11264f2e277860e02b47dc37e291fe035
+SHA256: c407564796312cd107f48fb548fdd91b1887111f8752a296370075a6c9e30762
+SHA512: 268c40bff6cfc30873cb2064f18bf3e375f944401916854c4c3dbf16621781730cb361b11ec249b430e6ad29340d375499ce6b17044f280d0965cb03a40ae3f1
 Description: Bishal OS bishal-themes
 
 Package: bishal-update
@@ -75,11 +75,11 @@ Priority: optional
 Section: admin
 Maintainer: Bishal Baniya
 Filename: pool/main/bishal-update_1.0_all.deb
-Size: 550
-MD5sum: fe726b454b6683395effb9bb3003d28a
-SHA1: eaa4a506d536df0da3502d3d64601b0073e2236a
-SHA256: ce19f3e7dee91afbd36fd9e6ca40c797a8a5898005eed6c6bf37474172f18924
-SHA512: 90917532188c7e9e265e0e5777c41994eb17f4ebf1265504441586906e501d8ef0ac8533a3ae86ac6ee4ab47de1a77c4bba145f671f55b513b936ee22202ad83
+Size: 552
+MD5sum: 51f5a3e844db18b2216631793f75dbe6
+SHA1: c8ba71ec0a3ec6fde2a133d88dd3505080362e99
+SHA256: da1e42c10d28e208940d184588724f3b79fc6e54a5ab8b8ecf2af4c30423be44
+SHA512: 6dd0daac3e3e12a1072053fcdcae0adedd6d7fa26c20771e58f2772a638cf34a5ee8140016275b12c78bc1b293a0a00caa416febd4df94fa4ec8eb6a31dec378
 Description: Bishal OS bishal-update
 
 Package: nepal-hub
@@ -89,11 +89,11 @@ Priority: optional
 Section: admin
 Maintainer: Bishal Baniya
 Filename: pool/main/nepal-hub_1.0_all.deb
-Size: 540
-MD5sum: 3eaac2872d93ea2597a77eace8560ddf
-SHA1: e2ab2c30eb65b7df05b654e44df8c6c75b2cad57
-SHA256: ee51842879731cfdc47537d847be3c0bc233bbbe55c4d6b89e3668d39dda0d7e
-SHA512: ba70ae3d554fe28d89e5d27755fe75a520361d69294d6ae1428c5bd20144613aaaa1acb966b0c57332302b5ff242e3803e6475ccc1cfe7f5eab0adec48baf039
+Size: 544
+MD5sum: c70879b95636e031aa1e159781e2a572
+SHA1: c1d9dbde2c8a8ef2378410520043090ab86b43bc
+SHA256: f41eb883c0ebfa8b5701cfd9fa98cfd6a5ca28d236598ab55f10e23187fbfa11
+SHA512: 73a604eaecf23c0dd252680add6c26fb2b929ce4b5c486c677c0c47c9ccd8bb397b5ed83660cc8babf5a8e5985559c74afa43c69c20abae10da3a3a078834602
 Description: Bishal OS nepal-hub
 
 Package: sagarmatha-ai
@@ -103,10 +103,10 @@ Priority: optional
 Section: admin
 Maintainer: Bishal Baniya
 Filename: pool/main/sagarmatha-ai_1.0_all.deb
-Size: 546
-MD5sum: 61a1ef60210f863dd306d7c06ed78b51
-SHA1: e7addff87bfa05d1c98af86bafe5fde687848260
-SHA256: d3041193c0dcfc675e3c1870c7e3235fac3890cd4445f190e7ae5b37bc096170
-SHA512: d406a7b0dbdef2ad12e67c3f1d9710f3777d464fbbdcd9b2fb7831aa16cfff6907ee9d8c5da27f3bdf935b4819fe3c5a24fed78490707393c9e928f661936b1f
+Size: 550
+MD5sum: 75fae0d3473d61236752b54021abae4e
+SHA1: d45ab8338cd72f2a96e910f6358c738484d4906f
+SHA256: 9ba928a2f1acbfc6753ea78d5189f9df5c51f9ae64e207b481e919553f46284d
+SHA512: 6c90ff8295c3944fb547e32beee494717a135ac502a222fb331ae2a96efc443c150aec49ca42876520cbdf8211dbc9f55d15b3e429b4b446686801e8911c72cd
 Description: Bishal OS sagarmatha-ai
 
