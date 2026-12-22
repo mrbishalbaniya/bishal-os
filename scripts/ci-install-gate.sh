@@ -76,7 +76,13 @@ COMMON=(-machine pc -accel "$ACCEL" -cpu "$CPU" -smp "$CPUS" -m "$MEM"
         -drive "file=$WORK/install-test.qcow2,format=qcow2,if=none,id=disk0,cache=writeback"
         -device virtio-blk-pci,drive=disk0
         -netdev user,id=net0 -device virtio-net-pci,netdev=net0
-        -device usb-tablet
+        # usb-tablet needs an explicit USB controller: the pc machine
+        # has no usb-bus by default, so a bare -device usb-tablet makes
+        # QEMU exit immediately with "No 'usb-bus' bus found for device
+        # 'usb-tablet'" (cloud gate run 51086340286, Phase A FAIL).
+        # The tablet gives QMP click absolute coordinates for Phase C.
+        -device piix3-usb-uhci,id=usb0
+        -device usb-tablet,bus=usb0.0
         -vga std -display none -rtc base=utc)
 UEFI=(-drive "if=pflash,format=raw,readonly=on,file=$OVMF_CODE"
       -drive "if=pflash,format=raw,file=$WORK/OVMF_VARS.fd")

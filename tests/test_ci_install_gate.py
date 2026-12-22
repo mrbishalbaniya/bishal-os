@@ -133,6 +133,13 @@ check("login types username then Tab then password",
       < script.index('type "$GATE_PASSWORD'))
 check("login clicks username field first",
       "click 0.54 0.44" in script and "usb-tablet" in script)
+# Run 51086340286 regression guard: bare usb-tablet has no usb-bus on
+# the pc machine, QEMU exits at Phase A. Controller must come first.
+check("usb-tablet has a USB controller bus",
+      "piix3-usb-uhci,id=usb0" in script
+      and "usb-tablet,bus=usb0.0" in script
+      and script.index("piix3-usb-uhci")
+      < script.index("usb-tablet,bus=usb0.0"))
 check("fields cleared before typing", script.count("key ctrl-a") >= 2)
 check("desktop verified by classifier, not typing",
       "gate_screen_check.py" in script and "classify" in script
