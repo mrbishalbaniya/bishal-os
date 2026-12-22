@@ -774,3 +774,6 @@ html{scroll-padding-top:110px}
 .bento-card a{font-weight:600}
 /* polish final */
 ::selection{background:#38bdf8;color:#07111f}
+/* polish button hover */
+.btn{transition:transform .18s ease,box-shadow .18s ease}
+.btn:hover{transform:translateY(-1px)}
