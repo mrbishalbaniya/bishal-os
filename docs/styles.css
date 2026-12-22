@@ -768,3 +768,5 @@ html{scroll-padding-top:110px}
   background:linear-gradient(100deg,rgba(10,25,50,.14),rgba(2,132,199,.55),rgba(13,148,136,.5),rgba(234,88,12,.5),rgba(10,25,50,.14));
   background-size:220% 100%;-webkit-background-clip:text;background-clip:text}
 @media(prefers-reduced-motion:reduce){.footer-wordmark{animation:none}}
+/* polish: news + secure card */
+.bento-card h3{letter-spacing:-.01em}
