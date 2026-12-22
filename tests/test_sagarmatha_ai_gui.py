@@ -181,3 +181,18 @@ def test_settings_and_features():
                    "Model tier", "CSS_LIGHT", "suggestion chips",
                    "Aaja kati gate ho?"):
         assert needle in src, needle
+
+def test_symbolic_icons_no_emoji():
+    src = open(os.path.join(lib, "sagarmatha_ai_gui.py")).read()
+    # no emoji / text-glyph icons anywhere in the GUI
+    for glyph in ("\\u270e", "\\u2699", "\\u2630", "\\u25a6", "\\u25cf",
+                  "\\U0001f3a4", "\\u22ef", "\\u25a0", "\\u2191",
+                  'label="+"'):
+        assert glyph not in src, glyph
+    # every control maps to a symbolic theme icon name
+    for key in ("new_chat", "settings", "delete", "sidebar", "features",
+                "plus", "mic", "more", "stop", "send", "ready"):
+        names = gui.ICONS[key]
+        assert names[0].endswith("-symbolic"), (key, names)
+    assert "new_from_icon_name" in src and "has_icon" in src
+    assert "_icon_button" in src

@@ -324,10 +324,60 @@ button.send { background-color: #111111; color: #ffffff; }
 dialog { background-color: #ffffff; color: #1a1a1a; }
 """
 
+# Proper symbolic theme icons only -- no emoji / text glyphs as icons.
+# Symbolic name first (Adwaita, shipped in both editions), then a
+# non-symbolic fallback for elementary-xfce / Numix themes.
+ICONS = {
+    "new_chat": ("chat-message-new-symbolic", "document-new-symbolic",
+                 "document-new"),
+    "settings": ("preferences-system-symbolic", "emblem-system-symbolic",
+                 "preferences-system"),
+    "delete": ("user-trash-symbolic", "edit-delete-symbolic", "user-trash"),
+    "sidebar": ("sidebar-show-symbolic", "open-menu-symbolic", "open-menu"),
+    "features": ("view-grid-symbolic", "view-app-grid-symbolic",
+                 "view-grid"),
+    "plus": ("list-add-symbolic", "list-add"),
+    "mic": ("audio-input-microphone-symbolic", "audio-input-microphone"),
+    "more": ("view-more-horizontal-symbolic", "view-more-symbolic",
+             "view-more"),
+    "stop": ("media-playback-stop-symbolic", "media-playback-stop"),
+    "send": ("go-up-symbolic", "document-send-symbolic", "go-up"),
+    "ready": ("user-available-symbolic", "emblem-ok-symbolic",
+              "emblem-default"),
+    "check": ("object-select-symbolic", "emblem-ok-symbolic"),
+    "attach": ("mail-attachment-symbolic", "mail-attachment"),
+    "files": ("folder-symbolic", "folder"),
+    "index": ("system-search-symbolic", "system-search"),
+    "artifacts": ("document-save-symbolic", "document-save"),
+    "prompts": ("document-edit-symbolic", "document-edit"),
+    "profile": ("avatar-default-symbolic", "user-info-symbolic",
+                "avatar-default"),
+    "models": ("applications-science-symbolic", "cpu-symbolic",
+               "applications-science"),
+    "voice": ("audio-speakers-symbolic", "audio-speakers"),
+    "copy": ("edit-copy-symbolic", "edit-copy"),
+    "regenerate": ("view-refresh-symbolic", "view-refresh"),
+    "edit": ("document-edit-symbolic", "document-edit"),
+    "export": ("document-save-as-symbolic", "document-save-as"),
+    "speak": ("audio-volume-high-symbolic", "audio-volume-high"),
+    "diagnose": ("utilities-system-monitor-symbolic",
+                 "applications-system-symbolic", "utilities-system-monitor"),
+}
+
+
 def _icon(Gtk, names, size=16):
-    """Symbolic theme icon with graceful fallback (no emoji)."""
+    """Symbolic theme icon; skips names the active theme does not have."""
+    if isinstance(names, str):
+        names = ICONS.get(names, (names,))
+    theme = None
+    try:
+        theme = Gtk.IconTheme.get_default()
+    except Exception:
+        pass
     for name in names:
         try:
+            if theme is not None and not theme.has_icon(name):
+                continue
             img = Gtk.Image.new_from_icon_name(name, Gtk.IconSize.BUTTON)
             if img.get_storage_type() != Gtk.ImageType.EMPTY:
                 img.set_pixel_size(size)
@@ -335,6 +385,26 @@ def _icon(Gtk, names, size=16):
         except Exception:
             pass
     return None
+
+
+def _icon_button(Gtk, btn, icon_key, label=None, size=16):
+    """Put a symbolic icon (and optional text label) on a button."""
+    img = _icon(Gtk, icon_key, size)
+    if img is not None:
+        btn.set_image(img)
+        btn.set_always_show_image(True)
+    if label:
+        btn.set_label(label)
+    return btn
+
+
+def _feature_row(Gtk, text):
+    row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+    img = _icon(Gtk, "check", 14)
+    if img is not None:
+        row.pack_start(img, False, False, 0)
+    row.pack_start(_label(Gtk, text, "body", wrap=False), False, False, 0)
+    return row
 
 
 def _label(Gtk, text, cls=None, wrap=True, selectable=False):
@@ -399,7 +469,7 @@ def build_window(Gtk, GLib):
                           False, False, 0)
     brand_row.pack_start(brand_text, False, False, 0)
     side.pack_start(brand_row, False, False, 6)
-    new_btn = Gtk.Button(label="\u270e  New chat")
+    new_btn = _icon_button(Gtk, Gtk.Button(), "new_chat", "New chat")
     new_btn.get_style_context().add_class("newchat"); new_btn.set_alignment(0, 0.5)
     side.pack_start(new_btn, False, False, 0)
     side.pack_start(_label(Gtk, "Chats", "card-title", wrap=False),
@@ -410,30 +480,35 @@ def build_window(Gtk, GLib):
     list_scroll.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
     list_scroll.add(chat_list)
     side.pack_start(list_scroll, True, True, 0)
+    status_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
+    _ready_icon = _icon(Gtk, "ready", 14)
+    if _ready_icon is not None:
+        status_row.pack_start(_ready_icon, False, False, 0)
     status_label = _label(Gtk, "", "muted", wrap=False)
-    side.pack_start(status_label, False, False, 2)
+    status_row.pack_start(status_label, False, False, 0)
+    side.pack_start(status_row, False, False, 2)
     footer = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=4)
-    settings_btn = Gtk.Button(label="\u2699  Settings")
+    settings_btn = _icon_button(Gtk, Gtk.Button(), "settings", "Settings")
     settings_btn.get_style_context().add_class("ghost")
     footer.pack_start(settings_btn, False, False, 0)
-    del_btn = Gtk.Button(label="Delete chat")
+    del_btn = _icon_button(Gtk, Gtk.Button(), "delete", "Delete chat")
     del_btn.get_style_context().add_class("ghost")
     footer.pack_end(del_btn, False, False, 0)
     side.pack_start(footer, False, False, 0)
     root.pack_start(side, False, False, 0)
     model_combo = Gtk.ComboBoxText()
 
-    toggle = Gtk.ToggleButton(label="\u2630")
+    toggle = _icon_button(Gtk, Gtk.ToggleButton(), "sidebar")
     toggle.get_style_context().add_class("icon")
     toggle.set_active(True)
     toggle.set_tooltip_text("Sidebar")
     header.pack_start(toggle)
     header.pack_start(model_combo)
-    features_toggle = Gtk.ToggleButton(label="\u25a6")
+    features_toggle = _icon_button(Gtk, Gtk.ToggleButton(), "features")
     features_toggle.get_style_context().add_class("icon")
     features_toggle.set_tooltip_text("Features")
     header.pack_end(features_toggle)
-    header_settings = Gtk.Button(label="\u2699")
+    header_settings = _icon_button(Gtk, Gtk.Button(), "settings")
     header_settings.get_style_context().add_class("icon")
     header_settings.set_tooltip_text("Settings")
     header.pack_end(header_settings)
@@ -581,7 +656,7 @@ def build_window(Gtk, GLib):
     def refresh_status():
         try:
             st = ai.status()
-            status_label.set_text("\u25cf Ready"); status_label.set_tooltip_text("\n".join(status_lines(st)))
+            status_label.set_text("Ready"); status_label.set_tooltip_text("\n".join(status_lines(st)))
             models = [m["id"] for m in st.get("models", []) if m.get("pinned")]
             model_combo.remove_all()
             for mid in models:
@@ -999,8 +1074,14 @@ def build_window(Gtk, GLib):
     voice_combo.set_active_id(ai.voice_config()["voice"])
     voice_combo.connect("changed", lambda c: ai.set_voice(c.get_active_id()))
 
-    def _menu_item(menu, label, handler):
-        item = Gtk.MenuItem(label=label)
+    def _menu_item(menu, label, handler, icon_key=None):
+        item = Gtk.MenuItem()
+        row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+        img = _icon(Gtk, icon_key, 16) if icon_key else None
+        if img is not None:
+            row.pack_start(img, False, False, 0)
+        row.pack_start(Gtk.Label(label=label, xalign=0), False, False, 0)
+        item.add(row)
         item.connect("activate", lambda _i: handler())
         menu.append(item)
         return item
@@ -1017,29 +1098,39 @@ def build_window(Gtk, GLib):
     web_btn = _check_item(plus_menu, "Web search")
     web_btn.connect("toggled", on_web)  # off by default (privacy)
     plus_menu.append(Gtk.SeparatorMenuItem())
-    for label, handler in [("Attach file", on_attach), ("Files", on_files),
-                           ("Index files", on_index),
-                           ("Artifacts", on_artifacts),
-                           ("Prompts", on_prompts), ("Profile", on_profile),
-                           ("Models", on_wizard)]:
-        _menu_item(plus_menu, label, handler)
+    for label, handler, icon_key in [
+            ("Attach file", on_attach, "attach"), ("Files", on_files, "files"),
+            ("Index files", on_index, "index"),
+            ("Artifacts", on_artifacts, "artifacts"),
+            ("Prompts", on_prompts, "prompts"),
+            ("Profile", on_profile, "profile"),
+            ("Models", on_wizard, "models")]:
+        _menu_item(plus_menu, label, handler, icon_key)
     voice_menu = Gtk.Menu()
     for vid, vlabel in [("main", "Main (Meena)"), ("clone", "Clone"),
                         ("sush", "Sush (trained)")]:
         _menu_item(voice_menu, vlabel,
                    lambda v=vid: voice_combo.set_active_id(v))
-    voice_item = Gtk.MenuItem(label="Voice")
+    voice_item = Gtk.MenuItem()
+    _vrow = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+    _vimg = _icon(Gtk, "voice", 16)
+    if _vimg is not None:
+        _vrow.pack_start(_vimg, False, False, 0)
+    _vrow.pack_start(Gtk.Label(label="Voice", xalign=0), False, False, 0)
+    voice_item.add(_vrow)
     voice_item.set_submenu(voice_menu)
     plus_menu.append(voice_item)
     plus_menu.show_all()
 
     more_menu = Gtk.Menu()
-    for label, handler in [("Copy answer", on_copy),
-                           ("Regenerate", on_regenerate),
-                           ("Edit prompt", on_edit), ("Export chat", on_export),
-                           ("Speak answer", on_speak),
-                           ("Diagnose", on_diagnose)]:
-        _menu_item(more_menu, label, handler)
+    for label, handler, icon_key in [
+            ("Copy answer", on_copy, "copy"),
+            ("Regenerate", on_regenerate, "regenerate"),
+            ("Edit prompt", on_edit, "edit"),
+            ("Export chat", on_export, "export"),
+            ("Speak answer", on_speak, "speak"),
+            ("Diagnose", on_diagnose, "diagnose")]:
+        _menu_item(more_menu, label, handler, icon_key)
     more_menu.show_all()
 
     attach_label = _label(Gtk, "", "muted", wrap=False)
@@ -1047,25 +1138,25 @@ def build_window(Gtk, GLib):
     input_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=4)
     input_row.get_style_context().add_class("composer")
     input_row.set_margin_start(56); input_row.set_margin_end(56)
-    plus_btn = Gtk.MenuButton(label="+")
+    plus_btn = _icon_button(Gtk, Gtk.MenuButton(), "plus", size=18)
     plus_btn.get_style_context().add_class("icon")
     plus_btn.set_popup(plus_menu)
     plus_btn.set_tooltip_text("Tools and attachments")
     entry = Gtk.Entry(placeholder_text="Ask anything")
     entry.connect("activate", on_send)
-    mic_btn = Gtk.Button(label="\U0001f3a4")
+    mic_btn = _icon_button(Gtk, Gtk.Button(), "mic", size=18)
     mic_btn.get_style_context().add_class("icon")
     mic_btn.set_tooltip_text("Voice input")
     mic_btn.connect("clicked", on_mic)
-    more_btn = Gtk.MenuButton(label="\u22ef")
+    more_btn = _icon_button(Gtk, Gtk.MenuButton(), "more", size=18)
     more_btn.get_style_context().add_class("icon")
     more_btn.set_popup(more_menu)
     more_btn.set_tooltip_text("More actions")
-    stop_btn = Gtk.Button(label="\u25a0")
+    stop_btn = _icon_button(Gtk, Gtk.Button(), "stop", size=16)
     stop_btn.get_style_context().add_class("send")
     stop_btn.set_no_show_all(True)
     stop_btn.connect("clicked", on_stop)
-    send_btn = Gtk.Button(label="\u2191")
+    send_btn = _icon_button(Gtk, Gtk.Button(), "send", size=18)
     send_btn.get_style_context().add_class("send")
     send_btn.set_tooltip_text("Send")
     send_btn.connect("clicked", on_send)
@@ -1091,7 +1182,7 @@ def build_window(Gtk, GLib):
     features_panel.set_size_request(250, -1)
     features_panel.pack_start(_label(Gtk, "FEATURES", "card-title", wrap=False), False, False, 0)
     for feat in FEATURES:
-        features_panel.pack_start(_label(Gtk, "•  " + feat, "body", wrap=False), False, False, 0)
+        features_panel.pack_start(_feature_row(Gtk, feat), False, False, 0)
     features_panel.pack_start(_label(Gtk, "TOOLS", "card-title", wrap=False), False, False, 0)
     try:
         tool_names = tool_lines(ai.tool_catalogue())
@@ -1104,7 +1195,7 @@ def build_window(Gtk, GLib):
         if not btn.get_active(): return
         dlg, box = _dialog("Features")
         for feat in FEATURES:
-            box.pack_start(_label(Gtk, "\u2022  " + feat, "body", wrap=False), False, False, 0)
+            box.pack_start(_feature_row(Gtk, feat), False, False, 0)
         box.pack_start(_label(Gtk, "TOOLS", "card-title", wrap=False), False, False, 0)
         box.pack_start(_label(Gtk, "\n".join(tool_names[:24]), "muted"), False, False, 0)
         dlg.add_button("Close", Gtk.ResponseType.CLOSE)
