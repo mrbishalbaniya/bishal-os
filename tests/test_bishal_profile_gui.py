@@ -153,3 +153,18 @@ def test_customize_source():
                   "Reset to default", '["reset"]',
                   "terminalrc", "xfconf-query", "plank"):
         assert token in src, token
+
+def test_premium_css_and_live_preview():
+    assert b"linear-gradient" in gui.PREMIUM_CSS
+    assert b"frame.card.selected" in gui.PREMIUM_CSS
+    assert b"button.accent" in gui.PREMIUM_CSS
+    assert b"notebook tab:checked" in gui.PREMIUM_CSS
+    profiles = gui.load_profiles(PROFILES_DIR)
+    pv = gui.default_preview(profiles[0])
+    assert pv["profile"] == "signature" and pv["dock"] is True
+    assert pv["term_bg"].startswith("#") and pv["panel"] in ("top", "bottom")
+    src = open(os.path.join(lib, "bishal_profile_gui.py")).read()
+    for token in ("Live preview", "draw_preview", "select_preview",
+                  "SAGARMATHA 1.0", "color-set", "queue_draw",
+                  "preview only, Apply makes it real"):
+        assert token in src, token

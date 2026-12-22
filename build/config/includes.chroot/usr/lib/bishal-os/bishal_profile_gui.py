@@ -36,6 +36,86 @@ FONT_CHOICES = ("Inter", "DejaVu Sans", "Liberation Sans", "Noto Sans")
 MONO_CHOICES = ("JetBrains Mono", "DejaVu Sans Mono",
                 "Liberation Mono", "Monospace")
 
+# Dark premium glass, within GTK3 CSS limits (no real blur in XFCE).
+PREMIUM_CSS = b"""
+window { background-image: linear-gradient(135deg, #0b1020, #141a2e 55%, #1a1230);
+         color: #f5f7ff; font-family: Inter, 'Noto Sans', sans-serif; }
+label { color: #e8ecff; }
+label.dim { color: #9aa6c7; }
+label.title { font-size: 21px; font-weight: 800; color: #ffffff; }
+label.subtitle { font-size: 11px; color: #9aa6c7; }
+label.badge { background-image: linear-gradient(135deg, #3b5bdb, #7b2ff7);
+              color: #ffffff; font-weight: 800; font-size: 16px;
+              border-radius: 12px; padding: 10px 14px; }
+label.pill { background-color: rgba(255,255,255,0.08); color: #c9d4ff;
+             border: 1px solid rgba(255,255,255,0.16); border-radius: 999px;
+             padding: 4px 12px; font-size: 10px; font-weight: 700; }
+label.current { color: #7ee2a8; font-weight: 700; }
+label.card-title { font-size: 14px; font-weight: 800; color: #ffffff; }
+label.card-desc { color: #9aa6c7; font-size: 11px; }
+notebook, notebook stack, scrolledwindow, viewport, eventbox {
+  background-color: transparent; background-image: none; border: none; }
+notebook > stack { background-image: linear-gradient(160deg, #10162a, #171233); }
+notebook header { background-color: rgba(255,255,255,0.04); border: none;
+                  border-bottom: 1px solid rgba(255,255,255,0.10); }
+notebook tab { background-color: transparent; color: #9aa6c7; border: none;
+               padding: 10px 18px; font-weight: 700; }
+notebook tab:hover { color: #ffffff; }
+notebook tab:checked { color: #ffffff; box-shadow: inset 0 -3px #5b7cff; }
+frame.card, frame.glass { background-color: rgba(255,255,255,0.055);
+  border: 1px solid rgba(255,255,255,0.13); border-radius: 16px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.35); }
+frame.card:hover { background-color: rgba(255,255,255,0.09);
+  border-color: rgba(123,150,255,0.55); }
+frame.card.selected { border-color: #5b7cff;
+  background-color: rgba(91,124,255,0.14);
+  box-shadow: 0 0 0 1px #5b7cff, 0 10px 28px rgba(59,91,219,0.35); }
+frame > border { border: none; }
+button { background-image: linear-gradient(180deg, rgba(255,255,255,0.13),
+         rgba(255,255,255,0.05)); color: #f5f7ff;
+         border: 1px solid rgba(255,255,255,0.18); border-radius: 10px;
+         padding: 8px 16px; font-weight: 700; }
+button:hover { background-image: linear-gradient(180deg, rgba(255,255,255,0.22),
+         rgba(255,255,255,0.09)); border-color: rgba(123,150,255,0.7); }
+button:active { background-color: rgba(91,124,255,0.35); }
+button:disabled { color: #6b7699; }
+button.accent { background-image: linear-gradient(135deg, #3b5bdb, #7b2ff7);
+  border-color: rgba(255,255,255,0.25); color: #ffffff; }
+button.accent:hover { background-image: linear-gradient(135deg, #4c6ef5, #8b3dff); }
+entry, combobox button, spinbutton, filechooserbutton button {
+  background-color: rgba(255,255,255,0.07); color: #f5f7ff;
+  border: 1px solid rgba(255,255,255,0.16); border-radius: 10px; padding: 6px 10px; }
+combobox arrow { color: #c9d4ff; }
+checkbutton check { background-color: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.25); border-radius: 5px; }
+checkbutton check:checked { background-color: #5b7cff; color: #ffffff; }
+scale trough { background-color: rgba(255,255,255,0.12); border-radius: 999px;
+               min-height: 6px; }
+scale highlight { background-image: linear-gradient(90deg, #3b5bdb, #7b2ff7);
+                  border-radius: 999px; }
+scale slider { background-color: #ffffff; border-radius: 999px;
+               min-width: 16px; min-height: 16px; }
+scrollbar { background-color: transparent; border: none; }
+scrollbar slider { background-color: rgba(255,255,255,0.22); border-radius: 999px;
+                   min-width: 8px; min-height: 40px; }
+scrollbar slider:hover { background-color: rgba(255,255,255,0.4); }
+"""
+
+
+def default_preview(profile):
+    """Live-preview state seeded from a profile (pure, testable)."""
+    return {
+        "profile": profile["name"], "label": profile["label"],
+        "accent": profile["accent"], "bg": profile["bg"],
+        "dark": profile["dark"], "panel": profile["panel"],
+        "panel_size": 30, "dock": profile["plank"] == "on",
+        "dock_position": "bottom", "dock_size": 48,
+        "dock_zoom": True, "term_bg": "#141a2e", "term_fg": "#f5f7ff",
+        "term_cursor": profile["accent"], "term_font_size": 11,
+        "term_transparency": 0, "wallpaper": None,
+        "font": "Inter", "font_size": 10,
+    }
+
 
 # ---------------------------------------------------------- pure helpers
 def parse_conf(text):
@@ -374,19 +454,217 @@ def build_window(Gtk, Gdk):
     state = {"busy": False}
     current, applied = current_profile()
 
+    # Premium dark-glass theme for this window only.
+    try:
+        provider = Gtk.CssProvider()
+        provider.load_from_data(PREMIUM_CSS)
+        Gtk.StyleContext.add_provider_for_screen(
+            Gdk.Screen.get_default(), provider,
+            Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+    except Exception:
+        pass  # stock theme fallback; controls still work
+
+    def css(widget, *classes):
+        ctx = widget.get_style_context()
+        for cls in classes:
+            ctx.add_class(cls)
+        return widget
+
     win = Gtk.Window(title="Bishal OS Desktop Profiles")
-    win.set_default_size(780, 600)
-    win.set_border_width(14)
+    win.set_default_size(1140, 700)
+    win.set_border_width(18)
 
-    root = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
+    root = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14)
     win.add(root)
-    heading = Gtk.Label()
-    heading.set_markup("<b><big>Desktop Profiles &amp; Customize</big></b>")
-    heading.set_xalign(0)
-    root.pack_start(heading, False, False, 0)
+    header = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=14)
+    root.pack_start(header, False, False, 0)
+    header.pack_start(css(Gtk.Label(label="B"), "badge"), False, False, 0)
+    titles = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
+    title = css(Gtk.Label(label="Desktop Profiles & Customize"), "title")
+    title.set_xalign(0)
+    titles.pack_start(title, False, False, 0)
+    subtitle = css(Gtk.Label(
+        label="Bishal OS · pick a look, preview it live, then Apply"),
+        "subtitle")
+    subtitle.set_xalign(0)
+    titles.pack_start(subtitle, False, False, 0)
+    header.pack_start(titles, True, True, 0)
+    header.pack_start(css(Gtk.Label(label="SAGARMATHA 1.0"), "pill"),
+                      False, False, 0)
 
+    body = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=16)
+    root.pack_start(body, True, True, 0)
     notebook = Gtk.Notebook()
-    root.pack_start(notebook, True, True, 0)
+    body.pack_start(notebook, True, True, 0)
+
+    # ------------------------------------------------- live preview pane
+    seed = next((p for p in profiles if p["name"] == current),
+                profiles[0])
+    preview = default_preview(seed)
+    preview_frame = css(Gtk.Frame(), "glass")
+    preview_frame.set_size_request(300, -1)
+    preview_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+    preview_box.set_border_width(12)
+    preview_frame.add(preview_box)
+    pv_title = css(Gtk.Label(label="Live preview"), "card-title")
+    pv_title.set_xalign(0)
+    preview_box.pack_start(pv_title, False, False, 0)
+    pv_caption = css(Gtk.Label(label=""), "dim")
+    pv_caption.set_xalign(0)
+    pv_caption.set_line_wrap(True)
+    preview_area = Gtk.DrawingArea()
+    preview_area.set_size_request(272, 430)
+    preview_box.pack_start(preview_area, True, True, 0)
+    preview_box.pack_start(pv_caption, False, False, 0)
+    body.pack_start(preview_frame, False, False, 0)
+
+    def hex_rgb(hexcolor):
+        hexcolor = (hexcolor or "#3b5bdb").lstrip("#")
+        try:
+            return tuple(int(hexcolor[i:i + 2], 16) / 255
+                         for i in (0, 2, 4))
+        except (ValueError, IndexError):
+            return (0.23, 0.36, 0.86)
+
+    def rounded(cr, x, y, w, h, r):
+        cr.new_sub_path()
+        cr.arc(x + w - r, y + r, r, -1.5708, 0)
+        cr.arc(x + w - r, y + h - r, r, 0, 1.5708)
+        cr.arc(x + r, y + h - r, r, 1.5708, 3.1416)
+        cr.arc(x + r, y + r, r, 3.1416, 4.7124)
+        cr.close_path()
+
+    def draw_preview(_area, cr):
+        w = _area.get_allocated_width()
+        h = _area.get_allocated_height()
+        accent = hex_rgb(preview["accent"])
+        # Desktop backdrop (wallpaper image when chosen, else profile bg
+        # darkened/lightened by dark mode).
+        drew_wall = False
+        if preview["wallpaper"]:
+            try:
+                from gi.repository import GdkPixbuf
+                pix = GdkPixbuf.Pixbuf.new_from_file_at_scale(
+                    preview["wallpaper"], int(w), int(h), False)
+                Gdk.cairo_set_source_pixbuf(cr, pix, 0, 0)
+                rounded(cr, 0, 0, w, h, 14)
+                cr.fill()
+                drew_wall = True
+            except Exception:
+                drew_wall = False
+        if not drew_wall:
+            base = hex_rgb(preview["bg"])
+            if preview["dark"]:
+                base = tuple(c * 0.35 for c in base)
+            cr.set_source_rgb(*base)
+            rounded(cr, 0, 0, w, h, 14)
+            cr.fill()
+            cr.set_source_rgba(*accent, 0.25)
+            cr.arc(w * 0.85, h * 0.12, w * 0.45, 0, 6.2832)
+            cr.fill()
+        # Panel
+        panel_h = max(14, preview["panel_size"] * 0.55)
+        panel_y = h - panel_h if preview["panel"] == "bottom" else 0
+        cr.set_source_rgba(0.05, 0.07, 0.14, 0.88)
+        cr.rectangle(0, panel_y, w, panel_h)
+        cr.fill()
+        cr.set_source_rgb(*accent)
+        cr.arc(16, panel_y + panel_h / 2, 6, 0, 6.2832)
+        cr.fill()
+        cr.set_source_rgba(1, 1, 1, 0.85)
+        cr.select_font_face(preview["font"])
+        cr.set_font_size(max(8, preview["font_size"]))
+        cr.move_to(28, panel_y + panel_h / 2 + 4)
+        cr.show_text("Bishal OS")
+        cr.move_to(w - 52, panel_y + panel_h / 2 + 4)
+        cr.show_text("20:47")
+        # Window mock with terminal inside
+        win_y = panel_h + 26 if preview["panel"] == "top" else 30
+        win_h = h * 0.52
+        cr.set_source_rgba(0, 0, 0, 0.35)
+        rounded(cr, 24, win_y + 6, w - 48, win_h, 12)
+        cr.fill()
+        cr.set_source_rgba(0.10, 0.12, 0.20, 0.96) if preview["dark"] \
+            else cr.set_source_rgba(0.97, 0.98, 1.0, 0.97)
+        rounded(cr, 20, win_y, w - 40, win_h, 12)
+        cr.fill()
+        for i, col in enumerate(((0.95, 0.35, 0.35), (0.98, 0.75, 0.25),
+                                 (0.35, 0.85, 0.45))):
+            cr.set_source_rgb(*col)
+            cr.arc(38 + i * 18, win_y + 16, 5.5, 0, 6.2832)
+            cr.fill()
+        cr.set_source_rgba(0.6, 0.65, 0.8, 0.9)
+        cr.set_font_size(10)
+        cr.move_to(96, win_y + 20)
+        cr.show_text(preview["label"])
+        # Terminal pane honours terminal tab colors/transparency/font
+        term_y = win_y + 34
+        term_h = win_h - 48
+        alpha = 1.0 - preview["term_transparency"] / 100.0
+        cr.set_source_rgba(*hex_rgb(preview["term_bg"]), alpha)
+        rounded(cr, 30, term_y, w - 60, term_h, 8)
+        cr.fill()
+        cr.set_source_rgb(*hex_rgb(preview["term_fg"]))
+        cr.select_font_face("Monospace")
+        cr.set_font_size(max(8, preview["term_font_size"]))
+        lines = ["bishal@bishal-os:~$ neofetch",
+                 "BISHAL OS / SAGARMATHA",
+                 "bishal@bishal-os:~$ ▮"]
+        for i, line in enumerate(lines):
+            cr.move_to(40, term_y + 22 + i * (preview["term_font_size"] + 7))
+            cr.show_text(line)
+        cr.set_source_rgb(*hex_rgb(preview["term_cursor"]))
+        cr.rectangle(40, term_y + term_h - 16, 9, 3)
+        cr.fill()
+        # Dock pill honours dock tab position/size/zoom/visibility
+        if preview["dock"]:
+            icon = max(10, preview["dock_size"] * 0.42)
+            dock_len = icon * 5 + 36
+            pos = preview["dock_position"]
+            if pos in ("left", "right"):
+                dx = 8 if pos == "left" else w - icon - 24
+                dy = (h - dock_len) / 2
+                cr.set_source_rgba(0.05, 0.07, 0.14, 0.82)
+                rounded(cr, dx, dy, icon + 16, dock_len, 14)
+                cr.fill()
+                for i in range(5):
+                    r = icon / 2 * (1.25 if preview["dock_zoom"]
+                                    and i == 2 else 1)
+                    cr.set_source_rgba(*accent, 0.9) if i == 2 else \
+                        cr.set_source_rgba(1, 1, 1, 0.75)
+                    cr.arc(dx + (icon + 16) / 2,
+                           dy + 18 + i * (icon + 8), r, 0, 6.2832)
+                    cr.fill()
+            else:
+                dx = (w - dock_len) / 2
+                dy = 8 if pos == "top" else h - icon - 30
+                if preview["panel"] == "bottom" and pos == "bottom":
+                    dy -= panel_h
+                cr.set_source_rgba(0.05, 0.07, 0.14, 0.82)
+                rounded(cr, dx, dy, dock_len, icon + 16, 14)
+                cr.fill()
+                for i in range(5):
+                    r = icon / 2 * (1.25 if preview["dock_zoom"]
+                                    and i == 2 else 1)
+                    cr.set_source_rgba(*accent, 0.9) if i == 2 else \
+                        cr.set_source_rgba(1, 1, 1, 0.75)
+                    cr.arc(dx + 18 + i * (icon + 8),
+                           dy + (icon + 16) / 2, r, 0, 6.2832)
+                    cr.fill()
+        return False
+
+    preview_area.connect("draw", draw_preview)
+
+    def refresh_preview():
+        pv_caption.set_text(
+            f"{preview['label']} · {preview['panel']} panel · "
+            f"{'dock ' + preview['dock_position'] if preview['dock'] else 'no dock'}"
+            f" · {'dark' if preview['dark'] else 'light'}"
+            " — preview only, Apply makes it real.")
+        preview_area.queue_draw()
+
+    win._preview = preview
+    win._refresh_preview = refresh_preview
 
     status = Gtk.Label(label="")
     status.set_xalign(0)
@@ -441,8 +719,8 @@ def build_window(Gtk, Gdk):
     # ------------------------------------------------------ profiles tab
     prof_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
     prof_box.set_border_width(8)
-    sub = Gtk.Label(label="Pick a layout. Apply changes the real "
-                          "desktop; Undo restores the previous look.")
+    sub = css(Gtk.Label(label="Click a card to preview it live. Apply changes "
+                          "the real desktop; Undo restores the previous look."), "dim")
     sub.set_xalign(0)
     sub.set_line_wrap(True)
     prof_box.pack_start(sub, False, False, 0)
@@ -495,46 +773,75 @@ def build_window(Gtk, Gdk):
         area.connect("draw", draw)
         return area
 
+    card_frames = {}
+
+    def select_preview(profile):
+        keep = {k: preview[k] for k in
+                ("term_bg", "term_fg", "term_transparency",
+                 "wallpaper", "font", "font_size")}
+        preview.update(default_preview(profile))
+        preview.update(keep)
+        for n, frame in card_frames.items():
+            ctx = frame.get_style_context()
+            if n == profile["name"]:
+                ctx.add_class("selected")
+            else:
+                ctx.remove_class("selected")
+        refresh_preview()
+
+    win._select_preview = select_preview
+
     for idx, profile in enumerate(profiles):
         name = profile["name"]
-        card = Gtk.Frame()
-        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
-        box.set_border_width(10)
+        card = css(Gtk.Frame(), "card")
+        card_frames[name] = card
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=7)
+        box.set_border_width(12)
         card.add(box)
         box.pack_start(make_swatch(profile), False, False, 0)
-        title = Gtk.Label()
-        title.set_markup(f"<b>{profile['label']}</b>")
+        title = css(Gtk.Label(label=profile["label"]), "card-title")
         title.set_xalign(0)
         box.pack_start(title, False, False, 0)
-        desc = Gtk.Label(label=describe(profile))
+        desc = css(Gtk.Label(label=describe(profile)), "card-desc")
         desc.set_xalign(0)
         desc.set_line_wrap(True)
         box.pack_start(desc, False, False, 0)
-        cur = Gtk.Label(label="")
+        cur = css(Gtk.Label(label=""), "current")
         cur.set_xalign(0)
         current_labels[name] = cur
         box.pack_start(cur, False, False, 0)
-        btn = Gtk.Button(label=f"Apply {profile['label']}")
+        btn = css(Gtk.Button(label=f"Apply {profile['label']}"), "accent")
         btn.connect("clicked",
                     lambda _b, n=name, lbl=profile["label"]:
                     run_action(f"Apply {lbl}",
                                lambda: run_profile_cmd(["apply", n])))
         apply_btns[name] = btn
         box.pack_start(btn, False, False, 0)
-        grid.attach(card, idx % 2, idx // 2, 1, 1)
+        clicker = Gtk.EventBox()
+        clicker.add(card)
+        clicker.connect("button-press-event",
+                        lambda _w, _e, p=profile:
+                        (select_preview(p), False)[1])
+        grid.attach(clicker, idx % 2, idx // 2, 1, 1)
     notebook.append_page(prof_box, Gtk.Label(label="Profiles"))
 
     # ----------------------------------------------------- customize tabs
     def form_page(title):
-        page = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
-        page.set_border_width(12)
-        gridf = Gtk.Grid(column_spacing=12, row_spacing=10)
-        page.pack_start(gridf, False, False, 0)
+        page = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
+        page.set_border_width(14)
+        frame = css(Gtk.Frame(), "glass")
+        inner = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
+        inner.set_border_width(16)
+        frame.add(inner)
+        page.pack_start(frame, False, False, 0)
+        gridf = Gtk.Grid(column_spacing=16, row_spacing=12)
+        inner.pack_start(gridf, False, False, 0)
+        page._inner = inner
         notebook.append_page(page, Gtk.Label(label=title))
         return page, gridf
 
     def row(gridf, r, label, widget):
-        lbl = Gtk.Label(label=label)
+        lbl = css(Gtk.Label(label=label), "dim")
         lbl.set_xalign(0)
         gridf.attach(lbl, 0, r, 1, 1)
         widget.set_hexpand(True)
@@ -579,13 +886,13 @@ def build_window(Gtk, Gdk):
     t_trans.set_value(0)
     t_trans.set_digits(0)
     row(gf, 5, "Transparency %", t_trans)
-    t_apply = Gtk.Button(label="Apply terminal")
+    t_apply = css(Gtk.Button(label="Apply terminal"), "accent")
     t_apply.connect("clicked", lambda _b: run_action(
         "Terminal", lambda: apply_terminal(
             home, color_hex(t_bg), color_hex(t_fg),
             color_hex(t_cursor), t_font.get_active_text(),
             t_size.get_value(), t_trans.get_value())))
-    page.pack_start(t_apply, False, False, 0)
+    page._inner.pack_start(t_apply, False, False, 0)
     action_btns.append(t_apply)
 
     # Dock
@@ -601,13 +908,13 @@ def build_window(Gtk, Gdk):
     d_show.set_active(True)
     icon_themes = list_themes() or ["Numix-Circle"]
     d_icons = row(gf, 5, "Icon theme", combo(icon_themes))
-    d_apply = Gtk.Button(label="Apply dock")
+    d_apply = css(Gtk.Button(label="Apply dock"), "accent")
     d_apply.connect("clicked", lambda _b: run_action(
         "Dock", lambda: apply_dock(
             home, d_pos.get_active_text(), d_size.get_value(),
             d_hide.get_active_text(), d_zoom.get_active(),
             d_show.get_active(), d_icons.get_active_text())))
-    page.pack_start(d_apply, False, False, 0)
+    page._inner.pack_start(d_apply, False, False, 0)
     action_btns.append(d_apply)
 
     # System
@@ -624,7 +931,7 @@ def build_window(Gtk, Gdk):
     cursor_themes = list_themes(cursors_only=True) or ["Adwaita"]
     s_cursor = row(gf, 7, "Cursor theme", combo(cursor_themes))
     s_csize = row(gf, 8, "Cursor size", spin(16, 64, 24))
-    s_apply = Gtk.Button(label="Apply system")
+    s_apply = css(Gtk.Button(label="Apply system"), "accent")
     s_apply.connect("clicked", lambda _b: run_action(
         "System", lambda: apply_system(
             home, s_panel.get_active_text(), s_psize.get_value(),
@@ -632,8 +939,39 @@ def build_window(Gtk, Gdk):
             s_dark.get_active(), s_font.get_active_text(),
             s_fsize.get_value(), s_cursor.get_active_text(),
             s_csize.get_value())))
-    page.pack_start(s_apply, False, False, 0)
+    page._inner.pack_start(s_apply, False, False, 0)
     action_btns.append(s_apply)
+
+    # ------------------------------------------- live preview wiring
+    def pv(**kw):
+        preview.update(kw)
+        refresh_preview()
+
+    t_bg.connect("color-set", lambda b: pv(term_bg=color_hex(b)))
+    t_fg.connect("color-set", lambda b: pv(term_fg=color_hex(b)))
+    t_cursor.connect("color-set", lambda b: pv(term_cursor=color_hex(b)))
+    t_size.connect("value-changed",
+                   lambda s: pv(term_font_size=int(s.get_value())))
+    t_trans.connect("value-changed",
+                    lambda s: pv(term_transparency=int(s.get_value())))
+    d_pos.connect("changed",
+                  lambda c: pv(dock_position=c.get_active_text()))
+    d_size.connect("value-changed",
+                   lambda s: pv(dock_size=int(s.get_value())))
+    d_zoom.connect("toggled", lambda c: pv(dock_zoom=c.get_active()))
+    d_show.connect("toggled", lambda c: pv(dock=c.get_active()))
+    s_panel.connect("changed",
+                    lambda c: pv(panel=c.get_active_text()))
+    s_psize.connect("value-changed",
+                    lambda s: pv(panel_size=int(s.get_value())))
+    s_accent.connect("color-set", lambda b: pv(accent=color_hex(b)))
+    s_dark.connect("toggled", lambda c: pv(dark=c.get_active()))
+    s_font.connect("changed", lambda c: pv(font=c.get_active_text()))
+    s_fsize.connect("value-changed",
+                    lambda s: pv(font_size=int(s.get_value())))
+    s_wall.connect("file-set",
+                   lambda f: pv(wallpaper=f.get_filename()))
+    select_preview(seed)
 
     # ------------------------------------------------------------ footer
     footer = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
