@@ -127,9 +127,9 @@ check("qmp_shot compiles", subprocess.run(
 # FAIL if still on the greeter.
 SCREEN = os.path.join(ROOT, "scripts/gate_screen_check.py")
 check("screen classifier exists", os.path.isfile(SCREEN))
-check("login types username then Tab then password",
-      'type "$GATE_USER\\\\t"' in script
-      and script.index('type "$GATE_USER')
+check("login types username before password, no Tab reliance",
+      'type "$GATE_USER"' in script
+      and script.index('type "$GATE_USER"')
       < script.index('type "$GATE_PASSWORD'))
 check("login clicks username field first",
       "click 0.54 0.44" in script and "usb-tablet" in script)
@@ -140,7 +140,16 @@ check("usb-tablet has a USB controller bus",
       and "usb-tablet,bus=usb0.0" in script
       and script.index("piix3-usb-uhci")
       < script.index("usb-tablet,bus=usb0.0"))
-check("fields cleared before typing", script.count("key ctrl-a") >= 2)
+check("fields cleared Ctrl+A+Delete each attempt",
+      "key ctrl+a" in script and "key delete" in script
+      and "clear_field" in script and "key ctrl-a" not in script)
+check("password field clicked by measured coords",
+      "click 0.54 0.49" in script)
+check("username screenshot saved for OCR verify",
+      "05-login-user-" in script)
+_qmp=open(os.path.join(ROOT,"scripts/qmp_shot.py")).read()
+check("qmp parse_combo splits modifiers",
+      "def parse_combo" in _qmp and 'raise IOError' in _qmp)
 check("desktop verified by classifier, not typing",
       "gate_screen_check.py" in script and "classify" in script
       and '"desktop"' in script)

@@ -247,14 +247,40 @@ if [ "$fail" -eq 0 ]; then
         # field (centre dialog, ~0.54/0.44 of 1280x800), clear it,
         # type user, Tab, clear, type password, Enter -- then prove
         # desktop from the screenshot, never from having typed.
+        # Field centres measured on run 51121564496 04-greeter.png
+        # (1280x800): username x~590-790 y~337-370, password
+        # x~590-790 y~377-413. Tab focus was unreliable and the old
+        # ctrl-a never cleared (invalid qcode), so attempts piled up
+        # "bishalbishalbishal". Now: click field, Ctrl+A, Delete,
+        # type, screenshot-verify, click password field, same clear,
+        # password only there, Enter.
+        clear_field() {
+            python3 "$QMP_PY" "$WORK/qmp-c.sock" key ctrl+a
+            python3 "$QMP_PY" "$WORK/qmp-c.sock" key delete
+            sleep 1
+        }
         login_attempt() {
             python3 "$QMP_PY" "$WORK/qmp-c.sock" click 0.54 0.44 \
-                || echo "WARN: greeter click failed (keyboard focus assumed)"
+                || echo "WARN: username click failed"
             sleep 1
-            python3 "$QMP_PY" "$WORK/qmp-c.sock" key ctrl-a
-            python3 "$QMP_PY" "$WORK/qmp-c.sock" type "$GATE_USER\\t"
+            clear_field
+            python3 "$QMP_PY" "$WORK/qmp-c.sock" type "$GATE_USER"
             sleep 1
-            python3 "$QMP_PY" "$WORK/qmp-c.sock" key ctrl-a
+            shot "$WORK/qmp-c.sock" "05-login-user-$attempt.png"
+            if command -v tesseract >/dev/null 2>&1; then
+                ocr="$(tesseract "$EVIDENCE/05-login-user-$attempt.png" \
+                    stdout 2>/dev/null | tr -d ' \\n')"
+                case "$ocr" in
+                    *"$GATE_USER$GATE_USER"*)
+                        echo "WARN: username still duplicated in OCR" ;;
+                    *"$GATE_USER"*) echo "username field verified by OCR" ;;
+                    *) echo "WARN: username not seen in OCR (frame saved)" ;;
+                esac
+            fi
+            python3 "$QMP_PY" "$WORK/qmp-c.sock" click 0.54 0.49 \
+                || echo "WARN: password click failed"
+            sleep 1
+            clear_field
             python3 "$QMP_PY" "$WORK/qmp-c.sock" type "$GATE_PASSWORD\\n"
         }
         # If firstboot expired the password (only when it still equals

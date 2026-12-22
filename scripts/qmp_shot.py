@@ -52,9 +52,24 @@ def connect(sock_path):
     return cmd
 
 
+def parse_combo(combo):
+    # "ctrl+a", "ctrl-a", "shift-minus" -> [modifier..., key]. A bare
+    # "ctrl-a" sent as one qcode is invalid and QEMU rejects it --
+    # that is why gate run 51121564496 never cleared the username
+    # field and attempts accumulated "bishalbishalbishal".
+    parts = combo.replace("+", "-").split("-")
+    mods = []
+    while len(parts) > 1 and parts[0] in ("ctrl", "shift", "alt"):
+        mods.append(parts.pop(0))
+    return mods + ["-".join(parts)]
+
+
 def send_key(cmd, combo):
-    keys = [{"type": "qcode", "data": p} for p in combo.split("+")]
-    return cmd({"execute": "send-key", "arguments": {"keys": keys}})
+    keys = [{"type": "qcode", "data": p} for p in parse_combo(combo)]
+    r = cmd({"execute": "send-key", "arguments": {"keys": keys}})
+    if "error" in r:
+        raise IOError(f"send-key {combo!r} rejected: {r['error']}")
+    return r
 
 
 def main():
