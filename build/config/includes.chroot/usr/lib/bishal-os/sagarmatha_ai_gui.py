@@ -647,7 +647,6 @@ def build_window(Gtk, GLib):
     # empty state: greeting + suggestion chips, only before first message
     empty_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
     empty_box.set_valign(Gtk.Align.CENTER)
-    empty_box.set_no_show_all(True)  # visibility owned by _show_empty()
     greet = _label(Gtk, "Namaste.", "greeting", wrap=False)
     greet.set_xalign(0.5); greet.set_halign(Gtk.Align.CENTER)
     empty_box.pack_start(greet, False, False, 0)
@@ -667,7 +666,6 @@ def build_window(Gtk, GLib):
     scroll = Gtk.ScrolledWindow()
     scroll.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
     scroll.add(msg_box)
-    scroll.set_no_show_all(True)
     main_box.pack_start(scroll, True, True, 0)
     column_widgets.append(scroll)
     token_label = _label(Gtk, "", "meta", wrap=False)
@@ -701,8 +699,12 @@ def build_window(Gtk, GLib):
         return lab
 
     def _show_empty(show):
-        empty_box.set_visible(show)
-        scroll.set_visible(not show)
+        # explicit show_all: both are no_show_all so win.show_all()
+        # cannot resurrect the wrong one at startup
+        if show:
+            scroll.hide(); empty_box.show_all()
+        else:
+            empty_box.hide(); scroll.show_all()
 
     def append(role, text, stream=False):
         _show_empty(False)
@@ -1392,6 +1394,11 @@ def build_window(Gtk, GLib):
         refresh_list(chats[0]["id"]); load_chat(chats[0]["id"])
     else:
         new_chat()
+    # win.show_all() in main() runs after this; re-assert which of
+    # empty-state / messages is visible once the window is mapped
+    GLib.idle_add(lambda: (_show_empty(
+        not (state["chat_id"] and ai.chat_messages(state["chat_id"]))),
+        False)[-1])
     return win
 
 
