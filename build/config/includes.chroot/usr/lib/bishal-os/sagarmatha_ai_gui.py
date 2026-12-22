@@ -668,7 +668,7 @@ def build_window(Gtk, GLib):
             return
         def job():
             try:
-                out = ai.speak(text)
+                out = ai.speak(text, voice=voice_combo.get_active_id())
                 ai.play_wav(out["wav"])
             except Exception as exc:
                 GLib.idle_add(lambda: (append("error", format_error(exc)), False)[-1])
@@ -878,6 +878,14 @@ def build_window(Gtk, GLib):
                            ("Mic", on_mic), ("Speak", on_speak),
                            ("Diagnose", on_diagnose)]:
         controls.pack_start(pill(label, handler), False, False, 0)
+    voice_combo = Gtk.ComboBoxText()
+    voice_combo.append("main", "Voice: Main (clone)")
+    voice_combo.append("sush", "Voice: Sush (Meena)")
+    voice_combo.set_active_id(ai.voice_config()["voice"])
+    voice_combo.connect(
+        "changed",
+        lambda c: ai.set_voice(c.get_active_id()))
+    controls.pack_end(voice_combo, False, False, 0)
     remember_check = Gtk.CheckButton(label="Remember")
     controls.pack_end(remember_check, False, False, 0)
     main_box.pack_start(controls, False, False, 0)

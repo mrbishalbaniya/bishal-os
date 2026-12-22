@@ -100,8 +100,20 @@ def main(a):
         elif sub == "download" and len(rest) > 1:
             print(json.dumps(ai.download_voice_model(rest[1]),
                              ensure_ascii=False))
+        elif sub == "list":
+            print(json.dumps(ai.voice_profiles_status(),
+                             indent=2, ensure_ascii=False))
+        elif sub == "set" and len(rest) > 1:
+            print(json.dumps(ai.set_voice(rest[1]),
+                             ensure_ascii=False))
+        elif sub == "set-reference" and len(rest) > 1:
+            print(json.dumps(ai.set_voice(
+                clone_reference=rest[1]), ensure_ascii=False))
         elif sub == "speak" and len(rest) > 1:
-            out = ai.speak(" ".join(rest[1:]))
+            args, voice = rest[1:], None
+            if args[:1] == ["--voice"] and len(args) > 2:
+                voice, args = args[1], args[2:]
+            out = ai.speak(" ".join(args), voice=voice)
             print(json.dumps(out, ensure_ascii=False))
             try: print("playing via", ai.play_wav(out["wav"]))
             except ai.ToolError as e: print(e)
@@ -113,7 +125,8 @@ def main(a):
             wav = ai.record(secs)
             print(ai.transcribe(wav)["text"])
         else:
-            print("voice status|models|download <id>|speak <text>|"
+            print("voice status|list|set main|sush|set-reference <wav>|"
+                  "models|download <id>|speak [--voice main|sush] <text>|"
                   "transcribe <wav>|listen [seconds]")
             return 1
     elif cmd == "rag" and rest:
