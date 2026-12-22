@@ -136,3 +136,24 @@ def test_first_run_wizard():
                    "accept_licence=True", "I accept the licences",
                    '"Models", on_wizard', "GLib.idle_add(on_wizard)"):
         assert needle in src, needle
+
+def test_css_loads_in_gtk3():
+    # Regression: GTK3 rejects non-hundred font-weights (760/840/720/780)
+    # and line-height; load_from_data raised and the GUI crashed at startup.
+    import re
+    css = gui.CSS.decode()
+    assert "line-height" not in css
+    for w in re.findall(r"font-weight:\s*(\d+)", css):
+        assert int(w) % 100 == 0, w
+    try:
+        import gi
+        gi.require_version("Gtk", "3.0")
+        from gi.repository import Gtk
+    except Exception:
+        return  # regex guard above still covers headless CI
+    provider = Gtk.CssProvider()
+    errors = []
+    provider.connect("parsing-error",
+                     lambda p, s, e: errors.append(str(e)))
+    provider.load_from_data(gui.CSS)  # must not raise
+    assert errors == [], errors

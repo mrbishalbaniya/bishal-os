@@ -204,9 +204,10 @@ window { background-image: linear-gradient(150deg, #04070e 0%, #081020 46%, #0d1
 headerbar { background-image: linear-gradient(90deg, rgba(13,20,38,.94), rgba(8,13,26,.90));
             color: #f7f9fd; border-bottom: 1px solid rgba(255,255,255,.07);
             box-shadow: 0 10px 32px rgba(0,0,0,.32); padding: 6px 14px; }
-headerbar .title { font-size: 14px; font-weight: 760; letter-spacing: .2px; }
+headerbar .title { font-size: 14px; font-weight: 800; letter-spacing: .2px; }
 headerbar .subtitle { font-size: 11px; color: rgba(210,221,240,.58); }
 .glass, .sidebar, .card, .chat-card, .composer {
+  background-color: #0a1224;
   background-image: linear-gradient(158deg, rgba(255,255,255,.085), rgba(255,255,255,.026) 52%, rgba(110,150,255,.05));
   border: 1px solid rgba(255,255,255,.11);
   box-shadow: inset 0 1px 0 rgba(255,255,255,.11), 0 22px 52px rgba(0,0,0,.34);
@@ -216,13 +217,13 @@ headerbar .subtitle { font-size: 11px; color: rgba(210,221,240,.58); }
 .card-title { color: rgba(255,255,255,.54); font-size: 10px; font-weight: 800;
               letter-spacing: 1.6px; }
 .muted { color: rgba(198,211,233,.52); font-size: 11px; }
-.body { color: rgba(222,232,248,.84); font-size: 12px; line-height: 1.5; }
+.body { color: rgba(222,232,248,.84); font-size: 12px; }
 .eyebrow { color: #ff9a3d; font-size: 10px; font-weight: 800; letter-spacing: 2.2px; }
-.brand { color: #ffffff; font-size: 21px; font-weight: 840; letter-spacing: -.5px; }
+.brand { color: #ffffff; font-size: 21px; font-weight: 800; letter-spacing: -.5px; }
 .accent { color: #ff9a3d; }
 .chat-card { border-radius: 26px; padding: 6px; }
 textview, textview text { background-color: transparent; color: #edf2fb;
-                          font-size: 14px; line-height: 1.62; }
+                          font-size: 14px; }
 .composer { border-radius: 28px; padding: 7px; }
 entry { background-color: rgba(255,255,255,.04); color: #f4f7fc;
         border-radius: 22px; border: 1px solid rgba(255,255,255,.08);
@@ -241,11 +242,11 @@ button.ghost { background-image: none; background-color: transparent;
                border-color: transparent; box-shadow: none;
                color: rgba(205,219,240,.62); padding: 6px 10px; font-size: 11.5px; }
 button.ghost:hover { background-color: rgba(255,255,255,.06); color: #ffffff; }
-button.newchat { padding: 11px 16px; font-weight: 720; color: #ffffff;
+button.newchat { padding: 11px 16px; font-weight: 700; color: #ffffff;
                  border-color: rgba(255,154,61,.38);
                  background-image: linear-gradient(180deg, rgba(255,154,61,.20), rgba(255,138,42,.08)); }
 button.send { background-image: linear-gradient(180deg, #ffa04d, #f5821f);
-              color: #ffffff; font-weight: 780; border: 1px solid rgba(255,255,255,.20);
+              color: #ffffff; font-weight: 800; border: 1px solid rgba(255,255,255,.20);
               padding: 12px 26px; box-shadow: 0 12px 30px rgba(245,130,31,.32); }
 button.send:hover { background-image: linear-gradient(180deg, #ffab5e, #ff8f33); }
 button.send:disabled { background-image: none; background-color: rgba(255,255,255,.08);
