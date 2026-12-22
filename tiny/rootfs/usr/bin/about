@@ -1,0 +1,9 @@
+#!/bin/sh
+echo "      /\\        Bishal OS Tiny (Sagarmatha)"
+echo "     /  \\       ------------------------------"
+echo "    / /\\ \\      Kernel:  $(uname -r)"
+echo "   / ____ \\     Arch:    $(uname -m)"
+echo "  /_/    \\_\\    Shell:   BusyBox ash"
+grep MemTotal /proc/meminfo | awk '{printf "                RAM:     %.0f MB\n", $2/1024}'
+echo "                Uptime:  $(cut -d. -f1 /proc/uptime)s"
+echo "                Edition: Tiny - no desktop, shell only"

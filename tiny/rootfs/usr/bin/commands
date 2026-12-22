@@ -1,0 +1,13 @@
+#!/bin/sh
+cat <<'EOF'
+Bishal OS Tiny commands:
+  about     system info (neofetch-style)
+  commands  this help
+  ls cd cat echo mkdir rm cp mv   files
+  ps top free df du mount         system
+  ip ping wget                    network (if NIC present)
+  vi        text editor
+  reboot poweroff                 restart / shutdown
+  date uname hostname whoami
+Everything is BusyBox - one binary, ~1 MB.
+EOF
