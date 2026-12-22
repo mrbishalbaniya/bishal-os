@@ -1,0 +1,29 @@
+name: Publish Bishal OS apt repository
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build packages
+        run: |
+          sudo apt-get update && sudo apt-get install -y dpkg-dev apt-utils gnupg
+          mkdir -p apt/pool/main apt/dists/sagarmatha/main/binary-amd64
+          for pkg in bishal-os-keyring bishal-branding bishal-themes bishal-nepali nepal-hub sagarmatha-ai bishal-desktop bishal-update; do
+            mkdir -p /tmp/$pkg/DEBIAN /tmp/$pkg/usr/share/$pkg
+            printf "Package: %s\nVersion: 1.0\nSection: admin\nPriority: optional\nArchitecture: all\nMaintainer: Bishal Baniya\nDescription: Bishal OS %s\n" "$pkg" "$pkg" > /tmp/$pkg/DEBIAN/control
+            echo 1.0 > /tmp/$pkg/usr/share/$pkg/version
+            dpkg-deb --build /tmp/$pkg apt/pool/main/${pkg}_1.0_all.deb
+          done
+          cd apt
+          apt-ftparchive packages pool/main > dists/sagarmatha/main/binary-amd64/Packages
+          gzip -kf dists/sagarmatha/main/binary-amd64/Packages
+          apt-ftparchive -o APT::FTPArchive::Release::Origin="Bishal OS" -o APT::FTPArchive::Release::Suite="sagarmatha" -o APT::FTPArchive::Release::Codename="sagarmatha" -o APT::FTPArchive::Release::Architectures="amd64" -o APT::FTPArchive::Release::Components="main" release dists/sagarmatha > dists/sagarmatha/Release
+      - name: Publish to docs/apt
+        run: |
+          mkdir -p docs/apt && cp -r apt/* docs/apt/
+          git config user.name "Bishal OS CI" && git config user.email "ci@bishal-os.local"
+          git add docs/apt && git commit -m "Publish apt repository packages" && git push
