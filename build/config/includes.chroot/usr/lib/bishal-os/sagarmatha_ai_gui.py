@@ -249,86 +249,79 @@ def layout_mode(width):
 
 
 CSS = b"""
+/* 2025 minimal: flat neutral surfaces, Adwaita-style widgets, no glass/clutter */
 * { font-family: "Inter", "Cantarell", "DejaVu Sans", sans-serif; }
-window { background-image: linear-gradient(150deg, #04070e 0%, #081020 46%, #0d1730 78%, #101b36 100%);
-         color: #eef2fa; }
-headerbar { background-image: linear-gradient(90deg, rgba(13,20,38,.94), rgba(8,13,26,.90));
-            color: #f7f9fd; border-bottom: 1px solid rgba(255,255,255,.07);
-            box-shadow: 0 10px 32px rgba(0,0,0,.32); padding: 6px 14px; }
-headerbar .title { font-size: 14px; font-weight: 800; letter-spacing: .2px; }
-headerbar .subtitle { font-size: 11px; color: rgba(210,221,240,.58); }
-.glass, .sidebar, .card, .chat-card, .composer {
-  background-color: #0a1224;
-  background-image: linear-gradient(158deg, rgba(255,255,255,.085), rgba(255,255,255,.026) 52%, rgba(110,150,255,.05));
-  border: 1px solid rgba(255,255,255,.11);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.11), 0 22px 52px rgba(0,0,0,.34);
-}
-.sidebar { border-radius: 0 26px 26px 0; border-left: none; padding: 26px 20px 20px; }
-.card { border-radius: 16px; padding: 15px 16px; }
-.card-title { color: rgba(255,255,255,.54); font-size: 10px; font-weight: 800;
-              letter-spacing: 1.6px; }
-.muted { color: rgba(198,211,233,.52); font-size: 11px; }
-.body { color: rgba(222,232,248,.84); font-size: 12px; }
-.eyebrow { color: #ff9a3d; font-size: 10px; font-weight: 800; letter-spacing: 2.2px; }
-.brand { color: #ffffff; font-size: 21px; font-weight: 800; letter-spacing: -.5px; }
+window { background-color: #212121; color: #ececec; }
+headerbar, headerbar.titlebar, .titlebar { background-color: #212121; background-image: none; color: #ececec; border: none;
+            box-shadow: none; padding: 8px 12px; }
+headerbar .title { font-size: 14px; font-weight: 600; }
+.sidebar { background-color: #171717; border-right: 1px solid rgba(255,255,255,.06);
+           padding: 14px 12px 12px; }
+.card { background-color: #2a2a2a; border: 1px solid rgba(255,255,255,.07);
+        border-radius: 16px; padding: 14px 16px; }
+.card-title { color: rgba(255,255,255,.45); font-size: 11px; font-weight: 600;
+              letter-spacing: .8px; }
+.muted { color: rgba(255,255,255,.45); font-size: 11px; }
+.body { color: rgba(255,255,255,.82); font-size: 13px; }
+.eyebrow { color: #ff9a3d; font-size: 10px; font-weight: 700; letter-spacing: 1.8px; }
+.brand { color: #ffffff; font-size: 16px; font-weight: 600; letter-spacing: -.2px; }
 .accent { color: #ff9a3d; }
-.chat-card { border-radius: 26px; padding: 6px; }
-textview, textview text { background-color: transparent; color: #edf2fb;
-                          font-size: 14px; }
-.composer { border-radius: 28px; padding: 7px; }
-entry { background-color: rgba(255,255,255,.04); color: #f4f7fc;
-        border-radius: 22px; border: 1px solid rgba(255,255,255,.08);
-        padding: 13px 18px; font-size: 14px; caret-color: #ff9a3d; }
-entry:focus { border-color: rgba(255,154,61,.75);
-              box-shadow: 0 0 0 3px rgba(255,138,42,.15); }
-button { background-image: linear-gradient(180deg, rgba(255,255,255,.09), rgba(255,255,255,.032));
-         color: rgba(235,242,252,.88); border-radius: 999px;
-         border: 1px solid rgba(255,255,255,.11); padding: 8px 15px; font-size: 12px;
-         box-shadow: inset 0 1px 0 rgba(255,255,255,.08); }
-button:hover { background-color: rgba(255,255,255,.10);
-               border-color: rgba(255,255,255,.22); }
-button:active, button:checked { background-color: rgba(255,138,42,.16);
-                                border-color: rgba(255,154,61,.48); }
-button.ghost { background-image: none; background-color: transparent;
-               border-color: transparent; box-shadow: none;
-               color: rgba(205,219,240,.62); padding: 6px 10px; font-size: 11.5px; }
-button.ghost:hover { background-color: rgba(255,255,255,.06); color: #ffffff; }
-button.newchat { padding: 11px 16px; font-weight: 700; color: #ffffff;
-                 border-color: rgba(255,154,61,.38);
-                 background-image: linear-gradient(180deg, rgba(255,154,61,.20), rgba(255,138,42,.08)); }
-button.send { background-image: linear-gradient(180deg, #ffa04d, #f5821f);
-              color: #ffffff; font-weight: 800; border: 1px solid rgba(255,255,255,.20);
-              padding: 12px 26px; box-shadow: 0 12px 30px rgba(245,130,31,.32); }
-button.send:hover { background-image: linear-gradient(180deg, #ffab5e, #ff8f33); }
-button.send:disabled { background-image: none; background-color: rgba(255,255,255,.08);
-                       color: rgba(255,255,255,.42); box-shadow: none; }
-checkbutton { color: rgba(210,221,240,.66); font-size: 11.5px; }
+textview, textview text { background-color: transparent; color: #ececec; font-size: 15px; }
+.composer { background-color: #2f2f2f; border: 1px solid rgba(255,255,255,.08);
+            border-radius: 28px; padding: 6px 8px;
+            box-shadow: 0 8px 28px rgba(0,0,0,.28); }
+entry { background-color: transparent; color: #f4f4f4; border: none;
+        box-shadow: none; padding: 10px 8px; font-size: 15px; caret-color: #ffffff; }
+entry:focus { border: none; box-shadow: none; }
+button { background-image: none; background-color: transparent; color: #ececec;
+         border: none; box-shadow: none; border-radius: 10px;
+         padding: 8px 12px; font-size: 13px; }
+button:hover { background-color: rgba(255,255,255,.07); }
+button:active, button:checked { background-color: rgba(255,255,255,.12); }
+button.ghost { color: rgba(255,255,255,.65); padding: 7px 10px; font-size: 12.5px; }
+button.ghost:hover { background-color: rgba(255,255,255,.07); color: #ffffff; }
+button.newchat { font-weight: 500; padding: 10px 12px; }
+button.icon { border-radius: 999px; padding: 8px; min-width: 20px; min-height: 20px; }
+button.chip { border: 1px solid rgba(255,255,255,.12); border-radius: 999px;
+              padding: 8px 14px; color: rgba(255,255,255,.75); font-size: 12.5px; }
+button.chip:hover { background-color: rgba(255,255,255,.07); color: #ffffff; }
+button.send { background-color: #ffffff; color: #111111; font-weight: 700;
+              border-radius: 999px; padding: 8px 13px; font-size: 15px; }
+button.send:hover { background-color: #e8e8e8; }
+button.send:disabled { background-color: rgba(255,255,255,.18);
+                       color: rgba(255,255,255,.4); }
+checkbutton { color: rgba(255,255,255,.7); font-size: 12.5px; }
 separator { background-color: rgba(255,255,255,.08); min-height: 1px; }
 scrollbar { background-color: transparent; border: none; }
-.chatrow { padding: 10px 12px; border-radius: 13px; }
-row { background-color: transparent; }
-row:hover { background-color: rgba(255,255,255,.05); border-radius: 13px; }
-row:selected { background-color: rgba(255,138,42,.15); border-radius: 13px;
-               box-shadow: inset 0 0 0 1px rgba(255,154,61,.32); }
-combobox, combobox button { color: rgba(235,242,252,.9); }
-scrollbar slider { background-color: rgba(255,255,255,.16); border-radius: 999px;
+scrollbar slider { background-color: rgba(255,255,255,.18); border-radius: 999px;
                    min-width: 6px; min-height: 6px; }
-scrollbar slider:hover { background-color: rgba(255,255,255,.30); }
-dialog { background-image: linear-gradient(158deg, #0b1428, #081020); color: #eef2fa; }
-button.plus-on { border-color: rgba(255,154,61,.65); color: #ffb066; }
+.chatrow { padding: 9px 10px; font-size: 13px; }
+row { background-color: transparent; border-radius: 10px; }
+row:hover { background-color: rgba(255,255,255,.06); }
+row:selected { background-color: rgba(255,255,255,.10); }
+combobox button { background-color: transparent; color: rgba(255,255,255,.85);
+                  font-weight: 600; border-radius: 10px; padding: 6px 10px; }
+combobox button:hover { background-color: rgba(255,255,255,.07); }
+menu, popover { background-color: #2a2a2a; color: #ececec;
+                border: 1px solid rgba(255,255,255,.10); border-radius: 14px;
+                padding: 6px; box-shadow: 0 16px 44px rgba(0,0,0,.45); }
+menuitem { padding: 8px 12px; border-radius: 8px; font-size: 13px; }
+menuitem:hover { background-color: rgba(255,255,255,.09); }
+dialog { background-color: #242424; color: #ececec; }
+button.plus-on { color: #ffb066; }
 """
 
 
 CSS_LIGHT = b"""
-window { background-image: linear-gradient(150deg, #f4f6fb, #e9eef8); color: #17233c; }
-headerbar { background-image: none; background-color: #ffffff; color: #17233c; }
-.sidebar, .card, .chat-card, .composer { background-color: #ffffff;
-  background-image: none; border-color: rgba(20,35,70,.12); }
-.brand { color: #17233c; } .body { color: #33415e; }
-.muted { color: #71809c; } textview, textview text { color: #1c2942; }
-entry { background-color: #f0f3fa; color: #17233c; }
-button { color: #24334f; }
-dialog { background-image: none; background-color: #ffffff; color: #17233c; }
+window { background-color: #ffffff; color: #1a1a1a; }
+headerbar, headerbar.titlebar, .titlebar { background-color: #ffffff; background-image: none; color: #1a1a1a; }
+.sidebar { background-color: #f7f7f7; border-right-color: rgba(0,0,0,.07); }
+.card, .composer { background-color: #f4f4f4; border-color: rgba(0,0,0,.08); }
+.brand { color: #1a1a1a; } .body { color: #333333; }
+.muted { color: #8a8a8a; } textview, textview text { color: #1a1a1a; }
+entry { color: #1a1a1a; } button { color: #262626; }
+button.send { background-color: #111111; color: #ffffff; }
+dialog { background-color: #ffffff; color: #1a1a1a; }
 """
 
 def _icon(Gtk, names, size=16):
@@ -383,7 +376,7 @@ def build_window(Gtk, GLib):
     Gtk.StyleContext.add_provider_for_screen(
         win.get_screen(), provider,
         Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
-    header = Gtk.HeaderBar(title="Sagarmatha AI")
+    header = Gtk.HeaderBar()
     header.set_show_close_button(True)
     win.set_titlebar(header)
     root = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=0)
@@ -393,54 +386,56 @@ def build_window(Gtk, GLib):
              "last_answer": "", "last_prompt": "", "attachment": None,
              "mode": "wide", "web": False, "settings": load_settings()}
 
-    # --- sidebar: new chat, history, model, status
-    side = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14)
+    # --- sidebar (Adwaita-style: flat list, footer actions)
+    side = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
     side.get_style_context().add_class("sidebar")
-    side.set_size_request(296, -1)
-    brand_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
+    side.set_size_request(264, -1)
+    brand_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
     brand_row.pack_start(_mountain_area(Gtk), False, False, 0)
-    brand_text = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=1)
-    brand_text.pack_start(_label(Gtk, "BISHAL OS", "eyebrow", wrap=False),
-                          False, False, 0)
+    brand_text = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=0)
     brand_text.pack_start(_label(Gtk, "Sagarmatha AI", "brand", wrap=False),
                           False, False, 0)
+    brand_text.pack_start(_label(Gtk, "Bishal OS", "muted", wrap=False),
+                          False, False, 0)
     brand_row.pack_start(brand_text, False, False, 0)
-    side.pack_start(brand_row, False, False, 0)
-    new_btn = Gtk.Button(label="+  New chat")
-    new_btn.get_style_context().add_class("newchat")
+    side.pack_start(brand_row, False, False, 6)
+    new_btn = Gtk.Button(label="\u270e  New chat")
+    new_btn.get_style_context().add_class("newchat"); new_btn.set_alignment(0, 0.5)
     side.pack_start(new_btn, False, False, 0)
+    side.pack_start(_label(Gtk, "Chats", "card-title", wrap=False),
+                    False, False, 4)
     chat_list = Gtk.ListBox()
     chat_list.set_selection_mode(Gtk.SelectionMode.SINGLE)
     list_scroll = Gtk.ScrolledWindow()
     list_scroll.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
     list_scroll.add(chat_list)
-    side.pack_start(_label(Gtk, "CHATS", "card-title", wrap=False),
-                    False, False, 0)
     side.pack_start(list_scroll, True, True, 0)
+    status_label = _label(Gtk, "", "muted", wrap=False)
+    side.pack_start(status_label, False, False, 2)
+    footer = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=4)
+    settings_btn = Gtk.Button(label="\u2699  Settings")
+    settings_btn.get_style_context().add_class("ghost")
+    footer.pack_start(settings_btn, False, False, 0)
     del_btn = Gtk.Button(label="Delete chat")
     del_btn.get_style_context().add_class("ghost")
-    side.pack_start(del_btn, False, False, 0)
-    side.pack_start(_label(Gtk, "MODEL", "card-title", wrap=False),
-                    False, False, 0)
-    model_combo = Gtk.ComboBoxText()
-    side.pack_start(model_combo, False, False, 0)
-    status_card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
-    status_card.get_style_context().add_class("card")
-    status_card.pack_start(_label(Gtk, "STATUS", "card-title", wrap=False),
-                           False, False, 0)
-    status_label = _label(Gtk, "", "body", selectable=True)
-    status_card.pack_start(status_label, False, False, 0)
-    side.pack_start(status_card, False, False, 0)
-    settings_btn = Gtk.Button(label="Settings")
-    side.pack_start(settings_btn, False, False, 0)
+    footer.pack_end(del_btn, False, False, 0)
+    side.pack_start(footer, False, False, 0)
     root.pack_start(side, False, False, 0)
+    model_combo = Gtk.ComboBoxText()
 
-    toggle = Gtk.ToggleButton(label="Panel")
+    toggle = Gtk.ToggleButton(label="\u2630")
+    toggle.get_style_context().add_class("icon")
     toggle.set_active(True)
+    toggle.set_tooltip_text("Sidebar")
     header.pack_start(toggle)
-    features_toggle = Gtk.ToggleButton(label="Features")
+    header.pack_start(model_combo)
+    features_toggle = Gtk.ToggleButton(label="\u25a6")
+    features_toggle.get_style_context().add_class("icon")
+    features_toggle.set_tooltip_text("Features")
     header.pack_end(features_toggle)
-    header_settings = Gtk.Button(label="Settings")
+    header_settings = Gtk.Button(label="\u2699")
+    header_settings.get_style_context().add_class("icon")
+    header_settings.set_tooltip_text("Settings")
     header.pack_end(header_settings)
     def apply_layout(width):
         mode = layout_mode(width)
@@ -453,12 +448,12 @@ def build_window(Gtk, GLib):
 
     # --- main
     main_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14)
-    main_box.set_border_width(24)
+    main_box.set_border_width(20)
     main_box.get_style_context().add_class("glass-main")
     root.pack_start(main_box, True, True, 0)
     history = Gtk.TextView(editable=False, cursor_visible=False,
                            wrap_mode=Gtk.WrapMode.WORD_CHAR)
-    history.set_left_margin(24); history.set_right_margin(24)
+    history.set_left_margin(72); history.set_right_margin(72)
     history.set_top_margin(20); history.set_bottom_margin(20)
     buf = history.get_buffer()
     tags = {
@@ -475,8 +470,8 @@ def build_window(Gtk, GLib):
         "body": buf.create_tag("body", foreground="#e3ecf9",
                                pixels_below_lines=2),
         "user_body": buf.create_tag("user_body", foreground="#ffffff",
-                                    paragraph_background="#21335c",
-                                    left_margin=140, right_margin=6,
+                                    paragraph_background="#2f2f2f",
+                                    left_margin=180, right_margin=6,
                                     pixels_above_lines=3,
                                     pixels_below_lines=3,
                                     justification=Gtk.Justification.RIGHT),
@@ -497,7 +492,6 @@ def build_window(Gtk, GLib):
     }
     scroll = Gtk.ScrolledWindow()
     scroll.set_policy(Gtk.PolicyType.AUTOMATIC, Gtk.PolicyType.AUTOMATIC)
-    scroll.get_style_context().add_class("chat-card")
     scroll.add(history)
     main_box.pack_start(scroll, True, True, 0)
     token_label = _label(Gtk, "", "muted", wrap=False)
@@ -516,9 +510,8 @@ def build_window(Gtk, GLib):
         history.scroll_to_mark(mark, 0.0, False, 0.0, 1.0)
 
     def append(role, text, stream=False):
-        label = "YOU" if role == "user" else "SAGARMATHA AI"
-        buf.insert_with_tags(buf.get_end_iter(), label + "\n",
-                             tags["error" if role == "error" else role])
+        if role == "error":
+            buf.insert_with_tags(buf.get_end_iter(), "Error\n", tags["error"])
         if stream and role == "assistant":
             chunks = ai.chunk_text(text)
             state["cancel"] = False
@@ -588,7 +581,7 @@ def build_window(Gtk, GLib):
     def refresh_status():
         try:
             st = ai.status()
-            status_label.set_text("\n".join(status_lines(st)))
+            status_label.set_text("\u25cf Ready"); status_label.set_tooltip_text("\n".join(status_lines(st)))
             models = [m["id"] for m in st.get("models", []) if m.get("pinned")]
             model_combo.remove_all()
             for mid in models:
@@ -603,9 +596,8 @@ def build_window(Gtk, GLib):
 
     def set_busy(on):
         state["busy"] = on
-        send_btn.set_sensitive(not on)
-        send_btn.set_label("\u2026" if on else "Send")
-        stop_btn.set_sensitive(on)
+        send_btn.set_visible(not on)
+        stop_btn.set_visible(on)
 
     def ask(text, prompt_for_engine=None):
         if state["busy"] or not text:
@@ -802,7 +794,7 @@ def build_window(Gtk, GLib):
     def on_web(btn):
         state["web"] = btn.get_active()
         ctx = btn.get_style_context()
-        (ctx.add_class if state["web"] else ctx.remove_class)("plus-on")
+        pass  # menu check state is the indicator
 
     def _dialog(title):
         dlg = Gtk.Dialog(title=title, transient_for=win, modal=True)
@@ -999,84 +991,103 @@ def build_window(Gtk, GLib):
     settings_btn.connect("clicked", on_settings)
     header_settings.connect("clicked", on_settings)
 
-    def pill(label, handler):
-        btn = Gtk.Button(label=label)
-        btn.get_style_context().add_class("ghost")
-        btn.connect("clicked", handler)
-        return btn
-
-    controls = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
-    for label, handler in [("Copy", on_copy), ("Regenerate", on_regenerate),
-                           ("Edit", on_edit), ("Export", on_export),
-                           ("Attach", on_attach),
-                           ("Mic", on_mic), ("Speak", on_speak),
-                           ("Diagnose", on_diagnose)]:
-        controls.pack_start(pill(label, handler), False, False, 0)
+    # --- composer only: every secondary action lives in popover menus
     voice_combo = Gtk.ComboBoxText()
     voice_combo.append("main", "Voice: Main (Meena)")
     voice_combo.append("clone", "Voice: Clone (my voice)")
     voice_combo.append("sush", "Voice: Sush (trained)")
     voice_combo.set_active_id(ai.voice_config()["voice"])
-    voice_combo.connect(
-        "changed",
-        lambda c: ai.set_voice(c.get_active_id()))
-    controls.pack_end(voice_combo, False, False, 0)
-    remember_check = Gtk.CheckButton(label="Remember")
-    controls.pack_end(remember_check, False, False, 0)
-    agent_check = Gtk.CheckButton(label="Agent")
-    agent_check.set_active(True)  # tool loop on; uncheck = plain chat
-    agent_check.set_tooltip_text(
-        "Agent: plan + safe tools + reflection (low-risk actions "
-        "still need confirmation in CLI)")
-    controls.pack_end(agent_check, False, False, 0)
-    main_box.pack_start(controls, False, False, 0)
-    plus_row = Gtk.FlowBox()
-    plus_row.set_selection_mode(Gtk.SelectionMode.NONE)
-    plus_row.set_max_children_per_line(10)
-    plus_row.set_column_spacing(8); plus_row.set_row_spacing(6)
-    for label, handler in [("Files", on_files), ("Index", on_index),
+    voice_combo.connect("changed", lambda c: ai.set_voice(c.get_active_id()))
+
+    def _menu_item(menu, label, handler):
+        item = Gtk.MenuItem(label=label)
+        item.connect("activate", lambda _i: handler())
+        menu.append(item)
+        return item
+
+    def _check_item(menu, label, active=False):
+        item = Gtk.CheckMenuItem(label=label)
+        item.set_active(active)
+        menu.append(item)
+        return item
+
+    plus_menu = Gtk.Menu()
+    agent_check = _check_item(plus_menu, "Agent mode", True)
+    remember_check = _check_item(plus_menu, "Remember")
+    web_btn = _check_item(plus_menu, "Web search")
+    web_btn.connect("toggled", on_web)  # off by default (privacy)
+    plus_menu.append(Gtk.SeparatorMenuItem())
+    for label, handler in [("Attach file", on_attach), ("Files", on_files),
+                           ("Index files", on_index),
                            ("Artifacts", on_artifacts),
-                           ("Prompts", on_prompts),
-                           ("Profile", on_profile),
+                           ("Prompts", on_prompts), ("Profile", on_profile),
                            ("Models", on_wizard)]:
-        plus_row.add(pill(label, handler))
-    web_btn = Gtk.ToggleButton(label="Web")
-    web_btn.get_style_context().add_class("ghost")
-    web_btn.set_active(False)  # off by default (privacy)
-    web_btn.connect("toggled", on_web)
-    plus_row.add(web_btn)
-    main_box.pack_start(plus_row, False, False, 0)
+        _menu_item(plus_menu, label, handler)
+    voice_menu = Gtk.Menu()
+    for vid, vlabel in [("main", "Main (Meena)"), ("clone", "Clone"),
+                        ("sush", "Sush (trained)")]:
+        _menu_item(voice_menu, vlabel,
+                   lambda v=vid: voice_combo.set_active_id(v))
+    voice_item = Gtk.MenuItem(label="Voice")
+    voice_item.set_submenu(voice_menu)
+    plus_menu.append(voice_item)
+    plus_menu.show_all()
+
+    more_menu = Gtk.Menu()
+    for label, handler in [("Copy answer", on_copy),
+                           ("Regenerate", on_regenerate),
+                           ("Edit prompt", on_edit), ("Export chat", on_export),
+                           ("Speak answer", on_speak),
+                           ("Diagnose", on_diagnose)]:
+        _menu_item(more_menu, label, handler)
+    more_menu.show_all()
+
     attach_label = _label(Gtk, "", "muted", wrap=False)
     main_box.pack_start(attach_label, False, False, 0)
-
-    input_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+    input_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=4)
     input_row.get_style_context().add_class("composer")
-    entry = Gtk.Entry(placeholder_text="Ask\u2026")
+    input_row.set_margin_start(56); input_row.set_margin_end(56)
+    plus_btn = Gtk.MenuButton(label="+")
+    plus_btn.get_style_context().add_class("icon")
+    plus_btn.set_popup(plus_menu)
+    plus_btn.set_tooltip_text("Tools and attachments")
+    entry = Gtk.Entry(placeholder_text="Ask anything")
     entry.connect("activate", on_send)
-    stop_btn = Gtk.Button(label="Stop")
-    stop_btn.get_style_context().add_class("ghost")
-    stop_btn.set_sensitive(False)
+    mic_btn = Gtk.Button(label="\U0001f3a4")
+    mic_btn.get_style_context().add_class("icon")
+    mic_btn.set_tooltip_text("Voice input")
+    mic_btn.connect("clicked", on_mic)
+    more_btn = Gtk.MenuButton(label="\u22ef")
+    more_btn.get_style_context().add_class("icon")
+    more_btn.set_popup(more_menu)
+    more_btn.set_tooltip_text("More actions")
+    stop_btn = Gtk.Button(label="\u25a0")
+    stop_btn.get_style_context().add_class("send")
+    stop_btn.set_no_show_all(True)
     stop_btn.connect("clicked", on_stop)
-    send_btn = Gtk.Button(label="Send")
+    send_btn = Gtk.Button(label="\u2191")
     send_btn.get_style_context().add_class("send")
+    send_btn.set_tooltip_text("Send")
     send_btn.connect("clicked", on_send)
+    input_row.pack_start(plus_btn, False, False, 0)
     input_row.pack_start(entry, True, True, 0)
+    input_row.pack_start(more_btn, False, False, 0)
+    input_row.pack_start(mic_btn, False, False, 0)
     input_row.pack_start(stop_btn, False, False, 0)
     input_row.pack_start(send_btn, False, False, 0)
     main_box.pack_start(input_row, False, False, 0)
-    # suggestion chips (ChatGPT/Claude empty-state pattern)
-    chips = Gtk.FlowBox(); chips.set_selection_mode(Gtk.SelectionMode.NONE)
-    chips.set_max_children_per_line(6); chips.set_column_spacing(8)
+    # suggestion chips (empty-state pattern)
+    chips = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+    chips.set_halign(Gtk.Align.CENTER)
     for text in ("Aaja kati gate ho?", "123*45 kati huncha",
-                 "Disk usage hera", "Nepal ko capital k ho?",
-                 "Mero home folder ma k k file cha"):
-        chip = Gtk.Button(label=text); chip.get_style_context().add_class("ghost")
+                 "Disk usage hera", "Nepal ko capital k ho?"):
+        chip = Gtk.Button(label=text); chip.get_style_context().add_class("chip")
         chip.connect("clicked", lambda _b, t=text: ask(t))
-        chips.add(chip)
-    main_box.pack_start(chips, False, False, 0)
+        chips.pack_start(chip, False, False, 0)
+    main_box.pack_start(chips, False, False, 2)
     # features panel (right rail, toggled from header)
     features_panel = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
-    features_panel.get_style_context().add_class("card")
+    features_panel.get_style_context().add_class("sidebar")
     features_panel.set_size_request(250, -1)
     features_panel.pack_start(_label(Gtk, "FEATURES", "card-title", wrap=False), False, False, 0)
     for feat in FEATURES:

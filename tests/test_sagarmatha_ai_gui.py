@@ -85,12 +85,16 @@ def test_gui_feature_source():
                    "chunk_text", "Clipboard"):
         assert needle in src, needle
 
-def test_dark_premium_glass():
+def test_modern_minimal_ui():
+    # 2025 ChatGPT/Claude + Adwaita pattern: flat neutral, popover menus,
+    # no glass gradients, no clutter button rows.
     src = open(os.path.join(lib, "sagarmatha_ai_gui.py")).read()
-    for needle in ("linear-gradient", "rgba(255,255,255,.085)",
-                   ".composer", "border-radius: 22px",
-                   "box-shadow: inset 0 1px 0"):
+    for needle in ("background-color: #212121", "background-color: #171717",
+                   ".composer", "border-radius: 28px", "Gtk.MenuButton",
+                   "Gtk.CheckMenuItem", "Ask anything"):
         assert needle in src, needle
+    assert "linear-gradient" not in src
+    assert "plus_row" not in src and "controls = Gtk.Box" not in src
 
 def test_artist_polish():
     peaks, sun = gui.mountain_points(64, 34)
@@ -99,7 +103,7 @@ def test_artist_polish():
     src = open(os.path.join(lib, "sagarmatha_ai_gui.py")).read()
     for needle in ("_mountain_area", "user_body", "paragraph_background",
                    "button.ghost", "button.newchat", ".eyebrow",
-                   "border-radius: 26px", "SAGARMATHA AI"):
+                   "border-radius: 28px"):
         assert needle in src, needle
 
 def test_plus_gui():
@@ -122,9 +126,9 @@ def test_plus_gui():
     assert "explain" in gui.plus.prompt_list()
     src = open(os.path.join(lib, "sagarmatha_ai_gui.py")).read()
     for needle in ("on_files", "on_index", "on_artifacts", "on_prompts",
-                   "on_profile", "ToggleButton(label=\"Web\")",
-                   "set_active(False)", "plus.web_search(text, online=True)",
-                   "FlowBox", "plus-on"):
+                   "on_profile", "Web search",
+                   "plus.web_search(text, online=True)",
+                   "Gtk.MenuButton", "plus_menu"):
         assert needle in src, needle
 
 def test_first_run_wizard():
