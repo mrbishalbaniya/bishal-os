@@ -4,9 +4,12 @@ mount -t proc proc /proc
 mount -t sysfs sys /sys
 mount -t devtmpfs dev /dev 2>/dev/null
 hostname bishal-tiny
-clear
-cat /etc/banner
-echo "Type 'commands' for commands, 'about' for system info."
-echo
 export PS1='bishal@tiny:~$ '
+# GUI first if framebuffer present; Esc exits to shell
+for i in 1 2 3 4 5; do [ -e /dev/fb0 ] && break; sleep 1; done
+if [ -e /dev/fb0 ]; then
+  setsid /bin/sh -c 'exec /bin/tinygui </dev/console >/dev/console 2>&1'
+fi
+clear; cat /etc/banner
+echo "Type 'commands', 'about', or 'tinygui' for desktop."
 exec setsid /bin/sh -c 'exec /bin/sh </dev/console >/dev/console 2>&1'

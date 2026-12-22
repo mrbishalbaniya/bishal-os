@@ -16,7 +16,7 @@ make tinyconfig
   --enable TMPFS --enable PCI --enable ACPI --enable EFI \
   --enable EFI_STUB --enable NET --enable INET --enable VIRTIO_NET \
   --enable VIRTIO_PCI --enable ATA --enable SATA_AHCI \
-  --enable ISO9660_FS --enable EXT4_FS --enable MULTIUSER \
+  --enable DRM --enable DRM_BOCHS --enable DRM_QXL --enable DRM_FBDEV_EMULATION --enable FB --enable FRAMEBUFFER_CONSOLE --enable INPUT_EVDEV --enable INPUT_MOUSEDEV --enable ISO9660_FS --enable EXT4_FS --enable MULTIUSER \
   --set-str LOCALVERSION "-bishal-tiny" --enable KERNEL_XZ
 make olddefconfig
 make -j"$(nproc)" bzImage
