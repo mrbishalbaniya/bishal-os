@@ -327,11 +327,11 @@ case "$CMD" in
         done ;;
     current)
         if [ -f "$STATE_DIR/profile" ]; then cat "$STATE_DIR/profile";
-        else echo "macos (default, not yet applied)"; fi ;;
+        else echo "windows (default, not yet applied)"; fi ;;
     apply)
         [ $# -ge 2 ] || { echo "Usage: $0 apply <profile>" >&2; exit 2; }
         apply_profile "$2" ;;
-    reset) apply_profile macos ;;
+    reset) apply_profile windows ;;
     undo) undo ;;
     plank-autostart)
         # Autostart entry point: respect profiles with Plank off.

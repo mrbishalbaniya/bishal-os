@@ -45,12 +45,16 @@ def main():
               all(n in r.stdout for n in
                   ("signature", "macos", "windows", "gnome", "kde", "elementary")), r.stdout)
         r = run(env, "current")
-        check("current defaults to macos", "macos" in r.stdout)
+        check("current defaults to windows", "windows" in r.stdout)
         skel = (ROOT / "build/config/includes.chroot/etc/skel/.config/bishal-os/profile").read_text().strip()
-        check("skel default profile is macos", skel == "macos", skel)
+        check("skel default profile is windows", skel == "windows", skel)
         xs = (ROOT / "build/config/includes.chroot/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xsettings.xml").read_text()
-        check("default xsettings macos look", "Materia-light" in xs and "Numix-Circle-Light" in xs)
-        check("reset applies macos", "reset) apply_profile macos" in ENGINE.read_text())
+        check("default xsettings windows look", "Materia-light" in xs and "Numix-Circle\"" in xs and "menu:minimize,maximize,close" in xs)
+        check("reset applies windows", "reset) apply_profile windows" in ENGINE.read_text())
+        check("skel plank disabled (windows plank=off)",
+              (ROOT / "build/config/includes.chroot/etc/skel/.config/bishal-os/plank-disabled").exists())
+        panel = (ROOT / "build/config/includes.chroot/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml").read_text()
+        check("default panel bottom with tasklist", "p=8;x=0;y=0" in panel and 'value="2"/>' in panel)
         r = run(env, "apply", "nope")
         check("bad profile exits 2", r.returncode == 2)
 
