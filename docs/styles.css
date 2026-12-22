@@ -770,3 +770,5 @@ html{scroll-padding-top:110px}
 @media(prefers-reduced-motion:reduce){.footer-wordmark{animation:none}}
 /* polish: news + secure card */
 .bento-card h3{letter-spacing:-.01em}
+/* polish community */
+.bento-card a{font-weight:600}
