@@ -120,6 +120,76 @@ check("preseed early_command diagnostic",
 check("qmp_shot compiles", subprocess.run(
     [sys.executable, "-m", "py_compile", QMP]).returncode == 0)
 
+# Run 51052434457 regression guards: Phase C typed only the password,
+# it landed in the greeter's focused username field, and the harness
+# still declared PASS on a greeter screenshot. Login must type
+# user + Tab + password, verify desktop from the frame, retry, and
+# FAIL if still on the greeter.
+SCREEN = os.path.join(ROOT, "scripts/gate_screen_check.py")
+check("screen classifier exists", os.path.isfile(SCREEN))
+check("login types username then Tab then password",
+      'type "$GATE_USER\\\\t"' in script
+      and script.index('type "$GATE_USER')
+      < script.index('type "$GATE_PASSWORD'))
+check("login clicks username field first",
+      "click 0.54 0.44" in script and "usb-tablet" in script)
+check("fields cleared before typing", script.count("key ctrl-a") >= 2)
+check("desktop verified by classifier, not typing",
+      "gate_screen_check.py" in script and "classify" in script
+      and '"desktop"' in script)
+check("no unconditional phase-C pass",
+      "login attempted" not in script)
+check("still-greeter is a phase-C fail",
+      "login did not reach desktop" in script)
+check("login retries", "for attempt in 1 2 3" in script)
+check("firstboot password-change flow handled",
+      "password_change_steps" in script)
+check("autologin desktop is a fail",
+      "autologin not removed" in script)
+with open(QMP) as f:
+    qmp_text = f.read()
+check("qmp click + tab support",
+      "input-send-event" in qmp_text and '"tab"' in qmp_text)
+
+# Classifier unit check on synthetic frames (stdlib PNG writer):
+# greeter = centre dialog grey; desktop = top panel grey, no dialog.
+import struct  # noqa: E402
+import tempfile  # noqa: E402
+import zlib  # noqa: E402
+
+
+def write_png(path, w, h, painter):
+    rows = b""
+    for y in range(h):
+        rows += b"\x00" + b"".join(bytes(painter(x, y)) for x in range(w))
+
+    def chunk(tag, data):
+        c = struct.pack(">I", len(data)) + tag + data
+        return c + struct.pack(">I", zlib.crc32(tag + data) & 0xFFFFFFFF)
+
+    png = (b"\x89PNG\r\n\x1a\n"
+           + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 2, 0, 0, 0))
+           + chunk(b"IDAT", zlib.compress(rows))
+           + chunk(b"IEND", b""))
+    with open(path, "wb") as f:
+        f.write(png)
+
+
+with tempfile.TemporaryDirectory() as td:
+    greeter = os.path.join(td, "greeter.png")
+    write_png(greeter, 300, 200,
+              lambda x, y: (46, 46, 46) if 100 < x < 200 and 66 < y < 133
+              else (25, 30, 68))
+    desktop = os.path.join(td, "desktop.png")
+    write_png(desktop, 300, 200,
+              lambda x, y: (33, 33, 33) if y < 8 else (52, 53, 120))
+    for name, path, want, rc in (("greeter", greeter, "greeter", 1),
+                                 ("desktop", desktop, "desktop", 0)):
+        r = subprocess.run([sys.executable, SCREEN, path],
+                           capture_output=True, text=True)
+        check(f"classifier {name}",
+              r.stdout.startswith(want) and r.returncode == rc)
+
 for path in (DRAFT, SCRIPT, PRESEED, QMP, DOC):
     with open(path) as f:
         text = f.read().lower()

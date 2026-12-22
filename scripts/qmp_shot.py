@@ -3,8 +3,9 @@
 
 Usage:
   qmp_shot.py <qmp.sock> shot <path.png>
-  qmp_shot.py <qmp.sock> type <text>     (\\n = enter)
+  qmp_shot.py <qmp.sock> type <text>     (\\n = enter, \\t = tab)
   qmp_shot.py <qmp.sock> key <qcode> [...]
+  qmp_shot.py <qmp.sock> click <x-frac> <y-frac>  (needs usb-tablet)
   qmp_shot.py <qmp.sock> alive
 """
 import json
@@ -80,10 +81,30 @@ def main():
             send_key(cmd, combo)
             time.sleep(0.15)
         return 0
+    if op == "click":
+        # Absolute pointer via usb-tablet: fractions of the screen,
+        # QMP abs axes run 0..32767. Used to focus the greeter's
+        # username field before typing (run 51052434457 typed the
+        # password into it because it already had focus).
+        x = int(float(sys.argv[3]) * 32767)
+        y = int(float(sys.argv[4]) * 32767)
+        events = [{"type": "abs", "data": {"axis": "x", "value": x}},
+                  {"type": "abs", "data": {"axis": "y", "value": y}}]
+        cmd({"execute": "input-send-event",
+             "arguments": {"events": events}})
+        time.sleep(0.3)
+        for down in (True, False):
+            cmd({"execute": "input-send-event", "arguments": {"events": [
+                {"type": "btn",
+                 "data": {"button": "left", "down": down}}]}})
+            time.sleep(0.2)
+        return 0
     if op == "type":
-        for ch in sys.argv[3].replace("\\n", "\n"):
+        for ch in sys.argv[3].replace("\\n", "\n").replace("\\t", "\t"):
             if ch == "\n":
                 send_key(cmd, "ret")
+            elif ch == "\t":
+                send_key(cmd, "tab")
             elif ch.isupper():
                 send_key(cmd, "shift-" + ch.lower())
             elif ch in KEYMAP:

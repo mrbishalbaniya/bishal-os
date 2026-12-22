@@ -24,10 +24,12 @@ WORK="${2:-$PWD/ci-gate-work}"
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 PRESEED="$SCRIPT_DIR/ci-gate-preseed.cfg"
 QMP_PY="$SCRIPT_DIR/qmp_shot.py"
+SCREEN_PY="$SCRIPT_DIR/gate_screen_check.py"
 EVIDENCE="$WORK/evidence"
 MEM="${GATE_MEM_MB:-4096}"
 CPUS="${GATE_CPUS:-4}"
 QEMU_BIN="${QEMU_BIN:-qemu-system-x86_64}"
+GATE_USER="bishal"
 GATE_PASSWORD="bishal123"
 
 fail=0
@@ -74,6 +76,7 @@ COMMON=(-machine pc -accel "$ACCEL" -cpu "$CPU" -smp "$CPUS" -m "$MEM"
         -drive "file=$WORK/install-test.qcow2,format=qcow2,if=none,id=disk0,cache=writeback"
         -device virtio-blk-pci,drive=disk0
         -netdev user,id=net0 -device virtio-net-pci,netdev=net0
+        -device usb-tablet
         -vga std -display none -rtc base=utc)
 UEFI=(-drive "if=pflash,format=raw,readonly=on,file=$OVMF_CODE"
       -drive "if=pflash,format=raw,file=$WORK/OVMF_VARS.fd")
@@ -200,22 +203,106 @@ if [ "$fail" -eq 0 ]; then
     "$QEMU_BIN" "${COMMON[@]}" "${UEFI[@]}" -boot order=c \
         -qmp "unix:$WORK/qmp-c.sock,server,nowait" >"$WORK/qemu-c.log" 2>&1 &
     PID_C=$!
-    # Plymouth -> greeter: sample frames, keep the last as greeter shot.
-    for i in 1 2 3 4 5 6; do
+    # Classify a frame: greeter / desktop / unknown (see
+    # gate_screen_check.py; calibrated on real greeter/desktop PNGs).
+    classify() { python3 "$SCREEN_PY" "$EVIDENCE/$1" 2>/dev/null \
+        | awk '{print $1}'; }
+    # Plymouth -> greeter: sample frames until the greeter (or an
+    # autologin desktop) is actually on screen, max ~3 minutes.
+    screen="unknown"
+    for i in 1 2 3 4 5 6 7 8 9; do
         sleep 20
         kill -0 "$PID_C" 2>/dev/null || break
         shot "$WORK/qmp-c.sock" "03-boot-$i.png"
+        screen="$(classify "03-boot-$i.png")"
+        echo "Phase C boot frame $i: $screen"
+        [ "$screen" != "unknown" ] && break
     done
-    if kill -0 "$PID_C" 2>/dev/null; then
-        cp "$EVIDENCE/03-boot-6.png" "$EVIDENCE/04-greeter.png" 2>/dev/null
-        python3 "$QMP_PY" "$WORK/qmp-c.sock" type "$GATE_PASSWORD\\n" \
-            || echo "WARN: password typing failed"
-        sleep 60
-        shot "$WORK/qmp-c.sock" 05-desktop.png
-        verdict PHASE-C "PASS (disk booted, login attempted, screenshots taken; verify desktop visually)"
-    else
+    if ! kill -0 "$PID_C" 2>/dev/null; then
         verdict PHASE-C "FAIL (QEMU exited during disk boot; see qemu-c.log)"
         fail=1
+    elif [ "$screen" = "desktop" ]; then
+        # Desktop before any login = live autologin survived install;
+        # firstboot should have removed it. That is a product fail,
+        # not a gate pass.
+        cp "$EVIDENCE/03-boot-$i.png" "$EVIDENCE/05-desktop.png" 2>/dev/null
+        verdict PHASE-C "FAIL (desktop reached without login; autologin not removed by firstboot)"
+        fail=1
+    elif [ "$screen" != "greeter" ]; then
+        verdict PHASE-C "FAIL (greeter never appeared; last frame $screen, see 03-boot-*.png)"
+        fail=1
+    else
+        cp "$EVIDENCE/03-boot-$i.png" "$EVIDENCE/04-greeter.png" 2>/dev/null
+        # Login. The greeter focuses the USERNAME field first (empty,
+        # password field below it): run 51052434457 typed only the
+        # password, so it landed in the username field, Enter moved
+        # focus to the password field, and the old harness still
+        # declared PASS on a greeter screenshot. Click the username
+        # field (centre dialog, ~0.54/0.44 of 1280x800), clear it,
+        # type user, Tab, clear, type password, Enter -- then prove
+        # desktop from the screenshot, never from having typed.
+        login_attempt() {
+            python3 "$QMP_PY" "$WORK/qmp-c.sock" click 0.54 0.44 \
+                || echo "WARN: greeter click failed (keyboard focus assumed)"
+            sleep 1
+            python3 "$QMP_PY" "$WORK/qmp-c.sock" key ctrl-a
+            python3 "$QMP_PY" "$WORK/qmp-c.sock" type "$GATE_USER\\t"
+            sleep 1
+            python3 "$QMP_PY" "$WORK/qmp-c.sock" key ctrl-a
+            python3 "$QMP_PY" "$WORK/qmp-c.sock" type "$GATE_PASSWORD\\n"
+        }
+        # If firstboot expired the password (only when it still equals
+        # the live default; the preseed password differs, so normally
+        # not), PAM asks for a new password then a retype inside the
+        # greeter dialog. Answer both with the gate password, checking
+        # the screen between steps so we never type into a desktop.
+        password_change_steps() {
+            python3 "$QMP_PY" "$WORK/qmp-c.sock" type "$GATE_PASSWORD\\n"
+            sleep 15
+            shot "$WORK/qmp-c.sock" 05-login-pwchange.png
+            screen="$(classify 05-login-pwchange.png)"
+            echo "Phase C password-change frame: $screen"
+            if [ "$screen" = "greeter" ]; then
+                python3 "$QMP_PY" "$WORK/qmp-c.sock" type "$GATE_PASSWORD\\n"
+                sleep 30
+                shot "$WORK/qmp-c.sock" 05-login-pwchange2.png
+                screen="$(classify 05-login-pwchange2.png)"
+                echo "Phase C password-retype frame: $screen"
+            fi
+        }
+        logged_in=0
+        for attempt in 1 2 3; do
+            echo "Phase C login attempt $attempt"
+            login_attempt
+            sleep 45
+            kill -0 "$PID_C" 2>/dev/null || break
+            shot "$WORK/qmp-c.sock" "05-login-attempt$attempt.png"
+            screen="$(classify "05-login-attempt$attempt.png")"
+            echo "Phase C attempt $attempt frame: $screen"
+            if [ "$screen" = "desktop" ]; then logged_in=1; break; fi
+            if [ "$attempt" -eq 1 ] && [ "$screen" = "greeter" ]; then
+                password_change_steps
+                if [ "$screen" = "desktop" ]; then logged_in=1; break; fi
+            fi
+        done
+        if [ "$logged_in" -eq 1 ]; then
+            # Keep the newest desktop frame as the canonical evidence.
+            for f in 05-login-pwchange2.png 05-login-pwchange.png \
+                     05-login-attempt3.png 05-login-attempt2.png \
+                     05-login-attempt1.png; do
+                if [ -f "$EVIDENCE/$f" ] \
+                   && [ "$(classify "$f")" = "desktop" ]; then
+                    cp "$EVIDENCE/$f" "$EVIDENCE/05-desktop.png"
+                    break
+                fi
+            done
+            verdict PHASE-C "PASS (disk booted to greeter, login as $GATE_USER reached XFCE desktop, screenshot classified desktop)"
+        else
+            cp "$EVIDENCE/05-login-attempt3.png" \
+               "$EVIDENCE/05-desktop.png" 2>/dev/null
+            verdict PHASE-C "FAIL (login did not reach desktop after 3 attempts; last frame $screen, see 05-login-attempt*.png)"
+            fail=1
+        fi
     fi
     kill "$PID_C" 2>/dev/null; wait "$PID_C" 2>/dev/null
     cp "$WORK/qemu-c.log" "$EVIDENCE/" 2>/dev/null
