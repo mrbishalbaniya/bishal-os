@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=About Bishal OS
+Comment=Bishal OS 1.0 (Sagarmatha)
+Exec=sh -c "cat /usr/share/bishal-os/README; echo; read -p 'Press Enter ' x"
+Icon=bishal-os
+Terminal=true
+Categories=System;

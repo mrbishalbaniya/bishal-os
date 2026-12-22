@@ -1,0 +1,14 @@
+[Default Applications]
+text/html=firefox-esr.desktop
+x-scheme-handler/http=firefox-esr.desktop
+x-scheme-handler/https=firefox-esr.desktop
+inode/directory=thunar.desktop
+text/plain=org.xfce.mousepad.desktop
+image/png=gimp.desktop
+image/jpeg=gimp.desktop
+audio/mpeg=vlc.desktop
+video/mp4=vlc.desktop
+video/x-matroska=vlc.desktop
+application/vnd.oasis.opendocument.text=libreoffice-writer.desktop
+application/vnd.oasis.opendocument.spreadsheet=libreoffice-calc.desktop
+application/vnd.oasis.opendocument.presentation=libreoffice-impress.desktop

@@ -1,0 +1,10 @@
+{
+  "policies": {
+    "Homepage": {
+      "URL": "https://mrbishalbaniya.github.io/bishal-os/",
+      "Locked": false,
+      "StartPage": "homepage"
+    },
+    "OverrideFirstRunPage": "https://mrbishalbaniya.github.io/bishal-os/"
+  }
+}

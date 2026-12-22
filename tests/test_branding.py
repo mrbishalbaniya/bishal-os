@@ -141,6 +141,34 @@ def test_plymouth_animated_premium():
     # Generator is the reproducible source of the assets
     assert (R/"scripts/make_plymouth_assets.py").exists()
 
+def test_branding_az_surfaces():
+    # A-Z audit 2026-12-22: no stock visible branding left in code.
+    # neofetch: branded ascii + config in skel (new/live/installed users)
+    nf=(INC/"etc/skel/.config/neofetch/config.conf").read_text()
+    assert "neofetch-ascii.txt" in nf and 'image_backend="ascii"' in nf
+    assert "BISHAL OS" in (INC/"usr/share/bishal-os/neofetch-ascii.txt").read_text()
+    # About/Settings overrides replace stock Xfce titles
+    about=(INC/"usr/share/applications/xfce4-about.desktop").read_text()
+    assert "Name=About Bishal OS" in about and "About Xfce" not in about
+    sett=(INC/"usr/share/applications/xfce4-settings-manager.desktop").read_text()
+    assert "Name=Bishal OS Settings" in sett
+    assert "Exec=xfce4-settings-manager" in sett
+    # Firefox homepage + default apps
+    import json
+    pol=json.loads((INC/"usr/lib/firefox-esr/distribution/policies.json").read_text())
+    assert "bishal-os" in pol["policies"]["Homepage"]["URL"]
+    mime=(INC/"etc/xdg/mimeapps.list").read_text()
+    for s in ["firefox-esr.desktop","thunar.desktop","vlc.desktop"]:
+        assert s in mime, s
+    # No visible Debian wording in shipped app entries / About text
+    for d in (INC/"usr/share/applications").glob("*.desktop"):
+        assert "Debian" not in d.read_text(), d.name
+    assert "Debian" not in (INC/"usr/share/bishal-os/README").read_text()
+    # Identity surfaces
+    assert (INC/"etc/hostname").read_text().strip()=="bishal-os"
+    assert "Bishal OS" in (INC/"etc/motd").read_text()
+    assert "bishal-os" in (INC/"etc/profile.d/bishal-prompt.sh").read_text()
+
 if __name__=="__main__":
     for n,f in sorted(globals().items()):
         if n.startswith("test_"): f(); print("PASS",n)

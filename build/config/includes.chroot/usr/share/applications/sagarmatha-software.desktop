@@ -2,7 +2,7 @@
 Type=Application
 Name=Sagarmatha Software Center
 Name[ne]=सगरमाथा सफ्टवेयर केन्द्र
-Comment=Real Debian packages, updates, Flatpak and AppImage detection
+Comment=Real system packages, updates, Flatpak and AppImage detection
 Exec=xfce4-terminal --hold -e "sagarmatha-software categories"
 Icon=bishal-os
 Categories=System;PackageManager;
