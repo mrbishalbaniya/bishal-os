@@ -117,3 +117,34 @@ def test_no_shell_no_root_in_source():
     assert "shell=True" not in src and "os.system" not in src
     assert "sudo" not in src.replace("sudo apt", "").replace(
         "sudo dpkg", "").replace("sudo ufw", "")
+
+def test_date_tool_and_intent():
+    out = ai.run_tool("date.today")
+    assert out["ad"] and out["bs"] and out["bs_long_ne"]
+    for q in ("what is today's date?", "aaja ko date k ho",
+              "आजको मिति के हो", "BS date today"):
+        assert ai.intent(q)[0] == "date.today", q
+    chat_out = ai.chat("aaja ko BS date k ho?")
+    assert chat_out["via"] == "tool:date.today"
+
+def test_nepal_facts_always_injected():
+    # English Everest question hallucinated before: facts must be
+    # in the system prompt for every language.
+    assert "Sagarmatha" in ai.NEPAL_FACTS
+    assert "Kathmandu" in ai.NEPAL_FACTS
+    src = open(p).read()
+    assert "NEPAL_FACTS" in src.split("def chat(")[1]
+    assert "ask_chat" in src
+
+def test_ask_chat_uses_chat_template():
+    phase1 = ai._phase1()
+    if phase1 is None:
+        return
+    src = open(phase1.__file__).read()
+    assert "/v1/chat/completions" in src
+    assert '"temperature": 0.2' in src
+
+def test_identity_deterministic():
+    out = ai.chat("Namaste, timi ko hau?")
+    assert out["via"] == "identity" and "Sagarmatha AI" in out["answer"]
+    assert "सगरमाथा" in ai.chat("तपाईं को हुनुहुन्छ?")["answer"]

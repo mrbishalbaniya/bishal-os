@@ -11,7 +11,7 @@ gui.ai.DATA_HOME = tempfile.mkdtemp(prefix="sagarmatha-gui-test-")
 def test_status_lines_real():
     lines = gui.status_lines(gui.ai.status())
     text = "\n".join(lines)
-    assert "Tools  14" in text and "Voice" in text
+    assert "Tools  15" in text and "Voice" in text
     assert "Inference" not in text and "Assistant" not in text
 
 def test_chat_tool_and_honest_error():

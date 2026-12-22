@@ -295,8 +295,38 @@ def t_firewall_change(a):
                   "sudo ufw status / sudo ufw allow|deny <rule>")
 
 
+def t_date_today(_a):
+    """Today in AD + Bikram Sambat, from nepali_calendar (offline,
+    verified conversion table) — never let the LLM guess the date."""
+    from datetime import date, datetime
+    try:
+        from zoneinfo import ZoneInfo
+        now = datetime.now(ZoneInfo("Asia/Kathmandu"))
+    except Exception:
+        now = datetime.now()
+    d = now.date()
+    out = {"ad": d.isoformat(),
+           "ad_long": d.strftime("%A, %B %-d, %Y"),
+           "time_npt": now.strftime("%H:%M"),
+           "timezone": "Asia/Kathmandu (UTC+05:45)"}
+    try:
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import nepali_calendar as cal
+        y, m, day = cal.ad_to_bs(d)
+        out["bs"] = f"{y}-{m:02d}-{day:02d}"
+        out["bs_long_ne"] = cal.format_bs(d)
+        out["bs_long_en"] = cal.format_bs(d, nepali=False)
+    except Exception as e:
+        out["bs_error"] = str(e)
+    return out
+
+
 # id -> spec. Risk: read-only | low | high. Schema: name -> (type, required)
 TOOLS = {
+    "date.today": {"risk": "read-only", "timeout": 5, "fn": t_date_today,
+                   "desc": "Today's date in AD and Bikram Sambat (BS)",
+                   "desc_ne": "आजको मिति (AD र विक्रम संवत्)",
+                   "schema": {}},
     "system.info": {"risk": "read-only", "timeout": 5, "fn": t_system_info,
                     "desc": "OS, kernel, CPU, RAM, uptime",
                     "desc_ne": "OS, kernel, CPU, RAM जानकारी", "schema": {}},
@@ -707,7 +737,32 @@ SYSTEM_PROMPT = {
           "never invent facts.",
 }
 
+# Verified Nepal facts injected into EVERY chat (any language).
+# English questions previously got no knowledge pack, so the 0.5B
+# model invented "Gangkha" for Everest's Nepali name (2026-12-22).
+NEPAL_FACTS = (
+    "Verified Nepal facts (trust these over your own memory; if a "
+    "question is not covered here and you are unsure, say so): "
+    "Capital of Nepal is Kathmandu (काठमाडौं). Mount Everest is "
+    "called Sagarmatha (सगरमाथा) in Nepali, 8,848.86 m, world's "
+    "highest mountain. Nepal has 7 provinces and 77 districts; "
+    "regions: Himal, Pahad, Terai. Official language Nepali, "
+    "written in Devanagari. Currency: Nepali rupee (NPR). "
+    "Timezone Asia/Kathmandu UTC+05:45. Calendar: Bikram Sambat "
+    "(BS), about 56-57 years ahead of AD; new year Baisakh 1 "
+    "(mid-April); Saturday is the weekly holiday. Lumbini is "
+    "Buddha's birthplace. Major rivers: Koshi, Gandaki, Karnali. "
+    "Biggest festival Dashain; Tihar second. This assistant is "
+    "Sagarmatha AI in Bishal OS, a Nepal-first Linux by Bishal "
+    "Baniya. Answer in the user's language, briefly, one short "
+    "answer; do not repeat the question.")
+
 INTENTS = [
+    (r"(today|aaja|आज).{0,20}(date|miti|मिति|day|bar|बार)|"
+     r"(date|miti|मिति).{0,20}(today|aaja|आज)|"
+     r"what (is )?(the )?date|kun miti|कुन मिति|bs date|"
+     r"bikram sambat|विक्रम संवत्.{0,10}(मिति|आज)",
+     "date.today", {}),
     (r"(disk|डिस्क|storage)", "disk.usage", {}),
     (r"(large|biggest|ठूला|ठुला).*(file|फाइल)", "files.large", {}),
     (r"(duplicate|दोहोर)", "files.duplicates", {}),
@@ -752,31 +807,62 @@ def chat(text, remember=False, history=None, model=None):
             memory_add("user", text, lang)
             memory_add("assistant", json.dumps(result)[:2000], lang)
         return {"via": f"tool:{tool_id}", "lang": lang, "result": result}
+    # Identity/greeting: deterministic, the small model garbles
+    # Roman Nepali identity answers (loop, 2026-12-22 test).
+    if re.search(r"(timi|tapai|tapain|you|तिमी|तपाईं).{0,15}"
+                 r"(ko hau|ko hunuhuncha|who are|को हौ|को हुनुहुन्छ)|"
+                 r"who are you|timro naam|your name|तिम्रो नाम",
+                 text.lower()):
+        answers = {
+            "en": "I am Sagarmatha AI, the local assistant of "
+                  "Bishal OS. I run offline on your computer.",
+            "ne": "म सगरमाथा AI हुँ, Bishal OS को स्थानीय सहायक। "
+                  "म तपाईंको कम्प्युटरमै अफलाइन चल्छु।",
+            "ne-roman": "Namaste! Ma Sagarmatha AI hu (म सगरमाथा "
+                        "AI हुँ), Bishal OS ko local sahayak. Ma "
+                        "tapainkai computer ma offline chalchu."}
+        return {"via": "identity", "lang": lang,
+                "answer": answers[lang], "sources": []}
     ai = _phase1()
     if ai is None:
         raise ToolError("Phase 1 engine module not found")
     context = knowledge_search(text)
-    prompt = SYSTEM_PROMPT[lang] + "\n"
+    today = t_date_today({})
+    system = (SYSTEM_PROMPT[lang] + "\n" + NEPAL_FACTS + "\n"
+              f"Today is {today['ad_long']} ({today['ad']}), "
+              f"Bikram Sambat {today.get('bs_long_ne', '?')} "
+              f"({today.get('bs', '?')} BS). "
+              "Use this date; never guess another.\n")
     try:  # Plus: memory profile + local RAG citations (offline)
         import sagarmatha_ai_plus as plus
-        prompt += plus.profile_context()
+        system += plus.profile_context()
         rag_ctx, _hits = plus.rag_context(text)
-        prompt += rag_ctx
+        system += rag_ctx
     except Exception:
         pass
-    if lang.startswith("ne"):
+    if lang == "ne":
+        # Devanagari pack only for Devanagari chat: injecting it for
+        # Roman Nepali made the 1.5B model loop and took 113s
+        # (2026-12-22 test). Cap keeps prompt eval fast on CPU.
         pack = nepali_knowledge()
         if pack:
-            prompt += "Nepali knowledge pack:\n" + pack[:4000] + "\n"
+            system += "Nepali knowledge pack:\n" + pack[:1500] + "\n"
     if context:
-        prompt += "Local knowledge (cite source):\n" + "\n".join(
+        system += "Local knowledge (cite source):\n" + "\n".join(
             f"- {c['source']}: {c['snippet']}" for c in context) + "\n"
-    for m in (history or [])[-10:]:
-        who = "User" if m.get("role") == "user" else "Assistant"
-        prompt += f"{who}: {m.get('text', '')[:2000]}\n"
-    prompt += f"User: {text}\nAssistant:"
+    messages = [{"role": m.get("role", "user"),
+                 "content": m.get("text", "")[:2000]}
+                for m in (history or [])[-10:]
+                if m.get("role") in ("user", "assistant")]
+    messages.append({"role": "user", "content": text})
     try:
-        answer = ai.ask(prompt)
+        if hasattr(ai, "ask_chat"):
+            answer = ai.ask_chat(system, messages)
+        else:  # older engine module: raw completion fallback
+            prompt = system + "".join(
+                f"{m['role'].title()}: {m['content']}\n"
+                for m in messages) + "Assistant:"
+            answer = ai.ask(prompt)
     except SystemExit as e:
         raise ToolError(str(e))
     if remember:

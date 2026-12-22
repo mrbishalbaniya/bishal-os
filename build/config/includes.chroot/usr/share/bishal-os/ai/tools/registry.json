@@ -28,6 +28,14 @@
       }
     },
     {
+      "id": "date.today",
+      "risk": "read-only",
+      "desc": "Today's date in AD and Bikram Sambat (BS)",
+      "desc_ne": "आजको मिति (AD र विक्रम संवत्)",
+      "timeout_s": 5,
+      "args": {}
+    },
+    {
       "id": "disk.usage",
       "risk": "read-only",
       "desc": "Disk usage for a path (home or /)",

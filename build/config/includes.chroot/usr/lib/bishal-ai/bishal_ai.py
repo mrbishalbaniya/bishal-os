@@ -86,6 +86,31 @@ def ask(prompt):
         raise SystemExit(f"llama-server not reachable at {SERVER}: {e}. "
                          "Engine not installed/running; no fake answer.")
 
+def ask_chat(system, messages):
+    """Chat-template inference (Qwen instruct). Raw /completion made
+    the small model ignore instructions and hallucinate (Everest ->
+    'Gangkha', 2026-12-22); /v1/chat/completions applies the model
+    template. Low temperature + repeat penalty for factual answers."""
+    msgs = [{"role": "system", "content": system}]
+    for m in messages:
+        msgs.append({"role": m["role"], "content": m["content"]})
+    req = urllib.request.Request(
+        SERVER + "/v1/chat/completions",
+        data=json.dumps({"messages": msgs, "max_tokens": 256,
+                         "temperature": 0.2, "top_p": 0.9,
+                         "repeat_penalty": 1.1}).encode(),
+        headers={"Content-Type": "application/json"})
+    try:
+        with urllib.request.urlopen(req, timeout=180) as r:
+            data = json.load(r)
+    except OSError as e:
+        raise SystemExit(f"llama-server not reachable at {SERVER}: {e}. "
+                         "Engine not installed/running; no fake answer.")
+    try:
+        return data["choices"][0]["message"]["content"].strip()
+    except (KeyError, IndexError, TypeError):
+        raise SystemExit(f"unexpected llama-server reply: {str(data)[:200]}")
+
 def main(argv):
     if not argv or argv[0] in ("-h", "--help"):
         print("bishal-ai hardware|route [simple|code|complex]|models|"
