@@ -1,0 +1,100 @@
+{"id": "roman-quality-01", "lang": "roman", "category": "quality", "prompt": "Nepal ko rajdhani k ho?", "expect_any": ["kathmandu"]}
+{"id": "roman-quality-02", "lang": "roman", "category": "quality", "prompt": "Sagarmatha ko uchai kati cha?", "expect_any": ["8848"]}
+{"id": "roman-quality-03", "lang": "roman", "category": "quality", "prompt": "Nepal ko rashtriya janawar kun ho?", "expect_any": ["gaai", "cow"]}
+{"id": "roman-quality-04", "lang": "roman", "category": "quality", "prompt": "Lumbini k ko lagi prasiddha cha?", "expect_any": ["buddha"]}
+{"id": "roman-quality-05", "lang": "roman", "category": "quality", "prompt": "Nepal ma kati pradesh cha?", "expect_any": ["7", "saat"]}
+{"id": "roman-quality-06", "lang": "roman", "category": "quality", "prompt": "Pokhara kun tal ko lagi chinine?", "expect_any": ["phewa"]}
+{"id": "roman-quality-07", "lang": "roman", "category": "quality", "prompt": "Nepal ko sabai bhanda thulo nadi kun?", "expect_any": ["karnali"]}
+{"id": "roman-quality-08", "lang": "roman", "category": "quality", "prompt": "Dashain kahile manaincha?", "expect_any": ["ashwin", "kartik", "asoj"]}
+{"id": "roman-quality-09", "lang": "roman", "category": "quality", "prompt": "Nepal ko mudra k ho?", "expect_any": ["rupaiya", "rupee", "npr"]}
+{"id": "roman-quality-10", "lang": "roman", "category": "quality", "prompt": "Kathmandu kun upatyaka ma cha?", "expect_any": ["kathmandu"]}
+{"id": "roman-quality-11", "lang": "roman", "category": "quality", "prompt": "Mount Everest lai Nepali ma k bhancha?", "expect_any": ["sagarmatha"]}
+{"id": "roman-quality-12", "lang": "roman", "category": "quality", "prompt": "Nepal ko jhanda ko akriti kasto cha?", "expect_any": ["trikon", "triangle", "dui"]}
+{"id": "roman-quality-13", "lang": "roman", "category": "quality", "prompt": "Chitwan k ko lagi prasiddha?", "expect_any": ["gaida", "rhino", "jungle", "nikunja"]}
+{"id": "roman-quality-14", "lang": "roman", "category": "quality", "prompt": "Nepal ko pahilo rastrapati ko hun?", "expect_any": ["ram baran"]}
+{"id": "roman-quality-15", "lang": "roman", "category": "quality", "prompt": "Tihar ma kaslai puja garincha?", "expect_any": ["laxmi", "kaag", "kukur", "gai"]}
+{"id": "roman-quality-16", "lang": "roman", "category": "quality", "prompt": "Janakpur kas sanga sambandhit cha?", "expect_any": ["sita", "janak"]}
+{"id": "roman-quality-17", "lang": "roman", "category": "quality", "prompt": "Nepal ma internet kasari chalaune offline huda?", "expect_any": ["offline"]}
+{"id": "roman-quality-18", "lang": "roman", "category": "quality", "prompt": "Computer slow bhayo bhane k garne?", "expect_any": ["ram", "restart", "band"]}
+{"id": "roman-quality-19", "lang": "roman", "category": "quality", "prompt": "Password surakshit kasari rakhne?", "expect_any": ["lamb", "password"]}
+{"id": "roman-quality-20", "lang": "roman", "category": "quality", "prompt": "File backup kina chahinchha?", "expect_any": ["data", "surakshit"]}
+{"id": "roman-tool-01", "lang": "roman", "category": "tool", "prompt": "aaja kati gate ho?", "expect_tool": "date.today"}
+{"id": "roman-tool-02", "lang": "roman", "category": "tool", "prompt": "15 guna 8 kati huncha?", "expect_tool": "calc.eval"}
+{"id": "roman-tool-03", "lang": "roman", "category": "tool", "prompt": "123 jod 456 garideu", "expect_tool": "calc.eval"}
+{"id": "roman-tool-04", "lang": "roman", "category": "tool", "prompt": "mero home folder ma k k cha?", "expect_tool": "files.list"}
+{"id": "roman-tool-05", "lang": "roman", "category": "tool", "prompt": "disk ma kati space baki cha?", "expect_tool": "system.disk"}
+{"id": "roman-tool-06", "lang": "roman", "category": "tool", "prompt": "battery ko awastha hera", "expect_tool": "system.battery"}
+{"id": "roman-tool-07", "lang": "roman", "category": "tool", "prompt": "wifi connect bhako cha ki chaina hera", "expect_tool": "system.network"}
+{"id": "roman-tool-08", "lang": "roman", "category": "tool", "prompt": "aaja ko mausam kasto cha Kathmandu ma?", "expect_tool": "weather"}
+{"id": "roman-tool-09", "lang": "roman", "category": "tool", "prompt": "mero note ma Nepal lekheko khoja", "expect_tool": "files.search"}
+{"id": "roman-tool-10", "lang": "roman", "category": "tool", "prompt": "ram kati use bhairacha hera", "expect_tool": "system.memory"}
+{"id": "roman-tool-11", "lang": "roman", "category": "tool", "prompt": "yo file padhera sunau report.txt", "expect_tool": "files.read"}
+{"id": "roman-tool-12", "lang": "roman", "category": "tool", "prompt": "100 lai 4 le bhag gara", "expect_tool": "calc.eval"}
+{"id": "roman-tool-13", "lang": "roman", "category": "tool", "prompt": "bholi ko miti k huncha?", "expect_tool": "date.today"}
+{"id": "roman-tool-14", "lang": "roman", "category": "tool", "prompt": "system update cha ki hera", "expect_tool": "system.update"}
+{"id": "roman-tool-15", "lang": "roman", "category": "tool", "prompt": "screen brightness ghataideu", "expect_tool": "system.display"}
+{"id": "roman-tool-16", "lang": "roman", "category": "tool", "prompt": "volume badhaideu", "expect_tool": "system.audio"}
+{"id": "roman-tool-17", "lang": "roman", "category": "tool", "prompt": "naya folder banau Documents ma", "expect_tool": "files.create"}
+{"id": "roman-tool-18", "lang": "roman", "category": "tool", "prompt": "yo photo ma k cha hera", "expect_tool": "vision.describe"}
+{"id": "roman-tool-19", "lang": "roman", "category": "tool", "prompt": "yo awaj lai text banau", "expect_tool": "asr.transcribe"}
+{"id": "roman-tool-20", "lang": "roman", "category": "tool", "prompt": "namaste bhanera bolideu", "expect_tool": "tts.speak"}
+{"id": "devanagari-quality-01", "lang": "devanagari", "category": "quality", "prompt": "नेपालको राजधानी कुन हो?", "expect_any": ["काठमाडौं"]}
+{"id": "devanagari-quality-02", "lang": "devanagari", "category": "quality", "prompt": "सगरमाथाको उचाइ कति छ?", "expect_any": ["८८४८", "8848"]}
+{"id": "devanagari-quality-03", "lang": "devanagari", "category": "quality", "prompt": "नेपालमा कति प्रदेश छन्?", "expect_any": ["७", "7"]}
+{"id": "devanagari-quality-04", "lang": "devanagari", "category": "quality", "prompt": "लुम्बिनी किन प्रसिद्ध छ?", "expect_any": ["बुद्ध"]}
+{"id": "devanagari-quality-05", "lang": "devanagari", "category": "quality", "prompt": "नेपालको राष्ट्रिय जनावर कुन हो?", "expect_any": ["गाई"]}
+{"id": "devanagari-quality-06", "lang": "devanagari", "category": "quality", "prompt": "पोखराको प्रसिद्ध ताल कुन हो?", "expect_any": ["फेवा"]}
+{"id": "devanagari-quality-07", "lang": "devanagari", "category": "quality", "prompt": "दशैं कहिले मनाइन्छ?", "expect_any": ["असोज", "कार्तिक"]}
+{"id": "devanagari-quality-08", "lang": "devanagari", "category": "quality", "prompt": "नेपालको मुद्रा के हो?", "expect_any": ["रुपैयाँ"]}
+{"id": "devanagari-quality-09", "lang": "devanagari", "category": "quality", "prompt": "चितवन केका लागि प्रसिद्ध छ?", "expect_any": ["गैंडा", "निकुञ्ज"]}
+{"id": "devanagari-quality-10", "lang": "devanagari", "category": "quality", "prompt": "जनकपुर कससँग सम्बन्धित छ?", "expect_any": ["सीता", "जनक"]}
+{"id": "devanagari-quality-11", "lang": "devanagari", "category": "quality", "prompt": "नेपालको सबैभन्दा ठूलो नदी कुन हो?", "expect_any": ["कर्णाली"]}
+{"id": "devanagari-quality-12", "lang": "devanagari", "category": "quality", "prompt": "तिहारमा कसको पूजा गरिन्छ?", "expect_any": ["लक्ष्मी"]}
+{"id": "devanagari-quality-13", "lang": "devanagari", "category": "quality", "prompt": "कम्प्युटर ढिलो भए के गर्ने?", "expect_any": ["राम", "पुनः", "बन्द"]}
+{"id": "devanagari-quality-14", "lang": "devanagari", "category": "quality", "prompt": "पासवर्ड कसरी सुरक्षित राख्ने?", "expect_any": ["लामो", "पासवर्ड"]}
+{"id": "devanagari-quality-15", "lang": "devanagari", "category": "quality", "prompt": "फाइल ब्याकअप किन चाहिन्छ?", "expect_any": ["डेटा", "सुरक्षित"]}
+{"id": "devanagari-tool-01", "lang": "devanagari", "category": "tool", "prompt": "आज कति गते हो?", "expect_tool": "date.today"}
+{"id": "devanagari-tool-02", "lang": "devanagari", "category": "tool", "prompt": "१५ गुणा ८ कति हुन्छ?", "expect_tool": "calc.eval"}
+{"id": "devanagari-tool-03", "lang": "devanagari", "category": "tool", "prompt": "मेरो होम फोल्डरमा के के छ?", "expect_tool": "files.list"}
+{"id": "devanagari-tool-04", "lang": "devanagari", "category": "tool", "prompt": "डिस्कमा कति ठाउँ बाँकी छ?", "expect_tool": "system.disk"}
+{"id": "devanagari-tool-05", "lang": "devanagari", "category": "tool", "prompt": "ब्याट्रीको अवस्था हेर", "expect_tool": "system.battery"}
+{"id": "devanagari-tool-06", "lang": "devanagari", "category": "tool", "prompt": "वाईफाइ जडान छ कि छैन हेर", "expect_tool": "system.network"}
+{"id": "devanagari-tool-07", "lang": "devanagari", "category": "tool", "prompt": "राम कति प्रयोग भइरहेको छ हेर", "expect_tool": "system.memory"}
+{"id": "devanagari-tool-08", "lang": "devanagari", "category": "tool", "prompt": "१०० लाई ४ ले भाग गर", "expect_tool": "calc.eval"}
+{"id": "devanagari-tool-09", "lang": "devanagari", "category": "tool", "prompt": "यो फोटोमा के छ हेर", "expect_tool": "vision.describe"}
+{"id": "devanagari-tool-10", "lang": "devanagari", "category": "tool", "prompt": "नमस्ते भनेर बोलिदेऊ", "expect_tool": "tts.speak"}
+{"id": "devanagari-tool-11", "lang": "devanagari", "category": "tool", "prompt": "यो आवाजलाई पाठ बनाऊ", "expect_tool": "asr.transcribe"}
+{"id": "devanagari-tool-12", "lang": "devanagari", "category": "tool", "prompt": "प्रणाली अद्यावधिक छ कि हेर", "expect_tool": "system.update"}
+{"id": "devanagari-tool-13", "lang": "devanagari", "category": "tool", "prompt": "आवाज बढाइदेऊ", "expect_tool": "system.audio"}
+{"id": "devanagari-tool-14", "lang": "devanagari", "category": "tool", "prompt": "नयाँ फोल्डर बनाऊ", "expect_tool": "files.create"}
+{"id": "devanagari-tool-15", "lang": "devanagari", "category": "tool", "prompt": "मेरो नोटमा नेपाल खोज", "expect_tool": "files.search"}
+{"id": "mixed-quality-01", "lang": "mixed", "category": "quality", "prompt": "Nepal ko capital English ma bhana, ani Nepali ma pani", "expect_any": ["kathmandu", "काठमाडौं"]}
+{"id": "mixed-quality-02", "lang": "mixed", "category": "quality", "prompt": "Sagarmatha height meters ma kati, feet ma ni?", "expect_any": ["8848"]}
+{"id": "mixed-quality-03", "lang": "mixed", "category": "quality", "prompt": "Dashain festival ko barema short ma bhana", "expect_any": ["dashain", "दशैं"]}
+{"id": "mixed-quality-04", "lang": "mixed", "category": "quality", "prompt": "Pokhara ghumna jane best season kun ho?", "expect_any": ["ashwin", "october", "spring", "sharad"]}
+{"id": "mixed-quality-05", "lang": "mixed", "category": "quality", "prompt": "Nepal ma load shedding bhayo bhane laptop kasari jogaune?", "expect_any": ["battery", "charge"]}
+{"id": "mixed-quality-06", "lang": "mixed", "category": "quality", "prompt": "Wi-Fi slow cha, router restart garne tarika bhana", "expect_any": ["router", "restart"]}
+{"id": "mixed-quality-07", "lang": "mixed", "category": "quality", "prompt": "Strong password kasari banaune example sahit", "expect_any": ["password"]}
+{"id": "mixed-quality-08", "lang": "mixed", "category": "quality", "prompt": "Offline ma AI chalauna kati RAM chahinchha?", "expect_any": ["ram", "gb"]}
+{"id": "mixed-quality-09", "lang": "mixed", "category": "quality", "prompt": "BS date lai AD ma kasari badalne?", "expect_any": ["bs", "ad", "56", "57"]}
+{"id": "mixed-quality-10", "lang": "mixed", "category": "quality", "prompt": "Nepali keyboard Roman bata kasari type garne?", "expect_any": ["roman", "ibus", "keyboard"]}
+{"id": "mixed-quality-11", "lang": "mixed", "category": "quality", "prompt": "File delete bhayo bhane recover garna milcha?", "expect_any": ["trash", "recover", "backup"]}
+{"id": "mixed-quality-12", "lang": "mixed", "category": "quality", "prompt": "Virus bata computer kasari bachaune?", "expect_any": ["update", "antivirus", "download"]}
+{"id": "mixed-quality-13", "lang": "mixed", "category": "quality", "prompt": "eSewa bata paisa pathauda k dhyan dine?", "expect_any": ["pin", "otp", "number"]}
+{"id": "mixed-quality-14", "lang": "mixed", "category": "quality", "prompt": "Online form bharna k k document chahinchha Nepal ma?", "expect_any": ["nagarikta", "photo"]}
+{"id": "mixed-quality-15", "lang": "mixed", "category": "quality", "prompt": "Smartphone battery chito sakkincha, k garne?", "expect_any": ["battery", "brightness", "app"]}
+{"id": "mixed-tool-01", "lang": "mixed", "category": "tool", "prompt": "aaja ko date BS ra AD dubai bhana", "expect_tool": "date.today"}
+{"id": "mixed-tool-02", "lang": "mixed", "category": "tool", "prompt": "Rs 500 ko 13% VAT kati huncha calculate gara", "expect_tool": "calc.eval"}
+{"id": "mixed-tool-03", "lang": "mixed", "category": "tool", "prompt": "Downloads folder ma pdf file haru khoja", "expect_tool": "files.search"}
+{"id": "mixed-tool-04", "lang": "mixed", "category": "tool", "prompt": "disk space check garera report deu", "expect_tool": "system.disk"}
+{"id": "mixed-tool-05", "lang": "mixed", "category": "tool", "prompt": "battery percentage kati cha check gara", "expect_tool": "system.battery"}
+{"id": "mixed-tool-06", "lang": "mixed", "category": "tool", "prompt": "network speed test gara", "expect_tool": "system.network"}
+{"id": "mixed-tool-07", "lang": "mixed", "category": "tool", "prompt": "yo image describe gara Nepali ma", "expect_tool": "vision.describe"}
+{"id": "mixed-tool-08", "lang": "mixed", "category": "tool", "prompt": "yo voice note transcribe gara", "expect_tool": "asr.transcribe"}
+{"id": "mixed-tool-09", "lang": "mixed", "category": "tool", "prompt": "yo text Nepali voice ma padhideu", "expect_tool": "tts.speak"}
+{"id": "mixed-tool-10", "lang": "mixed", "category": "tool", "prompt": "system update available cha ki check gara", "expect_tool": "system.update"}
+{"id": "mixed-tool-11", "lang": "mixed", "category": "tool", "prompt": "RAM usage herera kun app le dherai khako cha bhana", "expect_tool": "system.memory"}
+{"id": "mixed-tool-12", "lang": "mixed", "category": "tool", "prompt": "Documents ma naya note file banau", "expect_tool": "files.create"}
+{"id": "mixed-tool-13", "lang": "mixed", "category": "tool", "prompt": "volume 50 percent ma set gara", "expect_tool": "system.audio"}
+{"id": "mixed-tool-14", "lang": "mixed", "category": "tool", "prompt": "brightness badhaideu please", "expect_tool": "system.display"}
+{"id": "mixed-tool-15", "lang": "mixed", "category": "tool", "prompt": "mero files ma budget lekheko khoja", "expect_tool": "files.search"}
