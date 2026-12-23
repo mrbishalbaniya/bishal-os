@@ -14,7 +14,16 @@ download URLs / internal file ids) only, not in the UI or user docs.
 
 Other free resources used by Sagarmatha AI (attribution):
 
-- llama.cpp / llama-server — MIT licence.
+- Sagarmatha Eyes Lite — SmolVLM-256M-Instruct (GGUF Q8_0 +
+  mmproj), Apache-2.0, https://huggingface.co/ggml-org/SmolVLM-256M-Instruct-GGUF
+- Sagarmatha Eyes Standard — SmolVLM-500M-Instruct (GGUF Q8_0 +
+  mmproj), Apache-2.0, https://huggingface.co/ggml-org/SmolVLM-500M-Instruct-GGUF
+- llama.cpp / llama-server / llama-mtmd-cli — MIT licence.
+- whisper.cpp / whisper-cli — MIT licence.
+- Nepali ASR (ngo-nepali-asr-v2, ggml q4_k) — MIT licence,
+  https://huggingface.co/nepalgetonline/ngo-nepali-asr-v2
+- Tesseract OCR + Nepali language data — Apache-2.0 (Debian
+  packages tesseract-ocr, tesseract-ocr-nep).
 - Meena Nepali voice by Santosh Dahal — CC BY 4.0.
 - Piper Nepali voices — see model cards; licence shown in wizard.
 - Nepali ASR model — licence shown in wizard before download.

@@ -6,9 +6,11 @@ Adds on top of sagarmatha_ai core:
   with source path + line numbers. Works offline, no embeddings claim.
 - Optional web search: OFF by default, explicit online=True only,
   DuckDuckGo HTML results with title/URL/snippet citations.
-- Vision attach: image metadata (stdlib PNG/JPEG/GIF parse) + OCR
-  when tesseract is installed. No vision model is pinned, so this
-  never claims to "see" the image beyond metadata/OCR text.
+- Vision attach (watch): image metadata (stdlib PNG/JPEG/GIF
+  parse) + Nepali/English OCR (tesseract nep+eng, in both
+  editions) + Sagarmatha Eyes small VLM description when the
+  user has downloaded the pinned model and llama-mtmd-cli is
+  present. Without those it says so and never invents a scene.
 - Code runner: Python snippets in an isolated subprocess with CPU/
   memory rlimits, timeout, temp cwd, scrubbed env. Requires explicit
   confirmation. Not a security boundary against a hostile snippet
@@ -240,22 +242,73 @@ def image_info(path):
     return info
 
 
-def vision(path):
-    """Metadata + OCR if tesseract exists. Honest: no vision model."""
-    info = image_info(path)
-    ocr = None
+def _ocr(path, runner=subprocess.run):
+    """Tesseract OCR, Nepali first. Returns (text, lang) or
+    (None, reason). Language list is probed so a missing nep
+    pack degrades to eng instead of failing the whole call."""
     exe = shutil.which("tesseract")
-    if exe:
-        r = subprocess.run([exe, info["path"], "stdout", "-l",
-                            "eng+nep"], capture_output=True, text=True,
-                           timeout=60)
-        if r.returncode == 0:
-            ocr = r.stdout.strip()[:8000]
-    return {**info, "ocr_text": ocr,
-            "note": "No vision model is pinned in Bishal OS yet: "
-                    "metadata" + (" + OCR text" if ocr else
-                    " only (install tesseract-ocr for text)") +
-                    ". The assistant cannot describe the scene."}
+    if not exe:
+        return None, "tesseract not installed"
+    try:
+        r = runner([exe, "--list-langs"], capture_output=True,
+                   text=True, timeout=30)
+        langs = set(r.stdout.split())
+    except Exception:
+        langs = set()
+    lang = "nep+eng" if "nep" in langs else "eng"
+    r = runner([exe, path, "stdout", "-l", lang],
+               capture_output=True, text=True, timeout=60)
+    if r.returncode != 0:
+        return None, "OCR failed: " + r.stderr.strip()[:200]
+    return r.stdout.strip()[:8000], lang
+
+
+def _vlm_describe(path, prompt, runner=subprocess.run):
+    """Sagarmatha Eyes via llama-mtmd-cli. Returns (text, model)
+    or (None, reason); never fabricates a description."""
+    exe = core.engine_path("llama-mtmd-cli")
+    if not exe:
+        return None, "vision engine (llama-mtmd-cli) not installed"
+    for m in core.VISION_MODELS:
+        if not core.vision_installed(m["id"]):
+            continue
+        files = core.vision_model_files(m["id"])
+        r = runner([exe, "-m", files["model"],
+                    "--mmproj", files["mmproj"],
+                    "--image", path, "-p", prompt,
+                    "-n", "512", "--temp", "0.2"],
+                   capture_output=True, text=True, timeout=600)
+        if r.returncode != 0:
+            return None, ("vision model failed: "
+                          + r.stderr.strip()[-300:])
+        # Verified 2026-12-23: mtmd-cli stdout is the answer only
+        # (logs go to stderr), so keep it whole.
+        return r.stdout.strip(), m["name"]
+    return None, ("Sagarmatha Eyes model not downloaded: "
+                  "sagarmatha-ai vision download "
+                  "sagarmatha-eyes-lite (279 MB, Apache-2.0)")
+
+
+def vision(path, prompt=None):
+    """Watch one user-picked image: metadata + OCR (nep+eng) +
+    VLM description when available. Honest about every gap."""
+    info = image_info(path)
+    ocr, ocr_lang = _ocr(info["path"])
+    desc, model = _vlm_describe(
+        info["path"],
+        prompt or "Describe this image briefly and read any "
+                  "visible text.")
+    core.audit({"event": "vision", "format": info["format"],
+                "ocr": bool(ocr), "vlm": bool(desc)})
+    gaps = []
+    if desc is None:
+        gaps.append(model)
+    if ocr is None:
+        gaps.append(ocr_lang)
+    return {**info, "ocr_text": ocr, "ocr_lang": ocr_lang if ocr else None,
+            "description": desc, "vision_model": model if desc else None,
+            "note": ("; ".join(gaps) if gaps else
+                     "OCR + vision model both ran locally.")}
 
 
 # -------------------------------------------------------------- code runner
@@ -450,6 +503,6 @@ def plus_status():
             "artifacts": len(artifact_list(500)),
             "plugins": plugin_list(), "profile": profile_get(),
             "web_search": "off by default, --online opt-in",
-            "vision": "metadata + OCR (tesseract); no vision model "
-                      "pinned yet",
+            "vision": "metadata + OCR (tesseract nep+eng) + "
+                      "Sagarmatha Eyes VLM when downloaded",
             "code_runner": "python, rlimits+timeout, --yes required"}

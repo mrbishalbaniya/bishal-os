@@ -175,7 +175,17 @@ def main(a):
         for h in plus.web_search(q, online=online):
             print(f"[{h['cite']}] {h['title']}\n  {h['url']}\n  {h['snippet']}")
     elif cmd == "vision" and rest:
-        print(json.dumps(plus.vision(rest[0]), indent=2, ensure_ascii=False))
+        if rest[0] == "status":
+            print(json.dumps(ai.vision_status(), indent=2,
+                             ensure_ascii=False))
+        elif rest[0] == "download":
+            mid = rest[1] if len(rest) > 1 else "sagarmatha-eyes-lite"
+            print(json.dumps(ai.download_vision_model(mid),
+                             ensure_ascii=False))
+        else:
+            prompt = " ".join(rest[1:]) or None
+            print(json.dumps(plus.vision(rest[0], prompt), indent=2,
+                             ensure_ascii=False))
     elif cmd == "run" and rest:
         out = plus.run_code(" ".join(rest), confirmed=yes)
         print(out["output"])
@@ -238,7 +248,8 @@ def main(a):
               "diagnose | agent [--yes] <goal...> | agent status | "
               "chat [--remember] <words...> | memory ... | "
               "knowledge ... | voice ... | rag ... | web [--online] <q> | "
-              "vision <img> | run --yes <python> | artifact ... | "
+              "vision <img> [question]|status|download [id] | "
+              "run --yes <python> | artifact ... | "
               "prompt ... | profile ... | plugin ... | plus | models | "
               "download <id> --accept-licence | nepali <text>")
         return 1 if cmd not in ("-h", "--help") else 0

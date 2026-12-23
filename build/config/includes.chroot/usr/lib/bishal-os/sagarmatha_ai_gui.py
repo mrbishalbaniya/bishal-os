@@ -224,7 +224,8 @@ PLUS_BUTTONS = ("Files", "Index", "Web", "Artifacts", "Prompts",
                 "Profile", "Models")
 FEATURES = ("Agent tools", "Files (RAG)", "Web search", "Artifacts",
             "Prompts", "Profile", "Models", "Diagnose", "Memory",
-            "Voice: Main / Clone / Sush", "Nepali + BS date")
+            "Voice: Main / Clone / Sush", "Listen (Nepali ears)",
+            "Watch (Sagarmatha Eyes + OCR)", "Nepali + BS date")
 SETTINGS_DEFAULTS = {"voice": "main", "model_tier": "auto",
                      "theme": "dark", "language": "en",
                      "memory": True, "tools_permission": "ask",
@@ -280,6 +281,22 @@ def format_web_hits(hits):
     return "\n\n".join(
         f"[{h['cite']}] {h['title']}\n{h['url']}\n{h['snippet']}"
         for h in hits)
+
+
+def format_vision(v):
+    """Watch result -> chat text. Description first, OCR text
+    second, honest gaps last; never hides a missing engine."""
+    lines = []
+    if v.get("description"):
+        lines.append(v["description"])
+    if v.get("ocr_text"):
+        lines.append("Text in image (OCR "
+                     + (v.get("ocr_lang") or "") + "):\n"
+                     + v["ocr_text"])
+    meta = (f"{v.get('format') or 'image'} "
+            f"{v.get('width') or '?'}x{v.get('height') or '?'}")
+    lines.append(meta + " — " + (v.get("note") or ""))
+    return "\n\n".join(lines)
 
 
 def format_artifacts(rows):
@@ -443,6 +460,8 @@ ICONS = {
                  "view-grid"),
     "plus": ("list-add-symbolic", "list-add"),
     "mic": ("audio-input-microphone-symbolic", "audio-input-microphone"),
+    "watch": ("view-reveal-symbolic", "camera-photo-symbolic",
+              "image-x-generic-symbolic", "camera-photo"),
     "more": ("view-more-horizontal-symbolic", "view-more-symbolic",
              "view-more"),
     "stop": ("media-playback-stop-symbolic", "media-playback-stop"),
@@ -980,6 +999,28 @@ def build_window(Gtk, GLib):
         threading.Thread(target=job, daemon=True).start()
 
 
+    def on_watch(_w=None):
+        # Opt-in only: reads the one image the user picks here.
+        dlg = Gtk.FileChooserDialog(title="Watch image",
+                                    transient_for=win,
+                                    action=Gtk.FileChooserAction.OPEN)
+        dlg.add_buttons("Cancel", Gtk.ResponseType.CANCEL,
+                        "Watch", Gtk.ResponseType.OK)
+        filt = Gtk.FileFilter()
+        filt.set_name("Images")
+        for pat in ("*.png", "*.jpg", "*.jpeg", "*.gif", "*.webp"):
+            filt.add_pattern(pat)
+        dlg.add_filter(filt)
+        path = dlg.get_filename() if dlg.run() == Gtk.ResponseType.OK \
+            else None
+        dlg.destroy()
+        if not path:
+            return
+        question = entry.get_text().strip() or None
+        append("user", "Watch: " + os.path.basename(path)
+               + ((" — " + question) if question else ""))
+        run_bg(lambda: plus.vision(path, question), format_vision)
+
     def run_bg(fn, render):
         if state["busy"]:
             return
@@ -1250,6 +1291,7 @@ def build_window(Gtk, GLib):
     web_btn.connect("toggled", on_web)  # off by default (privacy)
     plus_menu.append(Gtk.SeparatorMenuItem())
     for label, handler, icon_key in [
+            ("Watch image", on_watch, "watch"),
             ("Attach file", on_attach, "attach"), ("Files", on_files, "files"),
             ("Index files", on_index, "index"),
             ("Artifacts", on_artifacts, "artifacts"),
@@ -1302,6 +1344,10 @@ def build_window(Gtk, GLib):
     mic_btn.get_style_context().add_class("icon")
     mic_btn.set_tooltip_text("Voice input")
     mic_btn.connect("clicked", on_mic)
+    watch_btn = _icon_button(Gtk, Gtk.Button(), "watch", size=18)
+    watch_btn.get_style_context().add_class("icon")
+    watch_btn.set_tooltip_text("Watch image")
+    watch_btn.connect("clicked", on_watch)
     more_btn = _icon_button(Gtk, Gtk.MenuButton(), "more", size=18)
     more_btn.get_style_context().add_class("icon")
     more_btn.set_popup(more_menu)
@@ -1319,12 +1365,15 @@ def build_window(Gtk, GLib):
     entry.connect("changed", lambda e: send_btn.set_sensitive(
         bool(e.get_text().strip()) and not state["busy"]))
     for btn, name in ((plus_btn, "Tools and attachments"),
-                      (mic_btn, "Voice input"), (more_btn, "More actions"),
+                      (mic_btn, "Voice input"),
+                      (watch_btn, "Watch image"),
+                      (more_btn, "More actions"),
                       (stop_btn, "Stop generating")):
         btn.get_accessible().set_name(name)
     input_row.pack_start(plus_btn, False, False, 0)
     input_row.pack_start(entry, True, True, 0)
     input_row.pack_start(more_btn, False, False, 0)
+    input_row.pack_start(watch_btn, False, False, 0)
     input_row.pack_start(mic_btn, False, False, 0)
     input_row.pack_start(stop_btn, False, False, 0)
     input_row.pack_start(send_btn, False, False, 0)

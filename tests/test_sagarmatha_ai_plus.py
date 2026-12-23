@@ -58,7 +58,8 @@ def test_vision_honest():
     p = os.path.join(tmp, "img.png"); _png(p, 7, 5)
     v = plus.vision(p)
     assert v["format"] == "png" and v["width"] == 7 and v["height"] == 5
-    assert "No vision model" in v["note"]
+    assert v["description"] is None and ("not downloaded" in v["note"]
+            or "not installed" in v["note"])
 
 
 def test_code_runner():

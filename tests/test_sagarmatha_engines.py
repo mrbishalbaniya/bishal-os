@@ -10,8 +10,9 @@ ai.DATA_HOME = tempfile.mkdtemp(prefix="sagarmatha-engines-test-")
 
 def test_engine_catalogue_honest():
     rows = ai.engine_status()
-    assert [r["id"] for r in rows] == ["llama-server", "whisper-cli",
-                                       "piper"]
+    assert [r["id"] for r in rows] == ["llama-server",
+                                       "llama-mtmd-cli",
+                                       "whisper-cli", "piper"]
     for r in rows:
         assert r["source"] and r["build"].startswith("scripts/")
         assert isinstance(r["installed"], bool)
@@ -31,7 +32,8 @@ def test_wizard_catalogue_pinned_only():
     assert rec[0] in ("qwen2.5-0.5b", "qwen2.5-1.5b",
                       "qwen3-4b-instruct-2507")
     assert rec[1:] == ["piper-ne-chitwan-medium",
-                       "ngo-nepali-asr-v2-q4_k"]
+                       "ngo-nepali-asr-v2-q4_k",
+                       "sagarmatha-eyes-lite"]
 
 def test_wizard_needed_and_dismiss():
     assert ai.wizard_needed() is True  # fresh DATA_HOME, no models

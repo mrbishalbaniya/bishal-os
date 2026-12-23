@@ -12,10 +12,17 @@ trap 'rm -rf "$WORK"' EXIT
 curl -fL "$URL" -o "$WORK/src.tar.gz"
 echo "$SHA256  $WORK/src.tar.gz" | sha256sum -c -
 tar xzf "$WORK/src.tar.gz" -C "$WORK"
+# BUILD_SHARED_LIBS=OFF: single self-contained binaries (a copied
+# llama-server otherwise needs libllama/libggml .so files beside it).
+# llama-mtmd-cli = watch (vision) engine for Sagarmatha Eyes.
 cmake -S "$WORK/llama.cpp-1.2.0" -B "$WORK/build" \
-  -DCMAKE_BUILD_TYPE=Release -DLLAMA_CURL=OFF -DGGML_NATIVE=OFF
-cmake --build "$WORK/build" --target llama-server -j"$(nproc)"
+  -DCMAKE_BUILD_TYPE=Release -DLLAMA_CURL=OFF -DGGML_NATIVE=OFF \
+  -DBUILD_SHARED_LIBS=OFF
+cmake --build "$WORK/build" --target llama-server llama-mtmd-cli \
+  -j"${JOBS:-$(nproc)}"
 mkdir -p "$OUT"
-cp "$WORK/build/bin/llama-server" "$OUT/"
+cp "$WORK/build/bin/llama-server" "$WORK/build/bin/llama-mtmd-cli" "$OUT/"
 "$OUT/llama-server" --version || true
-sha256sum "$OUT/llama-server" | tee "$OUT/llama-server.sha256"
+"$OUT/llama-mtmd-cli" --help >/dev/null 2>&1 || true
+sha256sum "$OUT/llama-server" "$OUT/llama-mtmd-cli" \
+  | tee "$OUT/llama-server.sha256"

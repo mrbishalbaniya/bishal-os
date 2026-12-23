@@ -921,6 +921,81 @@ VOICE_MODELS = [
      "sha256": "b4724e58ff50ccb70fb10e8b573b66a6b5ceea43a1ad9bed44ed0ff3cb703c61",
      "url": "https://huggingface.co/nepalgetonline/ngo-nepali-asr-v2/resolve/main/ggml/ngo-nepali-asr-v2-q4_k.bin"},
 ]
+# Pinned free vision models ("Sagarmatha Eyes", watch). Upstream is
+# an Apache-2.0 small VLM in GGUF form (see THIRD-PARTY-LICENSES.md);
+# the UI shows only the Sagarmatha name. Two files each: language
+# GGUF + mmproj vision projector, both sha256-pinned, verified via
+# the HF API 2026-12-23. NOT bundled in ISO; download on request.
+# Lite (279 MB total) fits 2 GB RAM machines; Standard (546 MB) is
+# sharper. English-first: Nepali scene answers are weak, OCR
+# (tesseract nep+eng) carries Nepali text reading.
+VISION_MODELS = [
+    {"id": "sagarmatha-eyes-lite", "kind": "vision",
+     "name": "Sagarmatha Eyes Lite", "license": "Apache-2.0",
+     "files": [
+         {"role": "model", "size": 175054528,
+          "sha256": "2a31195d3769c0b0fd0a4906201666108834848db768af11de1d2cef7cd35e65",
+          "url": "https://huggingface.co/ggml-org/SmolVLM-256M-Instruct-GGUF/resolve/main/SmolVLM-256M-Instruct-Q8_0.gguf"},
+         {"role": "mmproj", "size": 103769856,
+          "sha256": "7e943f7c53f0382a6fc41b6ee0c2def63ba4fded9ab8ed039cc9e2ab905e0edd",
+          "url": "https://huggingface.co/ggml-org/SmolVLM-256M-Instruct-GGUF/resolve/main/mmproj-SmolVLM-256M-Instruct-Q8_0.gguf"}]},
+    {"id": "sagarmatha-eyes-standard", "kind": "vision",
+     "name": "Sagarmatha Eyes Standard", "license": "Apache-2.0",
+     "files": [
+         {"role": "model", "size": 436806912,
+          "sha256": "9d4612de6a42214499e301494a3ecc2be0abdd9de44e663bda63f1152fad1bf4",
+          "url": "https://huggingface.co/ggml-org/SmolVLM-500M-Instruct-GGUF/resolve/main/SmolVLM-500M-Instruct-Q8_0.gguf"},
+         {"role": "mmproj", "size": 108783360,
+          "sha256": "d1eb8b6b23979205fdf63703ed10f788131a3f812c7b1f72e0119d5d81295150",
+          "url": "https://huggingface.co/ggml-org/SmolVLM-500M-Instruct-GGUF/resolve/main/mmproj-SmolVLM-500M-Instruct-Q8_0.gguf"}]},
+]
+
+def vision_model_files(model_id):
+    """Local paths {role: path} for a pinned vision model."""
+    m = next((x for x in VISION_MODELS if x["id"] == model_id), None)
+    if not m:
+        raise ToolError(f"unknown vision model: {model_id}")
+    return {f["role"]: os.path.join(
+        models_dir(), f"{model_id}-{f['role']}.gguf")
+        for f in m["files"]}
+
+def vision_installed(model_id):
+    return all(os.path.isfile(p)
+               for p in vision_model_files(model_id).values())
+
+def download_vision_model(model_id):
+    """User-triggered download, every file sha256-verified."""
+    m = next((x for x in VISION_MODELS if x["id"] == model_id), None)
+    if not m:
+        raise ToolError(f"unknown vision model: {model_id}")
+    paths = vision_model_files(model_id)
+    audit({"event": "vision_download", "model": model_id})
+    for f in m["files"]:
+        dest, tmp = paths[f["role"]], paths[f["role"]] + ".part"
+        with urllib.request.urlopen(f["url"], timeout=60) as r, \
+                open(tmp, "wb") as fh:
+            shutil.copyfileobj(r, fh, 1 << 20)
+        h = hashlib.sha256(open(tmp, "rb").read()).hexdigest()
+        if h != f["sha256"]:
+            os.unlink(tmp)
+            raise ToolError(f"sha256 mismatch for {model_id} "
+                            f"{f['role']}: {h}")
+        os.replace(tmp, dest)
+    return {"model": model_id, "paths": paths}
+
+def vision_status():
+    return {"engine": engine_path("llama-mtmd-cli"),
+            "ocr_tesseract": shutil.which("tesseract"),
+            "models": [{"id": m["id"], "name": m["name"],
+                        "license": m["license"],
+                        "size_mb": round(sum(f["size"]
+                                             for f in m["files"])
+                                         / 1e6),
+                        "installed": vision_installed(m["id"])}
+                       for m in VISION_MODELS],
+            "note": "Watch is opt-in: an image is read only when "
+                    "you pick it. No camera runs by default."}
+
 # Meta MMS-TTS/ASR is CC-BY-NC-4.0 (non-commercial): deliberately NOT
 # pinned/shipped. espeak-ng (GPL, in Debian) has a Nepali 'ne' voice
 # and is the always-available fallback TTS.
@@ -1266,10 +1341,12 @@ def record(seconds=5):
 
 def transcribe(wav, lang="ne"):
     """whisper.cpp STT. Nepali model pinned above; honest errors."""
-    exe = shutil.which("whisper-cli") or shutil.which("whisper")
+    exe = engine_path("whisper-cli") or shutil.which("whisper")
     if not exe:
         raise ToolError("whisper.cpp not installed (not in Debian; "
                         "vendored build pending)")
+    if not os.path.isfile(wav):
+        raise ToolError(f"audio file not found: {wav}")
     model = voice_model_path("ngo-nepali-asr-v2-q4_k")
     if not os.path.isfile(model):
         raise ToolError("Nepali ASR model not downloaded: "
@@ -1292,6 +1369,9 @@ def transcribe(wav, lang="ne"):
 # honest truth and chat/voice keep their honest errors.
 ENGINES = [
     {"id": "llama-server", "role": "chat inference",
+     "source": "ggml-org/llama.cpp v1.2.0", "licence": "MIT",
+     "build": "scripts/build-llama.sh"},
+    {"id": "llama-mtmd-cli", "role": "vision (Sagarmatha Eyes)",
      "source": "ggml-org/llama.cpp v1.2.0", "licence": "MIT",
      "build": "scripts/build-llama.sh"},
     {"id": "whisper-cli", "role": "speech-to-text (Nepali ASR)",
@@ -1348,6 +1428,14 @@ def wizard_catalogue():
             "installed": os.path.isfile(voice_model_path(m["id"])),
             "recommended": m["id"] in ("piper-ne-chitwan-medium",
                                        "ngo-nepali-asr-v2-q4_k")})
+    for m in VISION_MODELS:
+        items.append({
+            "id": m["id"], "kind": "vision",
+            "label": m["name"] + " (watch)",
+            "size_mb": round(sum(f["size"] for f in m["files"]) / 1e6),
+            "licence": m["license"],
+            "installed": vision_installed(m["id"]),
+            "recommended": m["id"] == "sagarmatha-eyes-lite"})
     return items
 
 def _wizard_state_path():
@@ -1395,6 +1483,8 @@ def wizard_download(model_id, accept_licence=False):
         except SystemExit as e:
             raise ToolError(str(e))
         return {"model": model_id, "path": dest}
+    if item["kind"] == "vision":
+        return download_vision_model(model_id)
     return download_voice_model(model_id)
 
 

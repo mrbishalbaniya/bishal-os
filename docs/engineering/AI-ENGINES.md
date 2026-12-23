@@ -17,8 +17,8 @@ sha256 verification — models are never bundled.
 
 | Engine | Pin | Source | Licence | Route |
 |---|---|---|---|---|
-| llama-server | llama.cpp v1.2.0, tarball sha256 in script | ggml-org/llama.cpp | MIT | `scripts/build-llama.sh` (source build, CPU, `GGML_NATIVE=OFF`) |
-| whisper-cli | whisper.cpp v1.9.6, tarball sha256 `7ab15dc8…` | ggml-org/whisper.cpp | MIT | `scripts/build-whisper.sh` (source build, CPU) |
+| llama-server + llama-mtmd-cli (watch) | llama.cpp v1.2.0, tarball sha256 in script | ggml-org/llama.cpp | MIT | `scripts/build-llama.sh` (source build, CPU, `GGML_NATIVE=OFF`, static) |
+| whisper-cli | whisper.cpp v1.9.6, tarball sha256 `7ab15dc8…` | ggml-org/whisper.cpp | MIT | `scripts/build-whisper.sh` (source build, CPU, static) |
 | piper | prebuilt `piper_linux_x86_64` 2023.11.14-2, sha256 `a50cb45f…` | rhasspy/piper releases | **review before ISO inclusion** — bundle includes espeak-ng/phonemize libs; confirm redistribution terms and ship licence texts | `scripts/fetch-piper.sh` (pinned fetch; source build needs onnxruntime + phonemize toolchain) |
 
 Pins were verified 2026-12-21 by downloading the tarballs and hashing
@@ -33,8 +33,12 @@ sh scripts/build-engines.sh /tmp/engines-out
 ```
 
 Build host: Debian Bookworm container (glibc match with the ISO),
-`cmake g++ make curl ca-certificates libssl-dev`. This sandbox cannot
-compile them (RAM/CPU), so CI is the build route.
+`cmake g++ make curl ca-certificates libssl-dev`. CI is the build
+route for the ISO artifact. Local proof 2026-12-23: the sandbox
+built static `whisper-cli` (3.3 MB, starts standalone) after a
+shared-lib copy was reproduced failing on `libwhisper.so.1`;
+all compiled engines now use `BUILD_SHARED_LIBS=OFF`. See
+`LISTEN-WATCH.md` for the listen/watch pins and proof level.
 
 ## CI workflow (manual apply — cannot be pushed by the GitHub App)
 
