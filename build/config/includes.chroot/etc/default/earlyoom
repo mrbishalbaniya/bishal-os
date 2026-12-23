@@ -1,0 +1,3 @@
+# Bishal OS OOM guard (IMPROVEMENTS-2026-12-23 #2): kill the heavy
+# app before the desktop freezes; never the session itself.
+EARLYOOM_ARGS="-m 5 -s 10 --avoid '^(systemd|lightdm|xfce4-session)$' --prefer '^(firefox|llama-server)$'"

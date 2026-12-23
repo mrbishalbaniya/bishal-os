@@ -110,3 +110,11 @@ espeak-ng
 # verified packages.debian.org 2026-12-21).
 tesseract-ocr
 tesseract-ocr-nep
+
+# --- Quick wins (IMPROVEMENTS-2026-12-23 #1/#2/#4, both editions) ---
+# zram compressed-RAM swap + earlyoom OOM guard + needrestart list
+# mode. Configs in includes.chroot/etc/{systemd,sysctl.d,default,
+# needrestart}; fstrim/fwupd timers via system-preset.
+systemd-zram-generator
+earlyoom
+needrestart

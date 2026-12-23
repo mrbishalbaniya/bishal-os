@@ -1,0 +1,29 @@
+#!/bin/sh
+# Bishal OS boot audit (IMPROVEMENTS-2026-12-23 #3): capture
+# systemd-analyze evidence every boot for the install gate / support.
+# Usage: bishal-boot-evidence [outdir]   (default /var/log/bishal-os)
+# Budget: userspace < 15 s on HDD VM; critical-chain is the real path,
+# blame alone misleads. Exit 0 always (evidence, never a boot blocker);
+# prints BOOT-EVIDENCE line with userspace seconds + budget verdict.
+set -u
+OUT="${1:-/var/log/bishal-os}"
+mkdir -p "$OUT" 2>/dev/null || OUT=/tmp
+TXT="$OUT/boot-evidence.txt"
+{
+    echo "== Bishal OS boot evidence $(date -Is 2>/dev/null) =="
+    systemd-analyze time 2>&1
+    echo "-- critical-chain --"
+    systemd-analyze critical-chain graphical.target 2>&1 | head -30
+    echo "-- blame (top 15) --"
+    systemd-analyze blame 2>&1 | head -15
+} > "$TXT" 2>&1
+systemd-analyze plot > "$OUT/boot-plot.svg" 2>/dev/null || true
+# Parse userspace seconds from "Startup finished in ... = Xs (userspace)".
+USER_S=$(systemd-analyze time 2>/dev/null | sed -n 's/.* \([0-9.]*\)s (userspace).*/\1/p' | head -1)
+[ -n "$USER_S" ] || USER_S=$(systemd-analyze time 2>/dev/null | sed -n 's/.* \([0-9]*\)min \([0-9.]*\)s (userspace).*/\1*60+\2/p' | head -1 | awk -F+ '{print $1+$2}')
+VERDICT=unknown
+if [ -n "$USER_S" ]; then
+    VERDICT=$(awk -v s="$USER_S" 'BEGIN{print (s < 15) ? "within-budget" : "over-budget"}')
+fi
+echo "BOOT-EVIDENCE userspace=${USER_S:-?}s budget=15s verdict=$VERDICT file=$TXT" | tee -a "$TXT"
+exit 0

@@ -329,6 +329,15 @@ if [ "$fail" -eq 0 ]; then
                 fi
             done
             verdict PHASE-C "PASS (disk booted to greeter, login as $GATE_USER reached XFCE desktop, screenshot classified desktop)"
+            # Boot audit evidence (IMPROVEMENTS-2026-12-23 #3), non-fatal:
+            # open terminal, show bishal-boot-evidence output, screenshot.
+            python3 "$QMP_PY" "$WORK/qmp-c.sock" key ctrl+alt+t 2>/dev/null || true
+            sleep 5
+            python3 "$QMP_PY" "$WORK/qmp-c.sock" type "bishal-boot-evidence; cat /var/log/bishal-os/boot-evidence.txt\n" 2>/dev/null || true
+            sleep 8
+            shot "$WORK/qmp-c.sock" 06-boot-evidence.png \
+                && verdict BOOT-EVIDENCE "captured (06-boot-evidence.png; userspace budget 15s, see screenshot)" \
+                || verdict BOOT-EVIDENCE "WARN (screenshot failed; evidence service still writes /var/log/bishal-os/)"
         else
             cp "$EVIDENCE/05-login-attempt3.png" \
                "$EVIDENCE/05-desktop.png" 2>/dev/null

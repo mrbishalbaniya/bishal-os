@@ -1,0 +1,10 @@
+[Unit]
+Description=Bishal OS boot evidence (systemd-analyze audit)
+After=graphical.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/bishal-boot-evidence /var/log/bishal-os
+
+[Install]
+WantedBy=graphical.target

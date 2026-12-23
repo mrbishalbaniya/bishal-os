@@ -1,0 +1,6 @@
+# Bishal OS quick wins (IMPROVEMENTS-2026-12-23): weekly TRIM,
+# firmware refresh check (never auto-flash), OOM guard, boot audit.
+enable fstrim.timer
+enable fwupd-refresh.timer
+enable earlyoom.service
+enable bishal-boot-evidence.service
