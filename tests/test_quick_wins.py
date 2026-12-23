@@ -60,3 +60,14 @@ class QuickWins(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ExecBitsHook(unittest.TestCase):
+    def test_generic_exec_bits_hook(self):
+        # Gate #11 root cause: connector push drops exec bit (100644) and
+        # the branding hook's hand list missed bishal-boot-evidence.
+        hook = read("build/config/hooks/normal/"
+                    "9998-bishal-exec-bits.hook.chroot")
+        self.assertIn("/usr/local/bin", hook)
+        self.assertIn("/usr/local/sbin", hook)
+        self.assertIn("chmod 0755", hook)

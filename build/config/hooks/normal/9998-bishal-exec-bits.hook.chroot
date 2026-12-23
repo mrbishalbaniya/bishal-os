@@ -1,0 +1,13 @@
+#!/bin/sh
+# Bishal OS exec bits: files pushed through the GitHub text connector lose
+# their executable bit (git mode 100644 for every usr/local/bin script).
+# The branding hook chmods a hand-maintained list, which silently missed
+# bishal-boot-evidence (gate #11: "command not found" / service would fail
+# with permission denied). Normalize generically instead: every script we
+# ship in usr/local/bin and usr/local/sbin is executable in the ISO.
+set -e
+for d in /usr/local/bin /usr/local/sbin; do
+    [ -d "$d" ] || continue
+    find "$d" -maxdepth 1 -type f -exec chmod 0755 {} +
+done
+echo "bishal-exec-bits: usr/local/bin + usr/local/sbin set 0755"

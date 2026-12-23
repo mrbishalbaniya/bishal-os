@@ -85,16 +85,16 @@ Description: Bishal OS bishal-themes
 
 Package: bishal-update
 Architecture: all
-Version: 1.0
+Version: 1.1
 Priority: optional
 Section: admin
 Maintainer: Bishal Baniya
-Filename: pool/main/bishal-update_1.0_all.deb
+Filename: pool/main/bishal-update_1.1_all.deb
 Size: 822
-MD5sum: 54968c3e23185d65b80c611a80cb1b3c
-SHA1: fb96ea0c53c1e55b8b06c078c8927ad71459c0f9
-SHA256: 000662995abdb970ed303a513ee9ee6d25491361b08b2989afaf232757c7b7b5
-SHA512: c5df630d801c6357117fede4823f6a65b5220aac60693bba0fc52593acf68acb7b802aab5f7baa58ce342a860846c6c7b1193a60422832786a289c3030cc9180
+MD5sum: 5f3ef59d1ba7e2897dfd1e83c63f1cfb
+SHA1: 74a10b6e46ef51b15ffad41254c475b701d7a02d
+SHA256: 076a5d528d12033db9bcfbcbe41774686d2e1d18001c5fe11caadc10255877c1
+SHA512: 21c2b99b9c66b59ef3f3d4624e92fc9be5f0a36486afa721131c2d05af7b4a711671308ef69b5bad1454771b19ad2db92e703bce7ea393d5a7068ae66bb73d47
 Description: Bishal OS bishal-update
 
 Package: nepal-hub
