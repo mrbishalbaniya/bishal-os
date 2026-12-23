@@ -228,7 +228,7 @@ PLUS_BUTTONS = ("Files", "Index", "Web", "Artifacts", "Prompts",
                 "Profile", "Models")
 FEATURES = ("Agent tools", "Files (RAG)", "Web search", "Artifacts",
             "Prompts", "Profile", "Models", "Diagnose", "Memory",
-            "Voice: Main / Clone / Sush", "Listen (Nepali ears)",
+            "Voice: Main / Clone / Sush / Bishal", "Listen (Nepali ears)",
             "Duplex voice (barge-in)",
             "Watch (Sagarmatha Eyes + OCR)", "Nepali + BS date")
 SETTINGS_DEFAULTS = {"voice": "main", "model_tier": "auto",
@@ -1280,7 +1280,8 @@ def build_window(Gtk, GLib):
         combos = {}
         rows = [("voice", "Voice", [("main", "Main (Meena)"),
                                      ("clone", "Clone (my voice)"),
-                                     ("sush", "Sush (trained)")]),
+                                     ("sush", "Sush (trained)"),
+                                     ("bishal", "Bishal (my voice)")]),
                 ("model_tier", "Model", [(t, TIER_LABELS[t]) for t in SETTINGS_CHOICES["model_tier"]]),
                 ("theme", "Theme", [("dark", "Dark"), ("light", "Light")]),
                 ("language", "Language", [("en", "English"), ("ne", "Nepali"),
@@ -1320,6 +1321,7 @@ def build_window(Gtk, GLib):
     voice_combo.append("main", "Voice: Main (Meena)")
     voice_combo.append("clone", "Voice: Clone (my voice)")
     voice_combo.append("sush", "Voice: Sush (trained)")
+    voice_combo.append("bishal", "Voice: Bishal (my voice)")
     voice_combo.set_active_id(ai.voice_config()["voice"])
     voice_combo.connect("changed", lambda c: ai.set_voice(c.get_active_id()))
 
@@ -1360,7 +1362,8 @@ def build_window(Gtk, GLib):
         _menu_item(plus_menu, label, handler, icon_key)
     voice_menu = Gtk.Menu()
     for vid, vlabel in [("main", "Main (Meena)"), ("clone", "Clone"),
-                        ("sush", "Sush (trained)")]:
+                        ("sush", "Sush (trained)"),
+                        ("bishal", "Bishal (my voice)")]:
         _menu_item(voice_menu, vlabel,
                    lambda v=vid: voice_combo.set_active_id(v))
     voice_item = Gtk.MenuItem()

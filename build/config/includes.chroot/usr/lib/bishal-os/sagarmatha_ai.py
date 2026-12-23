@@ -1085,7 +1085,9 @@ def nepali_knowledge():
 # Voice profiles (user choice 2026-12-22, corrected): main =
 # Meena trained voice is the DEFAULT; clone = Swar F5-TTS clone
 # of the user's own recording as an option; sush = trained Meena
-# voice as a named option. The clone reference
+# voice as a named option; bishal (2026-12-23) = Swar clone of
+# Bishal's own recording, own private reference. Clone/bishal
+# reference recordings are
 # recording is private: it is NEVER shipped in the repo/ISO. The
 # user copies it to the path below (or sets it via CLI/GUI config);
 # clone synthesis needs a local Swar engine (GPU/Colab-class) --
@@ -1097,6 +1099,15 @@ VOICE_PROFILES = {
               "default": False},
     "sush": {"label": "Sush (trained voice)",
              "engine": "meena-nepali", "default": False},
+    "bishal": {"label": "Bishal (my voice)", "engine": "swar-clone",
+               "default": False},
+}
+# Clone-engine profiles -> private reference config key + env var.
+CLONE_REFERENCE_KEYS = {
+    "clone": ("clone_reference", "SAGARMATHA_CLONE_REFERENCE",
+              "main-reference.wav"),
+    "bishal": ("bishal_reference", "SAGARMATHA_BISHAL_REFERENCE",
+               "bishal-reference.wav"),
 }
 
 def voice_config_path():
@@ -1105,7 +1116,9 @@ def voice_config_path():
 def voice_config():
     cfg = {"voice": "main",
            "clone_reference": os.path.join(
-               data_dir(), "voices", "main-reference.wav")}
+               data_dir(), "voices", "main-reference.wav"),
+           "bishal_reference": os.path.join(
+               data_dir(), "voices", "bishal-reference.wav")}
     try:
         saved = json.load(open(voice_config_path(),
                                encoding="utf-8"))
@@ -1116,23 +1129,27 @@ def voice_config():
         pass
     if os.environ.get("SAGARMATHA_VOICE") in VOICE_PROFILES:
         cfg["voice"] = os.environ["SAGARMATHA_VOICE"]
-    if os.environ.get("SAGARMATHA_CLONE_REFERENCE"):
-        cfg["clone_reference"] = os.path.expanduser(
-            os.environ["SAGARMATHA_CLONE_REFERENCE"])
+    for _key, _env, _fn in CLONE_REFERENCE_KEYS.values():
+        if os.environ.get(_env):
+            cfg[_key] = os.path.expanduser(os.environ[_env])
     if cfg["voice"] not in VOICE_PROFILES:
         cfg["voice"] = "main"
     return cfg
 
-def set_voice(name=None, clone_reference=None):
+def set_voice(name=None, clone_reference=None,
+              bishal_reference=None):
     if name is not None and name not in VOICE_PROFILES:
         raise ToolError(f"unknown voice: {name} "
-                        f"(choose main, clone or sush)")
+                        f"(choose main, clone, sush or bishal)")
     cfg = voice_config()
     if name:
         cfg["voice"] = name
     if clone_reference:
         cfg["clone_reference"] = os.path.abspath(
             os.path.expanduser(clone_reference))
+    if bishal_reference:
+        cfg["bishal_reference"] = os.path.abspath(
+            os.path.expanduser(bishal_reference))
     with open(voice_config_path(), "w", encoding="utf-8") as f:
         json.dump(cfg, f, ensure_ascii=False, indent=2)
     os.chmod(voice_config_path(), 0o600)
@@ -1152,6 +1169,9 @@ def voice_profiles_status():
             "clone_reference": cfg["clone_reference"],
             "clone_reference_present": os.path.isfile(
                 cfg["clone_reference"]),
+            "bishal_reference": cfg["bishal_reference"],
+            "bishal_reference_present": os.path.isfile(
+                cfg["bishal_reference"]),
             "clone_engine": clone_engine(),
             "profiles": VOICE_PROFILES}
 
@@ -1263,24 +1283,24 @@ def _speak_trained(text, lang=None, out_wav=None):
 
 def speak(text, lang=None, out_wav=None, voice=None):
     """Speak with selected voice profile. Default main (Meena);
-    clone = user's cloned voice, sush = trained Meena option.
-    Clone needs local Swar engine + private reference wav; if
+    clone/bishal = cloned voices, sush = trained Meena option.
+    Clone voices need local Swar engine + private reference wav; if
     either is missing, fall back to main and
     say so in the result + audit log (never fake the clone)."""
     cfg = voice_config()
     voice = voice or cfg["voice"]
     if voice not in VOICE_PROFILES:
         raise ToolError(f"unknown voice: {voice} "
-                        f"(choose main, clone or sush)")
-    if voice == "clone":
-        ref = cfg["clone_reference"]
+                        f"(choose main, clone, sush or bishal)")
+    if voice in CLONE_REFERENCE_KEYS:
+        ref = cfg[CLONE_REFERENCE_KEYS[voice][0]]
         engine = clone_engine()
         reason = None
         if not engine:
-            reason = ("clone engine unavailable (needs local Swar "
-                      "F5-TTS, GPU/Colab-class)")
+            reason = (f"{voice} clone engine unavailable (needs "
+                      "local Swar F5-TTS, GPU/Colab-class)")
         elif not os.path.isfile(ref):
-            reason = f"clone reference not found: {ref}"
+            reason = f"{voice} reference not found: {ref}"
         if reason is None:
             out = out_wav or os.path.join(data_dir(), "speech.wav")
             clean = normalize_nepali(text)[:2000]
@@ -1292,17 +1312,17 @@ def speak(text, lang=None, out_wav=None, voice=None):
                 capture_output=True, timeout=600)
             if r.returncode == 0 and os.path.isfile(out):
                 normalize_wav(out)
-                audit({"event": "speak", "voice": "clone",
+                audit({"event": "speak", "voice": voice,
                        "engine": "swar-clone", "lang": lg,
                        "chars": len(clean)})
-                return {"voice": "clone", "engine": "swar-clone",
+                return {"voice": voice, "engine": "swar-clone",
                         "lang": lg, "wav": out}
-            reason = ("clone engine failed: " +
+            reason = (f"{voice} clone engine failed: " +
                       r.stderr.decode(errors="replace")[:200])
-        audit({"event": "speak_fallback", "voice": "clone",
+        audit({"event": "speak_fallback", "voice": voice,
                "fallback": "main", "reason": reason})
         result = _speak_trained(text, lang=lang, out_wav=out_wav)
-        result.update({"voice": "main", "requested_voice": "clone",
+        result.update({"voice": "main", "requested_voice": voice,
                        "fallback_reason": reason})
         return result
     result = _speak_trained(text, lang=lang, out_wav=out_wav)

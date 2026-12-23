@@ -69,6 +69,7 @@ def test_gui_voice_buttons():
     assert 'voice_combo.append("main"' in gui
     assert 'voice_combo.append("clone"' in gui
     assert 'voice_combo.append("sush"' in gui
+    assert 'voice_combo.append("bishal"' in gui
 
 
 def test_piper_config_patch_and_normalize():
@@ -92,7 +93,9 @@ def test_piper_config_patch_and_normalize():
     assert max(abs(s) for s in samples) <= 29204
 
 def test_voice_profiles_main_meena_default_clone_sush_options():
-    assert set(ai.VOICE_PROFILES) == {"main", "clone", "sush"}
+    assert set(ai.VOICE_PROFILES) == {"main", "clone", "sush",
+                                       "bishal"}
+    assert ai.VOICE_PROFILES["bishal"]["engine"] == "swar-clone"
     assert ai.VOICE_PROFILES["main"]["engine"] == "meena-nepali"
     assert ai.VOICE_PROFILES["main"]["default"] is True
     ai.set_voice("main")
@@ -110,6 +113,16 @@ def test_voice_profiles_main_meena_default_clone_sush_options():
     assert st["selected"] == "clone"
     # reference must be user-local, never a shipped repo path
     assert "includes.chroot" not in st["clone_reference"]
+    assert "includes.chroot" not in st["bishal_reference"]
+    cfg = ai.set_voice("bishal", bishal_reference="/tmp/b.wav")
+    assert cfg["voice"] == "bishal"
+    assert ai.voice_config()["bishal_reference"] == "/tmp/b.wav"
+    os.environ["SAGARMATHA_BISHAL_REFERENCE"] = "/tmp/env-b.wav"
+    try:
+        assert ai.voice_config()["bishal_reference"] == \
+            "/tmp/env-b.wav"
+    finally:
+        del os.environ["SAGARMATHA_BISHAL_REFERENCE"]
 
 def test_speak_clone_falls_back_to_main_logged():
     ai.set_voice("clone", clone_reference="/nonexistent/ref.wav")
@@ -123,6 +136,19 @@ def test_speak_clone_falls_back_to_main_logged():
     log = open(os.path.join(ai.data_dir(), "audit.jsonl"),
                encoding="utf-8").read()
     assert "speak_fallback" in log
+
+def test_speak_bishal_falls_back_to_main_logged():
+    ai.set_voice("bishal", bishal_reference="/nonexistent/b.wav")
+    try:
+        out = ai.speak("नमस्ते", voice="bishal")
+        assert out["requested_voice"] == "bishal"
+        assert out["voice"] == "main"
+        assert "bishal" in out["fallback_reason"]
+    except ai.ToolError as e:
+        assert "no TTS engine" in str(e)
+    log = open(os.path.join(ai.data_dir(), "audit.jsonl"),
+               encoding="utf-8").read()
+    assert '"voice": "bishal"' in log
 
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):

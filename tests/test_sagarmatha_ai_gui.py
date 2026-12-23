@@ -174,7 +174,7 @@ def test_settings_and_features():
     except ValueError:
         pass
     gui.save_settings(gui.SETTINGS_DEFAULTS)
-    assert "Voice: Main / Clone / Sush" in gui.FEATURES
+    assert "Voice: Main / Clone / Sush / Bishal" in gui.FEATURES
     src = open(os.path.join(lib, "sagarmatha_ai_gui.py")).read()
     for needle in ("on_settings", "Settings", "features_panel",
                    "FEATURES", "Clear memory", "Tools permission",

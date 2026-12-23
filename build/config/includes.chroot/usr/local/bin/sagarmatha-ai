@@ -131,8 +131,14 @@ def main(a):
             print(json.dumps(ai.set_voice(rest[1]),
                              ensure_ascii=False))
         elif sub == "set-reference" and len(rest) > 1:
-            print(json.dumps(ai.set_voice(
-                clone_reference=rest[1]), ensure_ascii=False))
+            # set-reference <wav> (clone) or
+            # set-reference clone|bishal <wav>
+            if rest[1] in ("clone", "bishal") and len(rest) > 2:
+                kw = {rest[1] + "_reference": rest[2]}
+            else:
+                kw = {"clone_reference": rest[1]}
+            print(json.dumps(ai.set_voice(**kw),
+                             ensure_ascii=False))
         elif sub == "speak" and len(rest) > 1:
             args, voice = rest[1:], None
             if args[:1] == ["--voice"] and len(args) > 2:
@@ -149,8 +155,8 @@ def main(a):
             wav = ai.record(secs)
             print(ai.transcribe(wav)["text"])
         else:
-            print("voice status|list|set main|clone|sush|set-reference <wav>|"
-                  "models|download <id>|speak [--voice main|clone|sush] <text>|"
+            print("voice status|list|set main|clone|sush|bishal|set-reference [clone|bishal] <wav>|"
+                  "models|download <id>|speak [--voice main|clone|sush|bishal] <text>|"
                   "transcribe <wav>|listen [seconds]")
             return 1
     elif cmd == "rag" and rest:
@@ -283,7 +289,7 @@ def main(a):
               "run --yes <python> | artifact ... | "
               "prompt ... | profile ... | plugin ... | plus | models | "
               "download <id> --accept-licence | nepali <text> | "
-              "duplex [--voice main|clone|sush] | duplex status")
+              "duplex [--voice main|clone|sush|bishal] | duplex status")
         return 1 if cmd not in ("-h", "--help") else 0
     return 0
 

@@ -10,7 +10,7 @@ sentence starts while the rest is still being prepared.
 
 - GUI: composer **+** menu → **Duplex voice** (off by default;
   mic opens only when you toggle it on, closes when off).
-- CLI: `sagarmatha-ai duplex [--voice main|clone|sush]`,
+- CLI: `sagarmatha-ai duplex [--voice main|clone|sush|bishal]`,
   `sagarmatha-ai duplex status`. Ctrl+C stops.
 
 ## How it works
@@ -28,7 +28,7 @@ sentence starts while the rest is still being prepared.
 4. **Understand** — Nepali ASR (Listen) → Sagarmatha agent/chat.
 5. **Reply** — answer is split into sentences (Nepali danda `।`
    aware); each sentence is synthesised (Meena main voice by
-   default; clone/sush selectable) and played in order while the
+   default; clone/sush/bishal selectable) and played in order while the
    next sentence synthesises.
 
 ## Honest latency
