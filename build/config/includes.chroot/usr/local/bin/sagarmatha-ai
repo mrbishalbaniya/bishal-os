@@ -15,6 +15,8 @@ import sagarmatha_ai as ai
 import sagarmatha_ai_plus as plus
 import sagarmatha_agent as agent
 import sagarmatha_duplex as duplex
+import sagarmatha_model_manager as model_manager
+import sagarmatha_textnorm as textnorm
 
 
 def parse_kv(items):
@@ -147,6 +149,8 @@ def main(a):
             print(json.dumps(out, ensure_ascii=False))
             try: print("playing via", ai.play_wav(out["wav"]))
             except ai.ToolError as e: print(e)
+        elif sub == "normalize" and len(rest) > 1:
+            print(textnorm.normalize_for_speech(" ".join(rest[1:])))
         elif sub == "transcribe" and len(rest) > 1:
             print(ai.transcribe(rest[1])["text"])
         elif sub == "listen":
@@ -237,8 +241,15 @@ def main(a):
                       f"{pl['desc']} tools={','.join(pl['tools'])}")
     elif cmd == "plus":
         print(json.dumps(plus.plus_status(), indent=2, ensure_ascii=False))
+    elif cmd == "models" and rest[:1] in (["manager"], ["status"]):
+        print(json.dumps(model_manager.status(), indent=2,
+                         ensure_ascii=False))
+    elif cmd == "models" and rest[:1] == ["unload"] and len(rest) > 1:
+        print(json.dumps({"unloaded": rest[1],
+                          "was_resident": model_manager.unload(rest[1])}))
     elif cmd == "models":
-        print(json.dumps({"engines": ai.engine_status(),
+        print(json.dumps({"model_manager": model_manager.status(),
+                          "engines": ai.engine_status(),
                           "wizard_needed": ai.wizard_needed(),
                           "catalogue": ai.wizard_catalogue()},
                          indent=2, ensure_ascii=False))

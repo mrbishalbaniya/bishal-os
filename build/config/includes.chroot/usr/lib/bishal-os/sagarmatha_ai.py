@@ -14,6 +14,12 @@ assistant can explain them, but execution is refused until a separate
 privileged helper (polkit-mediated, not yet built) exists.
 """
 import hashlib, json, os, re, shutil, sqlite3, subprocess, sys, time, unicodedata, urllib.request
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+try:
+    import sagarmatha_textnorm as _textnorm
+    import sagarmatha_model_manager as model_manager
+except ImportError:  # pragma: no cover
+    _textnorm = model_manager = None
 
 DATA_HOME = os.environ.get(
     "SAGARMATHA_AI_HOME",
@@ -1206,6 +1212,11 @@ def _speak_trained(text, lang=None, out_wav=None):
     lang = lang or detect_lang(text)
     if lang == "ne-roman":
         text = roman_to_devanagari(text); lang = "ne"
+    if lang == "ne" and _textnorm:
+        text = _textnorm.normalize_for_speech(text)
+    if model_manager:
+        try: model_manager.acquire("tts")
+        except MemoryError: pass  # TTS is small; never block speech
     out_wav = out_wav or os.path.join(data_dir(), "speech.wav")
     # Most natural Nepali voice first: Meena (CC BY 4.0, Meena by
     # Santosh Dahal) via meena-tts at speed 0.94 / variation 0.75
@@ -1307,6 +1318,8 @@ def speak(text, lang=None, out_wav=None, voice=None):
             lg = lang or detect_lang(clean)
             if lg == "ne-roman":
                 clean = roman_to_devanagari(clean); lg = "ne"
+            if lg == "ne" and _textnorm:
+                clean = _textnorm.normalize_for_speech(clean)
             r = subprocess.run(
                 [engine, "--reference", ref, "-o", out, clean],
                 capture_output=True, timeout=600)
@@ -1372,6 +1385,9 @@ def transcribe(wav, lang="ne"):
         raise ToolError("Nepali ASR model not downloaded: "
                         "sagarmatha-ai voice download "
                         "ngo-nepali-asr-v2-q4_k (474 MB, MIT)")
+    if model_manager:
+        try: model_manager.acquire("asr")
+        except MemoryError as e: raise ToolError(str(e))
     r = subprocess.run([exe, "-m", model, "-l", lang, "-nt",
                         "-f", wav], capture_output=True, text=True,
                        timeout=600)
