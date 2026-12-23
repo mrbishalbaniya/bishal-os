@@ -270,6 +270,10 @@ def server_args(model_path, ram_mb=None, draft_path=None):
             "--model", model_path, "--jinja", "-c", str(t["ctx"]),
             "--parallel", "1", "--flash-attn", "on",
             "--cache-type-k", "q8_0", "--cache-type-v", "q8_0",
+            # Prompt-cache RAM cap: llama.cpp default (8192 MiB)
+            # swaps low-RAM laptops; 512 MiB holds the frozen
+            # system prefix + recent turns.
+            "--cache-ram", "512",
             "--threads", str(max(1, (os.cpu_count() or 2) - 1))]
     if draft_path and (ram_mb or 0) >= 12288:
         args += ["--model-draft", draft_path,

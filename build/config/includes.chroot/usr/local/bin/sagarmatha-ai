@@ -258,7 +258,10 @@ def main(a):
             rest[0], accept_licence="--accept-licence" in rest),
             ensure_ascii=False))
     elif cmd == "duplex":
-        if rest[:1] == ["status"]:
+        if rest[:1] == ["download-vad"]:
+            print(json.dumps(duplex.download_silero_vad(),
+                             ensure_ascii=False))
+        elif rest[:1] == ["status"]:
             print(json.dumps(duplex.duplex_status(), indent=2,
                              ensure_ascii=False))
         else:

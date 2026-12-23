@@ -11,23 +11,26 @@ sentence starts while the rest is still being prepared.
 - GUI: composer **+** menu → **Duplex voice** (off by default;
   mic opens only when you toggle it on, closes when off).
 - CLI: `sagarmatha-ai duplex [--voice main|clone|sush|bishal]`,
-  `sagarmatha-ai duplex status`. Ctrl+C stops.
+  `sagarmatha-ai duplex status`, `sagarmatha-ai duplex download-vad` (Silero VAD, MIT, 2.3 MB, sha256-pinned, download-on-request). Ctrl+C stops.
 
 ## How it works
 
 `sagarmatha_duplex.py` (pure stdlib, own code, free resources):
 
 1. **Listen** — `arecord`/`parecord` raw 16 kHz mono frames.
-2. **VAD** — adaptive energy detector with a tracked noise floor;
-   utterance ends after ~700 ms of silence. While Sagarmatha is
+2. **VAD** — Silero neural VAD (MIT) when downloaded, else adaptive
+   energy fallback (status reports which). Adaptive endpointing:
+   300 ms silence after long speech, 500 ms after short commands,
+   300 ms pre-roll. While Sagarmatha is
    speaking, the threshold is higher and speech must sustain
    ~240 ms, so loudspeaker echo is less likely to self-trigger.
 3. **Barge-in** — speech detected during playback kills the player
    process at once, invalidates the in-flight reply, and the new
    utterance is transcribed as the next turn.
 4. **Understand** — Nepali ASR (Listen) → Sagarmatha agent/chat.
-5. **Reply** — answer is split into sentences (Nepali danda `।`
-   aware); each sentence is synthesised (Meena main voice by
+5. **Reply** — cached ack phrase (एकछिन है…, synthesised once)
+   plays first; first clause (comma/4–8 words) starts TTS early,
+   then sentences (Nepali danda `।` aware); each chunk is synthesised (Meena main voice by
    default; clone/sush/bishal selectable) and played in order while the
    next sentence synthesises.
 
@@ -63,3 +66,10 @@ Unproven until tested on a real machine with a microphone:
 real-mic VAD behaviour in a noisy room, echo self-trigger rate on
 speakers, end-to-end latency on laptop hardware, GUI toggle in a
 booted ISO.
+
+## Prompt cache
+
+Frozen system prefix (identity + Nepal facts) is byte-identical
+every turn; dynamic context (date/profile/RAG) is appended to the
+user turn so llama.cpp prompt cache hits. Server flags cap
+`--cache-ram 512` MiB (upstream default 8192 swaps low-RAM laptops).

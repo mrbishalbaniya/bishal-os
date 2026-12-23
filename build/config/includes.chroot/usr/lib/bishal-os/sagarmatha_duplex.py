@@ -8,7 +8,7 @@ and played sentence by sentence, so the first sentence starts while
 the rest is still being generated/synthesised.
 
 Honest limits (also in docs/engineering/DUPLEX.md):
-- This is a local pipeline (energy VAD -> Nepali ASR -> local model
+- This is a local pipeline (Silero/energy VAD -> Nepali ASR -> local model
   -> Nepali TTS), not a phone call. Expect a few seconds between
   finishing a sentence and hearing the reply on low hardware; the
   per-turn latency is measured and reported, never hidden.
@@ -79,20 +79,130 @@ class EnergyVAD:
             self.floor = 0.95 * self.floor + 0.05 * max(rms, 40.0)
         return speech
 
+# Silero VAD (MIT, snakers4/silero-vad v5.1.2): 2.3 MB ONNX,
+# download-on-request only, sha256 pinned (verified 2026-12-23).
+SILERO_VAD = {
+    "id": "silero-vad", "license": "MIT", "size": 2327524,
+    "sha256": "2623a2953f6ff3d2c1e61740c6cdb7168133479b267dfef114a4a3cc5bdd788f",
+    "url": "https://github.com/snakers4/silero-vad/raw/v5.1.2/"
+           "src/silero_vad/data/silero_vad.onnx",
+    "filename": "silero-vad.onnx"}
+
+
+def silero_model_path():
+    return os.environ.get("SAGARMATHA_SILERO_VAD") or os.path.join(
+        os.path.expanduser("~/.local/share/sagarmatha-ai/models"),
+        SILERO_VAD["filename"])
+
+
+def download_silero_vad(dest=None):
+    """User-triggered download, sha256 verified. Never automatic."""
+    import hashlib
+    import urllib.request
+    dest = dest or silero_model_path()
+    os.makedirs(os.path.dirname(dest), exist_ok=True)
+    tmp = dest + ".part"
+    urllib.request.urlretrieve(SILERO_VAD["url"], tmp)
+    h = hashlib.sha256(open(tmp, "rb").read()).hexdigest()
+    if h != SILERO_VAD["sha256"]:
+        os.unlink(tmp)
+        raise RuntimeError("silero-vad sha256 mismatch: " + h)
+    os.replace(tmp, dest)
+    return {"model": "silero-vad", "path": dest, "sha256": h}
+
+
+class SileroVAD:
+    """Neural VAD via onnxruntime when model+runtime present.
+
+    512-sample windows at 16 kHz; probability >=0.5 speech
+    (>=0.7 while speaking, echo guard). Any failure -> energy
+    fallback, reported in .backend, never silent fake neural.
+    Session factory injectable for fake-audio tests.
+    """
+
+    def __init__(self, model_path=None, session_factory=None,
+                 threshold=0.5, barge_threshold=0.7):
+        self.threshold = threshold
+        self.barge_threshold = barge_threshold
+        self.fallback = EnergyVAD()
+        self.backend = "energy-fallback"
+        self._session = None
+        self._state = None
+        self._buf = []
+        path = model_path or silero_model_path()
+        try:
+            if session_factory is not None:
+                self._session = session_factory(path)
+            elif os.path.isfile(path):
+                import onnxruntime
+                opts = onnxruntime.SessionOptions()
+                opts.intra_op_num_threads = 1
+                opts.inter_op_num_threads = 1
+                self._session = onnxruntime.InferenceSession(
+                    path, opts, providers=["CPUExecutionProvider"])
+            if self._session is not None:
+                self.backend = "silero"
+                self._reset_state()
+        except Exception:
+            self._session = None
+            self.backend = "energy-fallback"
+
+    def _reset_state(self):
+        try:
+            import numpy as np
+            self._state = np.zeros((2, 1, 128), dtype="float32")
+        except Exception:
+            self._state = [[0.0] * 128, [0.0] * 128]
+
+    def _prob(self, window):
+        import numpy as np
+        x = np.asarray(window, dtype="float32").reshape(1, -1)
+        out, state = self._session.run(
+            None, {"input": x, "state": self._state,
+                   "sr": np.asarray(SAMPLE_RATE, dtype="int64")})
+        self._state = state
+        return float(np.asarray(out).reshape(-1)[0])
+
+    def is_speech(self, frame, speaking=False):
+        if self._session is None:
+            return self.fallback.is_speech(frame, speaking=speaking)
+        n = len(frame) // 2
+        self._buf.extend(s / 32768.0 for s in
+                         struct.unpack("<%dh" % n, frame[:n * 2]))
+        prob = None
+        while len(self._buf) >= 512:
+            window, self._buf = self._buf[:512], self._buf[512:]
+            try:
+                prob = self._prob(window)
+            except Exception:
+                self._session = None
+                self.backend = "energy-fallback"
+                return self.fallback.is_speech(frame, speaking=speaking)
+        if prob is None:  # <32 ms accumulated: energy gate meanwhile
+            return self.fallback.is_speech(frame, speaking=speaking)
+        limit = self.barge_threshold if speaking else self.threshold
+        return prob >= limit
+
+
+def default_vad():
+    """Silero when downloaded, else honest energy fallback."""
+    return SileroVAD()
+
 
 class UtteranceSegmenter:
     """Frames in -> ('speech_start', None) / ('utterance', pcm).
 
     speech_start fires after `start_frames` consecutive speech
     frames (240 ms while speaking, for barge-in; 90 ms otherwise);
-    utterance fires after `end_silence_ms` of quiet following at
-    least `min_speech_ms` of speech. Pre-roll frames are kept so
-    the first syllable is not clipped.
+    utterance fires after adaptive silence: 300 ms after a long
+    utterance, 500 ms after a short one (pauses inside short
+    commands), base `end_silence_ms` between. 300 ms pre-roll
+    keeps the first syllable unclipped.
     """
 
-    def __init__(self, vad=None, end_silence_ms=700,
+    def __init__(self, vad=None, end_silence_ms=400,
                  min_speech_ms=300, max_utterance_ms=30000):
-        self.vad = vad or EnergyVAD()
+        self.vad = vad or default_vad()
         self.end_frames = max(1, end_silence_ms // FRAME_MS)
         self.min_speech_frames = max(1, min_speech_ms // FRAME_MS)
         self.max_frames = max(1, max_utterance_ms // FRAME_MS)
@@ -111,7 +221,7 @@ class UtteranceSegmenter:
         speech = self.vad.is_speech(frame, speaking=speaking)
         need = 8 if speaking else 3  # 240 ms barge-in / 90 ms normal
         if not self.in_speech:
-            self.preroll = (self.preroll + [frame])[-5:]
+            self.preroll = (self.preroll + [frame])[-10:]  # 300 ms
             self.consecutive = self.consecutive + 1 if speech else 0
             if self.consecutive >= need:
                 self.in_speech = True
@@ -126,7 +236,13 @@ class UtteranceSegmenter:
             self.silence = 0
         else:
             self.silence += 1
-        if (self.silence >= self.end_frames
+        # Adaptive endpoint: long speech ends fast (300 ms),
+        # short commands get 500 ms for mid-phrase pauses.
+        spoken_ms = self.speech_frames * FRAME_MS
+        need_silence = (300 if spoken_ms >= 2000 else
+                        500 if spoken_ms < 800 else
+                        self.end_frames * FRAME_MS) // FRAME_MS
+        if (self.silence >= max(1, need_silence)
                 or len(self.buffer) >= self.max_frames):
             if self.speech_frames >= self.min_speech_frames:
                 events.append(("utterance", b"".join(self.buffer)))
@@ -156,14 +272,40 @@ def split_sentences(text):
 
 
 class SentenceStreamer:
-    """Feed answer tokens/chunks; get complete sentences out early."""
+    """Feed chunks; first clause out early, then sentences.
+
+    First chunk: at a comma after 4-8 words (or 8 words with no
+    comma) so TTS starts while the model still writes; later
+    chunks are full sentences. Cuts time-to-first-audio.
+    """
 
     def __init__(self):
         self.buffer = ""
+        self._first_done = False
+
+    def _first_clause(self):
+        words = self.buffer.split()
+        if len(words) < 4:
+            return None
+        m = re.search(r"[,;،]\s", self.buffer)
+        if m and 4 <= len(self.buffer[:m.start()].split()) <= 8:
+            cut = m.start() + 1
+        elif len(words) >= 9:  # 8 words ready, 9th started
+            cut = len(" ".join(words[:8]))
+        else:
+            return None
+        clause = self.buffer[:cut].strip()
+        self.buffer = self.buffer[cut:].lstrip()
+        self._first_done = True
+        return clause
 
     def feed(self, chunk):
         self.buffer += chunk
         out = []
+        if not self._first_done:
+            clause = self._first_clause()
+            if clause:
+                out.append(clause)
         while True:
             m = re.search(r"[।.!?…]\s|\n", self.buffer)
             if not m:
@@ -172,6 +314,7 @@ class SentenceStreamer:
             self.buffer = self.buffer[m.end():]
             if sentence:
                 out.append(sentence)
+                self._first_done = True
         if len(self.buffer) > MAX_CHUNK_CHARS:
             cut = self.buffer.rfind(" ", 0, MAX_CHUNK_CHARS)
             if cut > 40:
@@ -291,8 +434,10 @@ class DuplexSession:
         transcript/answer_sentence/speaking/done/error/latency
     """
 
+    ACK_TEXT = "एकछिन है…"
+
     def __init__(self, frame_source, transcribe, answer, speak,
-                 player, on_event=None, vad=None):
+                 player, on_event=None, vad=None, ack=True):
         self.source = frame_source
         self.transcribe = transcribe
         self.answer = answer
@@ -306,6 +451,8 @@ class DuplexSession:
         self._turn_lock = threading.Lock()
         self._worker = None
         self.latencies = []
+        self.ack = ack
+        self._ack_wav = None  # synthesised once, replayed cached
 
     @property
     def speaking(self):
@@ -398,7 +545,12 @@ class DuplexSession:
                 if sentence is None:
                     return
                 try:
-                    out_wav = self.speak(sentence)
+                    if sentence == self.ACK_TEXT and self._ack_wav:
+                        out_wav = self._ack_wav
+                    else:
+                        out_wav = self.speak(sentence)
+                        if sentence == self.ACK_TEXT:
+                            self._ack_wav = out_wav
                 except Exception as exc:
                     self._emit("error", str(exc))
                     return
@@ -413,6 +565,9 @@ class DuplexSession:
 
         speaker = threading.Thread(target=synth_and_play, daemon=True)
         speaker.start()
+        if self.ack:
+            # Cached ack masks model latency; synth once per session.
+            sentences.put(self.ACK_TEXT)
         try:
             result = self.answer(text)
             chunks = [result] if isinstance(result, str) else result
@@ -455,6 +610,8 @@ def duplex_status():
         "recorder": shutil.which("arecord") or shutil.which("parecord"),
         "player": (shutil.which("paplay") or shutil.which("aplay")
                    or shutil.which("ffplay")),
+        "vad": default_vad().backend,
+        "vad_model": SILERO_VAD["id"] + " (MIT, download-on-request)",
         "note": "Mic opens only on explicit start. Local pipeline: "
                 "expect a few seconds reply latency on low hardware, "
                 "not phone-call instant. Headphones recommended so "

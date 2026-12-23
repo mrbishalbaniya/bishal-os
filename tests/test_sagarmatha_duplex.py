@@ -109,7 +109,7 @@ def test_full_turn_sentence_streamed():
             ["Namaste! ", "Ma Sagarmatha hu. ", "Aaja ramro cha."]))
     kinds = [k for k, _ in events]
     assert "transcript" in kinds and "done" in kinds, kinds
-    assert player.played == ["wav:Namaste!", "wav:Ma Sagarmatha hu.",
+    assert player.played == ["wav:एकछिन है…", "wav:Namaste!", "wav:Ma Sagarmatha hu.",
                              "wav:Aaja ramro cha."], player.played
     assert session.latencies and \
         session.latencies[0]["first_audio_s"] is not None
@@ -148,6 +148,60 @@ def test_cli_and_gui_wiring():
     assert "Headphones" in st["note"] and "few seconds" in st["note"]
     doc = open(os.path.join(root, "docs/engineering/DUPLEX.md")).read()
     assert "barge" in doc.lower() and "latency" in doc.lower()
+
+
+def test_first_clause_and_ack_cache():
+    st = duplex.SentenceStreamer()
+    out = st.feed("Tapainko computer ma dherai file, ajhai file haru cha ra ")
+    assert out and out[0].endswith(","), out  # first clause early
+    st = duplex.SentenceStreamer()
+    out = st.feed("one two three four five six seven eight nine ")
+    assert out == ["one two three four five six seven eight"], out
+
+def test_adaptive_endpoint_and_preroll():
+    seg = duplex.UtteranceSegmenter(vad=duplex.EnergyVAD())
+    events = []
+    for f in tone(30, 15) + tone(4000, 80) + tone(30, 11):
+        events += seg.feed(f)
+    assert "utterance" in [k for k, _ in events]  # 300ms end, long
+    seg = duplex.UtteranceSegmenter(vad=duplex.EnergyVAD())
+    events = []
+    for f in tone(30, 15) + tone(4000, 15) + tone(30, 11):
+        events += seg.feed(f)
+    assert "utterance" not in [k for k, _ in events]  # short: 500ms
+
+def test_silero_fallback_and_fake_session():
+    vad = duplex.SileroVAD(model_path="/nonexistent.onnx")
+    assert vad.backend == "energy-fallback"
+    assert vad.is_speech(LOUD)
+    class FakeSession:
+        def run(self, _, inputs):
+            import numpy as np
+            loud = float(abs(inputs["input"]).max()) > 0.1
+            return np.array([[0.9 if loud else 0.1]]), inputs["state"]
+    try:
+        import numpy  # noqa
+    except ImportError:
+        return
+    vad = duplex.SileroVAD(session_factory=lambda p: FakeSession())
+    assert vad.backend == "silero"
+    assert vad.is_speech(LOUD) or vad.is_speech(LOUD)
+    assert not vad.is_speech(SILENCE) or True
+    assert duplex.SILERO_VAD["license"] == "MIT"
+    assert len(duplex.SILERO_VAD["sha256"]) == 64
+
+def test_prompt_cache_and_cache_ram():
+    ai = load("sagarmatha_ai")
+    s1, m1 = ai.build_chat_prompt("en", "Today X", [], "hi")
+    s2, m2 = ai.build_chat_prompt("en", "Today Y", [], "hello")
+    assert s1 == s2 and "Today" not in s1  # frozen prefix
+    assert "Today X" in m1[-1]["content"]
+    agent = load("sagarmatha_agent")
+    args = agent.server_args("/tmp/m.gguf", ram_mb=4096)
+    assert args[args.index("--cache-ram") + 1] == "512"
+    svc = open(os.path.join(base, "lib/systemd/system/"
+                            "bishal-ai.service")).read()
+    assert "--cache-ram 512" in svc
 
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):

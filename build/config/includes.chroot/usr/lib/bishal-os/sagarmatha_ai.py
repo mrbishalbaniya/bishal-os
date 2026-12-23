@@ -804,6 +804,26 @@ def _phase1():
     return None
 
 
+def build_chat_prompt(lang, dynamic_context, history, text):
+    """Prompt-cache discipline: frozen system prefix first.
+
+    System = SYSTEM_PROMPT + NEPAL_FACTS only (byte-identical
+    every turn, so llama.cpp prompt cache hits). Dynamic bits
+    (date, profile, RAG, knowledge) go last, appended to the
+    user turn, never into the cached prefix.
+    Returns (system, messages)."""
+    system = SYSTEM_PROMPT[lang] + "\n" + NEPAL_FACTS
+    messages = [{"role": m.get("role", "user"),
+                 "content": m.get("text", "")[:2000]}
+                for m in (history or [])[-10:]
+                if m.get("role") in ("user", "assistant")]
+    user = text
+    if dynamic_context:
+        user = text + "\n\n[Context]\n" + dynamic_context
+    messages.append({"role": "user", "content": user})
+    return system, messages
+
+
 def chat(text, remember=False, history=None, model=None):
     """Intent -> safe tool; otherwise local LLM with knowledge context.
     Raises ToolError honestly when the engine is not running."""
@@ -838,16 +858,15 @@ def chat(text, remember=False, history=None, model=None):
         raise ToolError("Phase 1 engine module not found")
     context = knowledge_search(text)
     today = t_date_today({})
-    system = (SYSTEM_PROMPT[lang] + "\n" + NEPAL_FACTS + "\n"
-              f"Today is {today['ad_long']} ({today['ad']}), "
-              f"Bikram Sambat {today.get('bs_long_ne', '?')} "
-              f"({today.get('bs', '?')} BS). "
-              "Use this date; never guess another.\n")
+    dynamic = (f"Today is {today['ad_long']} ({today['ad']}), "
+               f"Bikram Sambat {today.get('bs_long_ne', '?')} "
+               f"({today.get('bs', '?')} BS). "
+               "Use this date; never guess another.\n")
     try:  # Plus: memory profile + local RAG citations (offline)
         import sagarmatha_ai_plus as plus
-        system += plus.profile_context()
+        dynamic += plus.profile_context()
         rag_ctx, _hits = plus.rag_context(text)
-        system += rag_ctx
+        dynamic += rag_ctx
     except Exception:
         pass
     if lang == "ne":
@@ -856,15 +875,11 @@ def chat(text, remember=False, history=None, model=None):
         # (2026-12-22 test). Cap keeps prompt eval fast on CPU.
         pack = nepali_knowledge()
         if pack:
-            system += "Nepali knowledge pack:\n" + pack[:1500] + "\n"
+            dynamic += "Nepali knowledge pack:\n" + pack[:1500] + "\n"
     if context:
-        system += "Local knowledge (cite source):\n" + "\n".join(
+        dynamic += "Local knowledge (cite source):\n" + "\n".join(
             f"- {c['source']}: {c['snippet']}" for c in context) + "\n"
-    messages = [{"role": m.get("role", "user"),
-                 "content": m.get("text", "")[:2000]}
-                for m in (history or [])[-10:]
-                if m.get("role") in ("user", "assistant")]
-    messages.append({"role": "user", "content": text})
+    system, messages = build_chat_prompt(lang, dynamic, history, text)
     try:
         if hasattr(ai, "ask_chat"):
             answer = ai.ask_chat(system, messages)
