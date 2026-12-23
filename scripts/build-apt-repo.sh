@@ -24,7 +24,9 @@ for pkg in $PKGS; do
         "$ROOT/docs/apt/bishal-os.asc"
   fi
   find "$STAGE/$pkg" -exec touch -h -d "@$SOURCE_DATE_EPOCH" {} +
-  chmod -R a+rX "$STAGE/$pkg"
+  # Normalize modes fully: a+rX kept group-write under maintainer umask 007
+  # (664/775) vs CI umask 022 (644/755), so tar bytes/hashes differed.
+  chmod -R u=rwX,go=rX "$STAGE/$pkg"
   ver=$(sed -n 's/^Version: //p' "$STAGE/$pkg/DEBIAN/control")
   dpkg-deb --root-owner-group --build "$STAGE/$pkg" \
       "$OUT/pool/main/${pkg}_${ver}_all.deb" >/dev/null

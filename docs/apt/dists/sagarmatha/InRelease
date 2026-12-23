@@ -4,36 +4,36 @@ Hash: SHA512
 Architectures: amd64
 Codename: sagarmatha
 Components: main
-Date: Wed, 23 Dec 2026 09:05:40 +0000
+Date: Wed, 23 Dec 2026 09:09:56 +0000
 Description: Bishal OS updates
 Label: Bishal OS
 Origin: Bishal OS
 Suite: sagarmatha
 MD5Sum:
- df7440088b591728780ef63beb2e3375              181 Release
- 58c35fc1676d9afcfb0d5609fe8bb44e             4658 main/binary-amd64/Packages
+ 89836b8f892f87b10c812adc6ae2ba84              181 Release
+ 5404ea2f38daab3dda8b33f62f53c10f             4658 main/binary-amd64/Packages
 SHA1:
- 430ef8b249b02e6f26ded64fb16c70aa72178881              181 Release
- fba48e0e10320536fb78ea6e33a58de36399b092             4658 main/binary-amd64/Packages
+ 8090654e79d72abd20840ef0ef278d58d49aaebb              181 Release
+ f05516ec574028c720bea5758f356e89c17b48db             4658 main/binary-amd64/Packages
 SHA256:
- acc17d6bde10a5dbb19c00d21f6cc0f8e17fbdad69fe541bb62a9719750ec215              181 Release
- e56b213df0668c9a95cbaea0577a6d59ba22ef0949c843372a7fcf5038033981             4658 main/binary-amd64/Packages
+ d964a6e736fbd1ffa4982f67a79b06a6cdce43657478e527b03ea2e5799afb85              181 Release
+ 39d671aa6b0d889064f79488a98c9cd507c868a6c86947ee7852fc31db2eb1f5             4658 main/binary-amd64/Packages
 SHA512:
- 8c0b7457dbb813334b9979d93ced806aadda620bfe657533a0bd9e0c9412ada3b030caf4ec1a7ee1791eb1dd0bbafcf58265dc687e9cf26bdca50380bfaed3e3              181 Release
- 3f4ee346fa3f453e40fc3de21a51265025ad168ecabe606f435fdf8b893fe579454f4b8bd0b7e99d87bdc1fee43a298f90f6d0d56e7f162e7a2d989bd2d22cfc             4658 main/binary-amd64/Packages
+ d4a8720db10c5eb1e2651d5a1f1f18a0e0d84ff3228b99b49e9373ca4229f7fb500f9502c2d7a8fe70783844ba2a84b026504cf51836d56208af2fd969a4b28b              181 Release
+ 9609b2005999ab32262007409bd9a806f2dc560e7391e07f4edff217ecd2e29ac6a130b57ed7bd4a116c044b0b39c59d655ef70fca4bcc2c6d53d7b3de182d43             4658 main/binary-amd64/Packages
 -----BEGIN PGP SIGNATURE-----
 
-iQIzBAEBCgAdFiEEIMjacJ+YdtIWC2JZjKWb8ZN2jBkFAmsrjuQACgkQjKWb8ZN2
-jBkowhAAjNX2bo0fqVvWw2sbeEWCy7ISdDuqqP2InkGc2O80rSv2L8mF+1wcUJvJ
-1k7ocFQy1uLWR/w+TSkvFT1wRn8S5zqgtUDYGm4niZJOchWP4GIEKzjh8Op/u7Tw
-0Hmu9LRLUoaakDMaEbQu21RNalJ7OUGH47Dbh9Lx4ugBy9YQOl1NEyg9Y92TH3qA
-yqq/kr/sMA9wOzQ6spbh8uEQwmM/BfNbLwLnXtaQoX2C5WiygC295FdmLS/cbRP/
-SfP3aQzDJEb2tty9zo7d7u/U05xi6wPgY7AbPQEonjMsohx2AMIO6fl+qkdUtTZg
-9g6fUB12TlPvKlb1yYR0GxJTQ/uNWubvTg4xy5WruovylPchZJ/ElrHemerWRsEy
-cPrQ9QhxNKibO2FF+wT+PSA988YRidgDApsR5Z0ifOyzSZYieYnfKCZPpTfmvrgv
-xcHvTWtsH+UMt/yjC8lLH0IpeK+kz0kb5UtlOWUo4QWpldwps0ptdfjDHTa6lvVe
-wmYnm+OldcE5B3UnpSfTv93ubjZh/21WvBv8LyCNQ95W2EZvIAfTLhYUTOCF577Y
-hrej2B075Y0YeVlcddJUL5BXGs7TSvTBmYV0NFZeKJZ1f9xfmWKkNbrsQt3Sf5VF
-Alcb+8yde9SqmPCxceSiPD+2YWVyDEM867cF5zn73ZqNAZ1jXPI=
-=M2AH
+iQIzBAEBCgAdFiEEIMjacJ+YdtIWC2JZjKWb8ZN2jBkFAmsrj+QACgkQjKWb8ZN2
+jBk3XA/+NiuSGHTkyuAB4pLgephl5GhI7ckhf/ViPTjZGUJzz3EOgmGeQAVbAscX
+zMiMVe9E7BJEmidBAyE3ZmikztXzNDFVdMyDNG6isFdAG6vownJipj4Lb1FCc3dM
+WW8HG4Dgab6gP1C68iwTXTePprucMKQvIBoz3Uo3UFj2vRJt7m/l72g69KnKiR04
+LD2LxRTdOrDPNu0q9qSClnMm5yEYY0SqVUTs3612CV8hrFCspNWY2CsKVR5jtIPV
+aiGpquGpu4l/uFAVBVU+jgDBJ2U86Q2/yW5eb5piqyR90u2aZev3M4eWw2ISTMNj
+kw1EdcVvaLiWIcYknpOfj9nYDRi8Ed1HLAglLyUdzIqS0G/4Vp8bn1nrH/wBJPh8
+ATZ0luHdoia5GGBhMQmuRmwEsXSWAYCYM6A0iTEDwHtQX14X4bkqtEBGAazqVYhH
+0vDW1gEUfowVe9GMMIacNTR1wg+6SwtuI3i2xOB+09Q79l0AQCyRwOFbyGkkp7oA
+wN0a0u1d/MtWPrJUNknKAQtjobKQP/OxEH5QuDcjm9cw0BADiZC+b5JFtQxJQkVL
+YZPKdqacs8MR5YkjgCIQUs1i2UU8D5YEuJvIVIHYRB6O4+TzsmjLD2DxzEGlV9AC
+8Iymh6SG1QUH9f2xh3N5coHhi1uam9EH1q8pXiVmL18blvL+dhk=
+=LC4l
 -----END PGP SIGNATURE-----
