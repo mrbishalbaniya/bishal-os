@@ -31,7 +31,9 @@ for pkg in $PKGS; do
 done
 cd "$OUT"
 apt-ftparchive packages pool/main > dists/sagarmatha/main/binary-amd64/Packages
-gzip -9 -n -kf dists/sagarmatha/main/binary-amd64/Packages
+# No Packages.gz: index stays text-only so maintainer can push signed
+# indexes via text connector; apt fetches uncompressed Packages fine.
+rm -f dists/sagarmatha/main/binary-amd64/Packages.gz
 apt-ftparchive \
   -o APT::FTPArchive::Release::Origin="Bishal OS" \
   -o APT::FTPArchive::Release::Label="Bishal OS" \

@@ -1,20 +1,20 @@
 Architectures: amd64
 Codename: sagarmatha
 Components: main
-Date: Wed, 23 Dec 2026 09:03:15 +0000
+Date: Wed, 23 Dec 2026 09:05:40 +0000
 Description: Bishal OS updates
 Label: Bishal OS
 Origin: Bishal OS
 Suite: sagarmatha
 MD5Sum:
- 437db30fc7e88837a76306f776b740ee              181 Release
- 1202643a0f65dd969d76e66d68bbad5d             4569 main/binary-amd64/Packages
+ df7440088b591728780ef63beb2e3375              181 Release
+ 58c35fc1676d9afcfb0d5609fe8bb44e             4658 main/binary-amd64/Packages
 SHA1:
- 4885097653092027fd2d0ff0858bf00613206b3f              181 Release
- b5ab22502592681ab402f10aae0dfd767d8bcd23             4569 main/binary-amd64/Packages
+ 430ef8b249b02e6f26ded64fb16c70aa72178881              181 Release
+ fba48e0e10320536fb78ea6e33a58de36399b092             4658 main/binary-amd64/Packages
 SHA256:
- 07aa1538b492ab321e820f3d325f03b4d9704424c76b259a9aaf7d2f8c090c36              181 Release
- 3b598ad2057086a18ef6aba3ca254a2c15f134e4d7c17b86a92b2915af42ef8f             4569 main/binary-amd64/Packages
+ acc17d6bde10a5dbb19c00d21f6cc0f8e17fbdad69fe541bb62a9719750ec215              181 Release
+ e56b213df0668c9a95cbaea0577a6d59ba22ef0949c843372a7fcf5038033981             4658 main/binary-amd64/Packages
 SHA512:
- 519b77b824e70cd62f872fbc949ee05293cf46383e7c57a75031ed1c020a4bdcd12e2dd1d4e914da375ac3226cafe6882ff3c20aa6d9c73f51e0db5a0817d441              181 Release
- 61c48d219f13fcb6da076241ad5fa9d6e363c8a0f4856275a678e4d0663b704b3d7bd5c81c1e2cdc5a2ef8247568c9863361db2bb90d6bc8f3a6558c75b3782b             4569 main/binary-amd64/Packages
+ 8c0b7457dbb813334b9979d93ced806aadda620bfe657533a0bd9e0c9412ada3b030caf4ec1a7ee1791eb1dd0bbafcf58265dc687e9cf26bdca50380bfaed3e3              181 Release
+ 3f4ee346fa3f453e40fc3de21a51265025ad168ecabe606f435fdf8b893fe579454f4b8bd0b7e99d87bdc1fee43a298f90f6d0d56e7f162e7a2d989bd2d22cfc             4658 main/binary-amd64/Packages
