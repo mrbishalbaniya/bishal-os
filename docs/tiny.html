@@ -27,7 +27,7 @@ h1{font-size:clamp(26px,5vw,44px);font-weight:900;color:#f4f6ff;text-align:cente
 <div id="screen-wrap"><div id="screen"><div></div><canvas></canvas></div></div>
 <div class="bar">
   <button class="btn" id="boot-btn">Boot Tiny OS</button>
-  <button class="btn" id="asm-btn">Assembly Tiny · 11.0 KB</button>
+  <button class="btn" id="asm-btn">Assembly Tiny · 13.0 KB</button>
   <button class="btn ghost" id="reset-btn" disabled>Reset</button>
   <button class="btn ghost" id="fs-btn" disabled>Fullscreen</button>
   <a class="btn ghost" href="index.html">Home</a>
@@ -93,7 +93,7 @@ function bootAsm(){
     });
   }catch(e){
     statusEl.textContent='Failed to start: '+e.message;
-    btn.disabled=false;btn.textContent='Assembly Tiny · 11.0 KB';
+    btn.disabled=false;btn.textContent='Assembly Tiny · 13.0 KB';
   }
 }
 document.getElementById('asm-btn').addEventListener('click',bootAsm);
