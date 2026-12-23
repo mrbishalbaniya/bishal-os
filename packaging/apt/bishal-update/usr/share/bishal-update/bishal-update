@@ -1,0 +1,13 @@
+#!/bin/sh
+# Bishal Update — one-click system update
+set -e
+echo "Bishal OS Update check gardai..."
+sudo apt-get update
+UPDATES=$(apt list --upgradable 2>/dev/null | grep -c upgradable || true)
+echo "Update available: $UPDATES package"
+if [ "$UPDATES" -gt 0 ]; then
+  sudo apt-get upgrade -y
+  echo "Update sakiyo. Restart garnu parna sakcha."
+else
+  echo "System up to date cha."
+fi

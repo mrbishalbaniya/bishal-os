@@ -1,0 +1,36 @@
+name: Publish Bishal OS apt repository
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build real packages deterministically, verify against signed index
+        run: |
+          sudo apt-get update && sudo apt-get install -y dpkg-dev apt-utils gnupg
+          APT_OUT=/tmp/apt-build sh scripts/build-apt-repo.sh
+          # Fail closed: built .debs must match hashes in committed signed
+          # Packages. Indexes are signed offline by maintainer (private key
+          # never in CI/repo); CI publishes pool/ only, never indexes.
+          python3 - <<'PY'
+          import hashlib, pathlib, re, sys
+          pkgs = pathlib.Path('docs/apt/dists/sagarmatha/main/binary-amd64/Packages').read_text()
+          want = dict(re.findall(r'Filename: pool/main/(\S+)\nSize: \d+\nMD5sum: \S+\nSHA1: \S+\nSHA256: (\S+)', pkgs))
+          bad = []
+          for name, sha in want.items():
+              f = pathlib.Path('/tmp/apt-build/pool/main') / name
+              if not f.exists() or hashlib.sha256(f.read_bytes()).hexdigest() != sha:
+                  bad.append(name)
+          if bad:
+              sys.exit(f'hash mismatch vs signed Packages: {bad} — maintainer must re-sign indexes first (scripts/build-apt-repo.sh --sign)')
+          print(f'{len(want)} packages match signed index')
+          PY
+          mkdir -p docs/apt/pool/main
+          cp /tmp/apt-build/pool/main/*.deb docs/apt/pool/main/
+      - name: Publish pool only
+        run: |
+          git config user.name "Bishal OS CI" && git config user.email "ci@bishal-os.local"
+          git add -f docs/apt/pool && git commit -m "Publish apt repository packages (hash-verified vs signed index)" && git push

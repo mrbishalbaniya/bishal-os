@@ -1,0 +1,7 @@
+Package: sagarmatha-ai
+Version: 1.0
+Section: admin
+Priority: optional
+Architecture: all
+Maintainer: Bishal Baniya
+Description: Bishal OS sagarmatha-ai

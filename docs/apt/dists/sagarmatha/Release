@@ -1,22 +1,20 @@
 Architectures: amd64
 Codename: sagarmatha
 Components: main
-Date: Tue, 22 Dec 2026 15:59:37 +0000
+Date: Wed, 23 Dec 2026 09:03:15 +0000
+Description: Bishal OS updates
+Label: Bishal OS
 Origin: Bishal OS
 Suite: sagarmatha
 MD5Sum:
- 0e255648134b619212894846da7694e8              133 Release
- e204ff08c9ce0ed56e12eec4496ca08c             4075 main/binary-amd64/Packages
- e7445c11060a1d9ae3331be8f1055cf0             1722 main/binary-amd64/Packages.gz
+ 437db30fc7e88837a76306f776b740ee              181 Release
+ 1202643a0f65dd969d76e66d68bbad5d             4569 main/binary-amd64/Packages
 SHA1:
- da6a57251d7d98e479a6995807f0741cc37aa9ec              133 Release
- c5fa3ff7323860adb06b28339a3c62f67d5a84e7             4075 main/binary-amd64/Packages
- 0d6a20b27ff4980a4124023f9e005c1120417c1a             1722 main/binary-amd64/Packages.gz
+ 4885097653092027fd2d0ff0858bf00613206b3f              181 Release
+ b5ab22502592681ab402f10aae0dfd767d8bcd23             4569 main/binary-amd64/Packages
 SHA256:
- 689e00b71f16d94101495da773fea8b316327c533c9fd5f19aa0a19696de994a              133 Release
- f8971d2c153d6fa4c7f1bb4387566ff3d43d9697796ad395f61e115ef7f03aec             4075 main/binary-amd64/Packages
- be27412dcd7c0b5b0ead81d409839994c1f711f166fde28447f62addb7c463c0             1722 main/binary-amd64/Packages.gz
+ 07aa1538b492ab321e820f3d325f03b4d9704424c76b259a9aaf7d2f8c090c36              181 Release
+ 3b598ad2057086a18ef6aba3ca254a2c15f134e4d7c17b86a92b2915af42ef8f             4569 main/binary-amd64/Packages
 SHA512:
- 26d040e30f2b39baf508696f776498e2d1d94136c5ca6aa688ec001ebb34e3a9b6b08fe706f138d6a3f23b5f7fc936f78b3713f3800edc4e0516f0eccc288ad4              133 Release
- 18d8644711a6a13fe974602bbc8e0d99277fab8b95aea4a1b9f68facce4a27615094193c8b48ec0337d9e4c04ce0b1f4e61ab47a1a27fe9d955e66dcd05c2aa3             4075 main/binary-amd64/Packages
- 6d27129401e0486d32e613a793bd922c70162ed0ae30d4b1a43dc1dbf3f5b7fb668f9a79e880fc1157e22e851ac9b9b452d9a1eb4be8b4c6faa3bde69548ca8a             1722 main/binary-amd64/Packages.gz
+ 519b77b824e70cd62f872fbc949ee05293cf46383e7c57a75031ed1c020a4bdcd12e2dd1d4e914da375ac3226cafe6882ff3c20aa6d9c73f51e0db5a0817d441              181 Release
+ 61c48d219f13fcb6da076241ad5fa9d6e363c8a0f4856275a678e4d0663b704b3d7bd5c81c1e2cdc5a2ef8247568c9863361db2bb90d6bc8f3a6558c75b3782b             4569 main/binary-amd64/Packages
