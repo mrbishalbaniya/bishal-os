@@ -25,6 +25,10 @@ try:
     import sagarmatha_agent as agent
 except Exception:  # agent optional, chat still works
     agent = None
+try:
+    import sagarmatha_duplex as duplex
+except Exception:  # duplex optional, chat still works
+    duplex = None
 
 
 # ---------------------------------------------------------- pure helpers
@@ -225,6 +229,7 @@ PLUS_BUTTONS = ("Files", "Index", "Web", "Artifacts", "Prompts",
 FEATURES = ("Agent tools", "Files (RAG)", "Web search", "Artifacts",
             "Prompts", "Profile", "Models", "Diagnose", "Memory",
             "Voice: Main / Clone / Sush", "Listen (Nepali ears)",
+            "Duplex voice (barge-in)",
             "Watch (Sagarmatha Eyes + OCR)", "Nepali + BS date")
 SETTINGS_DEFAULTS = {"voice": "main", "model_tier": "auto",
                      "theme": "dark", "language": "en",
@@ -578,7 +583,8 @@ def build_window(Gtk, GLib):
 
     state = {"chat_id": None, "busy": False, "cancel": False,
              "last_answer": "", "last_prompt": "", "attachment": None,
-             "mode": "wide", "web": False, "settings": load_settings()}
+             "mode": "wide", "web": False, "settings": load_settings(),
+             "duplex": None}
 
     # --- sidebar (Adwaita-style: flat list, footer actions)
     side = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
@@ -999,6 +1005,57 @@ def build_window(Gtk, GLib):
         threading.Thread(target=job, daemon=True).start()
 
 
+    def on_duplex(item):
+        # Opt-in only: mic opens when toggled on, closes when off.
+        # Barge-in: speaking over the reply stops playback at once.
+        if not item.get_active():
+            if state["duplex"] is not None:
+                state["duplex"].stop()
+                state["duplex"] = None
+                append("assistant", "Duplex voice off. Mic closed.")
+            return
+        if duplex is None:
+            append("error", "Duplex module unavailable.")
+            item.set_active(False)
+            return
+        append("assistant", "Duplex voice on — bolnus, bich ma katna "
+                            "ni milcha. Headphones recommended; "
+                            "jawaf auna kehi second lagna sakcha.")
+        def on_event(kind, payload):
+            if kind == "transcript":
+                GLib.idle_add(lambda: (append("user", payload),
+                                       False)[-1])
+            elif kind == "answer":
+                GLib.idle_add(lambda: (append("assistant", payload),
+                                       False)[-1])
+            elif kind == "barge_in":
+                GLib.idle_add(lambda: (append(
+                    "assistant", "(stopped — tapai boldai)"), False)[-1])
+            elif kind == "error":
+                GLib.idle_add(lambda: (append(
+                    "error", format_error(payload)), False)[-1])
+        def job():
+            session = duplex.DuplexSession(
+                duplex.MicFrameSource(),
+                lambda wav: ai.transcribe(wav)["text"],
+                lambda text: (agent.run_agent(
+                    text, confirm=lambda t, a: False)["answer"]
+                    if agent is not None else
+                    ai.chat(text).get("answer", "")),
+                lambda text: ai.speak(
+                    text, voice=voice_combo.get_active_id())["wav"],
+                duplex.SubprocessPlayer(), on_event=on_event)
+            state["duplex"] = session
+            try:
+                ai.audit({"event": "duplex_start", "via": "gui"})
+                session.run()
+            except Exception as exc:
+                GLib.idle_add(lambda: (append(
+                    "error", format_error(exc)), False)[-1])
+            finally:
+                ai.audit({"event": "duplex_stop", "via": "gui"})
+        threading.Thread(target=job, daemon=True).start()
+
     def on_watch(_w=None):
         # Opt-in only: reads the one image the user picks here.
         dlg = Gtk.FileChooserDialog(title="Watch image",
@@ -1289,6 +1346,8 @@ def build_window(Gtk, GLib):
     remember_check = _check_item(plus_menu, "Remember")
     web_btn = _check_item(plus_menu, "Web search")
     web_btn.connect("toggled", on_web)  # off by default (privacy)
+    duplex_check = _check_item(plus_menu, "Duplex voice")
+    duplex_check.connect("toggled", on_duplex)  # off by default
     plus_menu.append(Gtk.SeparatorMenuItem())
     for label, handler, icon_key in [
             ("Watch image", on_watch, "watch"),

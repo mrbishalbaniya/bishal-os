@@ -14,6 +14,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__),
 import sagarmatha_ai as ai
 import sagarmatha_ai_plus as plus
 import sagarmatha_agent as agent
+import sagarmatha_duplex as duplex
 
 
 def parse_kv(items):
@@ -239,6 +240,36 @@ def main(a):
         print(json.dumps(ai.wizard_download(
             rest[0], accept_licence="--accept-licence" in rest),
             ensure_ascii=False))
+    elif cmd == "duplex":
+        if rest[:1] == ["status"]:
+            print(json.dumps(duplex.duplex_status(), indent=2,
+                             ensure_ascii=False))
+        else:
+            voice = None
+            if rest[:1] == ["--voice"] and len(rest) > 1:
+                voice = rest[1]
+            def on_event(kind, payload):
+                if kind == "listening":
+                    print("[listening — bolnus, Ctrl+C to stop]",
+                          file=sys.stderr)
+                elif kind == "barge_in":
+                    print("[barge-in: playback stopped]",
+                          file=sys.stderr)
+                elif kind == "transcript":
+                    print("You:", payload)
+                elif kind == "speaking":
+                    print("Sagarmatha:", payload)
+                elif kind == "latency":
+                    print("[latency transcribe=%ss first-audio=%ss "
+                          "turn=%ss]" % (payload["transcribe_s"],
+                                         payload["first_audio_s"],
+                                         payload["turn_s"]),
+                          file=sys.stderr)
+                elif kind == "error":
+                    print("Sagarmatha AI:", payload, file=sys.stderr)
+            print("Duplex voice: mic open, barge-in on. "
+                  "Headphones recommended.", file=sys.stderr)
+            duplex.run_duplex(voice=voice, on_event=on_event)
     elif cmd == "nepali" and rest:
         text = " ".join(rest)
         print(ai.detect_lang(text), ai.roman_to_devanagari(text))
@@ -251,7 +282,8 @@ def main(a):
               "vision <img> [question]|status|download [id] | "
               "run --yes <python> | artifact ... | "
               "prompt ... | profile ... | plugin ... | plus | models | "
-              "download <id> --accept-licence | nepali <text>")
+              "download <id> --accept-licence | nepali <text> | "
+              "duplex [--voice main|clone|sush] | duplex status")
         return 1 if cmd not in ("-h", "--help") else 0
     return 0
 
