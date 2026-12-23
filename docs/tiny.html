@@ -27,20 +27,23 @@ h1{font-size:clamp(26px,5vw,44px);font-weight:900;color:#f4f6ff;text-align:cente
 <div id="screen-wrap"><div id="screen"><div></div><canvas></canvas></div></div>
 <div class="bar">
   <button class="btn" id="boot-btn">Boot Tiny OS</button>
+  <button class="btn" id="asm-btn">Assembly Tiny · 10.5 KB</button>
   <button class="btn ghost" id="reset-btn" disabled>Reset</button>
   <button class="btn ghost" id="fs-btn" disabled>Fullscreen</button>
   <a class="btn ghost" href="index.html">Home</a>
 </div>
+<p class="hint">Emulator: <a href="https://copy.sh/v86/" style="color:#7dd3fc">v86</a> (BSD-2-Clause) by copy.</p>
 <p id="status">Press Boot — the real kernel starts in a few seconds.</p>
 <script src="https://cdn.jsdelivr.net/npm/v86@0.5.494/build/libv86.js"></script>
 <script src="tiny-data.js"></script>
+<script src="tiny-asm-data.js"></script>
 <script>
 function b64buf(s){var bin=atob(s),buf=new ArrayBuffer(bin.length),v=new Uint8Array(buf);for(var i=0;i<bin.length;i++)v[i]=bin.charCodeAt(i);return buf;}
 var emulator=null;
 var statusEl=document.getElementById('status');
 
 function boot(){
-  var btn=document.getElementById('boot-btn');btn.disabled=true;btn.textContent='Booting…';
+  var btn=document.getElementById('boot-btn');btn.disabled=true;document.getElementById('asm-btn').disabled=true;btn.textContent='Booting…';
   statusEl.textContent='Starting v86 emulator, loading kernel…';
   try{
     emulator=new V86({
@@ -66,6 +69,34 @@ function boot(){
     btn.disabled=false;btn.textContent='Boot Tiny OS';
   }
 }
+function bootAsm(){
+  var btn=document.getElementById('asm-btn');btn.disabled=true;document.getElementById('boot-btn').disabled=true;btn.textContent='Booting…';
+  statusEl.textContent='Starting Assembly Tiny…';
+  try{
+    var img=new Uint8Array(1474560);img.set(new Uint8Array(b64buf(window.TINY_ASM_B64)));
+    emulator=new V86({
+      wasm_path:"https://cdn.jsdelivr.net/npm/v86@0.5.494/build/v86.wasm",
+      memory_size:32*1024*1024,
+      vga_memory_size:8*1024*1024,
+      screen_container:document.getElementById('screen'),
+      bios:{buffer:b64buf(window.TINY_BIOS_B64)},
+      vga_bios:{buffer:b64buf(window.TINY_VGA_BIOS_B64)},
+      fda:{buffer:img.buffer},
+      boot_order:0x1,
+      autostart:true
+    });
+    emulator.add_listener("emulator-ready",function(){
+      statusEl.textContent='Assembly Tiny running — click screen for mouse/keyboard.';
+      document.getElementById('reset-btn').disabled=false;
+      document.getElementById('fs-btn').disabled=false;
+      btn.textContent='Running';
+    });
+  }catch(e){
+    statusEl.textContent='Failed to start: '+e.message;
+    btn.disabled=false;btn.textContent='Assembly Tiny · 10.5 KB';
+  }
+}
+document.getElementById('asm-btn').addEventListener('click',bootAsm);
 window.addEventListener('error',function(e){statusEl.textContent='Error: '+(e.message||'failed to load emulator');});
 document.getElementById('boot-btn').addEventListener('click',boot);
 document.getElementById('reset-btn').addEventListener('click',function(){if(emulator){emulator.restart();statusEl.textContent='Reset — Tiny rebooting.';}});
