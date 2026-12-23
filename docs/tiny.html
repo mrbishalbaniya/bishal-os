@@ -24,25 +24,21 @@ h1{font-size:clamp(26px,5vw,44px);font-weight:900;color:#f4f6ff;text-align:cente
 </style></head>
 <body>
 <h1>Bishal OS Tiny</h1>
-<p class="sub">Real OS, live in your browser — custom 32-bit Linux kernel + framebuffer GUI desktop, emulated with v86.</p>
-<p class="meta" id="meta">Kernel + initramfs embedded in this page. No install, nothing uploaded.</p>
 <div id="screen-wrap"><div id="screen"><div></div><canvas></canvas></div></div>
 <div class="bar">
   <button class="btn" id="boot-btn">Boot Tiny OS</button>
   <button class="btn ghost" id="reset-btn" disabled>Reset</button>
   <button class="btn ghost" id="fs-btn" disabled>Fullscreen</button>
-  <a class="btn ghost" href="demo.html">Desktop Demo</a>
   <a class="btn ghost" href="index.html">Home</a>
 </div>
 <p id="status">Press Boot — the real kernel starts in a few seconds.</p>
-<p class="hint">Click the screen to use mouse and keyboard inside Tiny. Desktop icons: About, Terminal, Files, Clock. Press Esc inside Tiny to drop to the BusyBox shell (type <b>commands</b> or <b>about</b>). This is the actual Tiny GUI build running on an emulated i686 PC — not a mockup.</p>
 <script src="https://cdn.jsdelivr.net/npm/v86@0.5.494/build/libv86.js"></script>
 <script src="tiny-data.js"></script>
 <script>
 function b64buf(s){var bin=atob(s),buf=new ArrayBuffer(bin.length),v=new Uint8Array(buf);for(var i=0;i<bin.length;i++)v[i]=bin.charCodeAt(i);return buf;}
 var emulator=null;
 var statusEl=document.getElementById('status');
-if(window.TINY_META){document.getElementById('meta').textContent=window.TINY_META;}
+
 function boot(){
   var btn=document.getElementById('boot-btn');btn.disabled=true;btn.textContent='Booting…';
   statusEl.textContent='Starting v86 emulator, loading kernel…';
