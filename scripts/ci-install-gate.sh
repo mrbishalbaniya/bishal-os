@@ -338,6 +338,15 @@ if [ "$fail" -eq 0 ]; then
             shot "$WORK/qmp-c.sock" 06-boot-evidence.png \
                 && verdict BOOT-EVIDENCE "captured (06-boot-evidence.png; userspace budget 15s, see screenshot)" \
                 || verdict BOOT-EVIDENCE "WARN (screenshot failed; evidence service still writes /var/log/bishal-os/)"
+            # Installed-system real update test, non-fatal: signed Bishal
+            # repo apt update + install bishal-update, version before/after
+            # in 07-update-test.png. Sandbox apt proof is NOT ISO proof;
+            # this screenshot is the installed-system receipt.
+            python3 "$QMP_PY" "$WORK/qmp-c.sock" type "echo UPDATE-BEFORE; dpkg-query -W bishal-update 2>/dev/null || echo not-installed; echo $GATE_PASSWORD | sudo -S apt-get update -o Dir::Etc::sourcelist=sources.list.d/bishal-os.list -o Dir::Etc::sourceparts=- -o APT::Get::List-Cleanup=0 2>&1 | tail -5; echo $GATE_PASSWORD | sudo -S apt-get install -y bishal-update 2>&1 | tail -5; echo UPDATE-AFTER; dpkg-query -W bishal-update; echo UPDATE-TEST-DONE\\n" 2>/dev/null || true
+            sleep 120
+            shot "$WORK/qmp-c.sock" 07-update-test.png \
+                && verdict UPDATE-TEST "captured (07-update-test.png; UPDATE-BEFORE/AFTER versions, see screenshot)" \
+                || verdict UPDATE-TEST "WARN (screenshot failed; installed update unproven)"
         else
             cp "$EVIDENCE/05-login-attempt3.png" \
                "$EVIDENCE/05-desktop.png" 2>/dev/null

@@ -1,0 +1,15 @@
+#!/bin/sh
+# Bishal OS service enablement: the systemd preset alone did not create
+# enablement symlinks in the installed system (gate #12: boot-evidence
+# command ran, but /var/log/bishal-os/boot-evidence.txt was missing, so
+# bishal-boot-evidence.service never ran at boot). Enable explicitly in
+# the chroot so symlinks ship in the ISO and survive install.
+set -e
+for unit in bishal-boot-evidence.service earlyoom.service \
+            fstrim.timer fwupd-refresh.timer; do
+    systemctl enable "$unit" 2>/dev/null \
+        || echo "bishal-services: WARN could not enable $unit"
+done
+mkdir -p /var/log/bishal-os
+chmod 0755 /var/log/bishal-os
+echo "bishal-services: boot-evidence/earlyoom/fstrim/fwupd enabled"
