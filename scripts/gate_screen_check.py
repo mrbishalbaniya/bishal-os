@@ -9,7 +9,13 @@ the CI runner needs no Pillow. Signatures calibrated on real frames:
   desktop (UEFI run #9, 13-desktop.png): XFCE panel across the top
     -- ~76% of the top strip is panel grey (33,33,33) and there is
     no centre dialog.
-Prints "<class> dialog=<frac> panel=<frac>"; exit 0 desktop,
+  desktop, bottom panel (gate run 51273095428, 05-desktop.png):
+    Windows profile puts a near-black panel across the bottom with
+    light panel text/icons -- ~2.2% of the bottom 32px strip is
+    light (sum>300), vs 0.0% on greeter/GRUB/installer frames from
+    the same run, and no centre dialog. The old top-only rule
+    classified this real desktop "unknown" (false FAIL).
+Prints "<class> dialog=<frac> panel=<frac> bottom=<frac>"; exit 0 desktop,
 1 greeter, 2 unknown/unreadable. The gate must never PASS on a
 greeter frame (run 51052434457 did: password typed into the
 username field, 05-desktop.png still showed the greeter).
@@ -96,18 +102,31 @@ def frac_near(pixel, x0, x1, y0, y1, target, tol=6, step=4):
     return hit / total if total else 0.0
 
 
+def frac_light(pixel, x0, x1, y0, y1, step=2):
+    hit = total = 0
+    for y in range(y0, y1, step):
+        for x in range(x0, x1, step):
+            total += 1
+            if sum(pixel(x, y)) > 300:
+                hit += 1
+    return hit / total if total else 0.0
+
+
 def classify(path):
     w, h, pixel = read_png_rgb(path)
     dialog = frac_near(pixel, w // 3, 2 * w // 3, h // 3, 2 * h // 3,
                        (46, 46, 46))
     panel = frac_near(pixel, 0, w, 0, max(8, h // 25), (33, 33, 33))
+    # Bottom-panel profiles (Windows): light text/icons on the dark
+    # bottom panel. Greeter/GRUB/installer bottoms measure 0.000.
+    bottom = frac_light(pixel, 0, w, max(0, h - 32), h)
     if dialog > 0.15:
         cls = "greeter"
-    elif panel > 0.25 and dialog < 0.05:
+    elif dialog < 0.05 and (panel > 0.25 or 0.005 < bottom < 0.15):
         cls = "desktop"
     else:
         cls = "unknown"
-    return cls, dialog, panel
+    return cls, dialog, panel, bottom
 
 
 def main():
@@ -115,11 +134,12 @@ def main():
         print(__doc__)
         return 2
     try:
-        cls, dialog, panel = classify(sys.argv[1])
+        cls, dialog, panel, bottom = classify(sys.argv[1])
     except Exception as exc:  # unreadable frame is never a pass
         print(f"unknown error={exc}")
         return 2
-    print(f"{cls} dialog={dialog:.3f} panel={panel:.3f}")
+    print(f"{cls} dialog={dialog:.3f} panel={panel:.3f} "
+          f"bottom={bottom:.3f}")
     return {"desktop": 0, "greeter": 1}.get(cls, 2)
 
 

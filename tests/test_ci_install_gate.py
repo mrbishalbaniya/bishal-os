@@ -218,8 +218,16 @@ with tempfile.TemporaryDirectory() as td:
     desktop = os.path.join(td, "desktop.png")
     write_png(desktop, 300, 200,
               lambda x, y: (33, 33, 33) if y < 8 else (52, 53, 120))
+    # Gate 51273095428 regression: Windows profile, near-black bottom
+    # panel with light text/icons, no top panel -- was "unknown".
+    bottom_desktop = os.path.join(td, "bottom-desktop.png")
+    write_png(bottom_desktop, 300, 200,
+              lambda x, y: (236, 236, 236) if y >= 184 and x % 40 < 8
+              else (4, 5, 12) if y >= 168 else (25, 27, 65))
     for name, path, want, rc in (("greeter", greeter, "greeter", 1),
-                                 ("desktop", desktop, "desktop", 0)):
+                                 ("desktop", desktop, "desktop", 0),
+                                 ("bottom-panel desktop",
+                                  bottom_desktop, "desktop", 0)):
         r = subprocess.run([sys.executable, SCREEN, path],
                            capture_output=True, text=True)
         check(f"classifier {name}",
