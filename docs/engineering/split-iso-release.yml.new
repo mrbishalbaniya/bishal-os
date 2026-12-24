@@ -1,0 +1,99 @@
+# Split ISO release — apply via GitHub web UI to
+# .github/workflows/split-iso-release.yml (app token cannot push workflows).
+# Downloads the Build #23 ISO artifact, verifies its SHA-256, splits it
+# into 3 parts (each < 2 GiB GitHub release-asset limit), proves
+# reassembly, and uploads parts + SHA256SUMS.parts to the prerelease.
+name: Split ISO to prerelease
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  split-upload:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RUN_ID: "51328978046"
+      ARTIFACT: bishal-os-1.0-light-uefi-amd64-iso
+      ISO: bishal-os-1.0-light-uefi-amd64.iso
+      ISO_SHA: 54711ba99367f95e698af66b5b168f4f71f32bc3002f2b8a494c93f46314c788
+      TAG: v1.0-light-uefi-prerelease
+    steps:
+      - name: Download ISO artifact from Build #23
+        run: |
+          set -eu
+          gh run download "$RUN_ID" --repo "$GITHUB_REPOSITORY" \
+            --name "$ARTIFACT" --dir artifact
+          ls -lh artifact
+
+      - name: Verify ISO SHA-256 (fail closed on mismatch)
+        run: |
+          set -eu
+          test -f "artifact/$ISO"
+          echo "$ISO_SHA  artifact/$ISO" | sha256sum -c -
+
+      - name: Split into 3 parts + SHA256SUMS
+        run: |
+          set -eu
+          cd artifact
+          split -n 3 -d "$ISO" "$ISO.part"
+          sha256sum "$ISO".part* > SHA256SUMS.parts
+          printf '%s  %s\n' "$ISO_SHA" "$ISO" >> SHA256SUMS.parts
+          cat SHA256SUMS.parts
+          ls -lh "$ISO".part* SHA256SUMS.parts
+
+      - name: Reassembly SHA proof
+        run: |
+          set -eu
+          cd artifact
+          cat "$ISO".part* > reassembled.iso
+          echo "$ISO_SHA  reassembled.iso" | sha256sum -c -
+          rm reassembled.iso
+
+      - name: Upload parts to prerelease
+        run: |
+          set -eu
+          cd artifact
+          gh release upload "$TAG" --repo "$GITHUB_REPOSITORY" --clobber \
+            "$ISO.part00" "$ISO.part01" "$ISO.part02" SHA256SUMS.parts
+
+      - name: Update release notes
+        run: |
+          set -eu
+          cat > notes.md <<'EOF'
+          # Bishal OS 1.0 Light UEFI Prerelease — Build #23
+
+          **Prerelease, NOT READY.** Secure Boot, VirtualBox and physical-hardware tests are still unproven.
+
+          - Build: BOS Build #23 (Light, commit 71d6739) — https://github.com/mrbishalbaniya/bishal-os/actions/runs/51328978046
+          - Install gate: Gate #13 PASS (install, login, XFCE desktop; installed-system signed update proven: bishal-update not-installed to 1.1) — https://github.com/mrbishalbaniya/bishal-os/actions/runs/51331858990
+          - ISO: `bishal-os-1.0-light-uefi-amd64.iso`
+          - ISO SHA-256: `54711ba99367f95e698af66b5b168f4f71f32bc3002f2b8a494c93f46314c788`
+
+          The ISO is larger than GitHub's 2 GiB single-asset limit, so it is split into 3 parts.
+          Download all parts plus `SHA256SUMS.parts`, then reassemble:
+
+          Linux/macOS:
+          ```sh
+          cat bishal-os-1.0-light-uefi-amd64.iso.part* > bishal-os-1.0-light-uefi-amd64.iso
+          sha256sum -c SHA256SUMS.parts
+          ```
+
+          Windows (cmd):
+          ```bat
+          copy /b bishal-os-1.0-light-uefi-amd64.iso.part00+bishal-os-1.0-light-uefi-amd64.iso.part01+bishal-os-1.0-light-uefi-amd64.iso.part02 bishal-os-1.0-light-uefi-amd64.iso
+          certutil -hashfile bishal-os-1.0-light-uefi-amd64.iso SHA256
+          ```
+          Compare with the ISO SHA-256 above before writing to USB.
+          EOF
+          gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" \
+            --notes-file notes.md --prerelease
+
+      - name: Verify uploaded assets
+        run: |
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" \
+            --json assets --jq '.assets[] | "\(.name) \(.size)"'
