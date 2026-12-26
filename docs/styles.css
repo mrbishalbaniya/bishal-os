@@ -576,10 +576,10 @@ p{text-wrap:pretty}
 
 /* Polish 7 */
 pre{position:relative}
-.copy-btn{position:absolute;top:8px;right:8px;padding:5px 11px;border-radius:8px;border:1px solid rgba(255,255,255,.16);background:rgba(8,12,24,.75);color:#cbd5e1;font:600 12px Inter,sans-serif;cursor:pointer;opacity:0;transition:.25s}
-pre:hover .copy-btn,.copy-btn:focus{opacity:1}
-.copy-btn:hover{background:#2563eb;color:#fff}
-@media (hover:none){.copy-btn{opacity:.85}}
+pre .copy-btn{position:absolute;top:8px;right:8px;padding:5px 11px;border-radius:8px;border:1px solid rgba(255,255,255,.16);background:rgba(8,12,24,.75);color:#cbd5e1;font:600 12px Inter,sans-serif;cursor:pointer;opacity:0;transition:.25s}
+pre:hover .copy-btn,pre .copy-btn:focus{opacity:1}
+pre .copy-btn:hover{background:#2563eb;color:#fff}
+@media (hover:none){pre .copy-btn{opacity:.85}}
 table{border-collapse:separate;border-spacing:0;overflow:hidden;border-radius:14px}
 tbody tr{transition:background .2s}
 tbody tr:hover{background:rgba(56,189,248,.06)}
