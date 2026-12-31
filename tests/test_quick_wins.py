@@ -52,6 +52,25 @@ class QuickWins(unittest.TestCase):
         svc = (INC / "etc/systemd/system/bishal-boot-evidence.service").read_text()
         self.assertIn("ExecStart=/usr/local/bin/bishal-boot-evidence", svc)
 
+    def test_boot_evidence_permission_fallback(self):
+        # Gate #13: root service file + manual user run = Permission denied.
+        script = (INC / "usr/local/bin/bishal-boot-evidence").read_text()
+        self.assertIn('[ ! -w "$OUT/boot-evidence.txt" ]', script)
+        self.assertIn("chmod 0644", script)
+        svc = (INC / "etc/systemd/system/bishal-boot-evidence.service").read_text()
+        self.assertIn("LogsDirectory=bishal-os", svc)
+        self.assertIn("UMask=0022", svc)
+
+    def test_debian13_trixie_config(self):
+        for f in ("build/config/bootstrap", "build/config/binary"):
+            self.assertNotIn("bookworm", read(f))
+            self.assertIn("trixie", read(f))
+        sec = (INC / "etc/apt/sources.list.d/bookworm-security.list").read_text()
+        self.assertIn("trixie-security", sec)
+        core = read("build/config/package-lists/bishal-os.list.chroot")
+        self.assertIn("\nfastfetch\n", "\n" + core)
+        self.assertNotIn("materia-gtk-theme", core)
+
     def test_gate_hook(self):
         gate = read("scripts/ci-install-gate.sh")
         self.assertIn("06-boot-evidence.png", gate)

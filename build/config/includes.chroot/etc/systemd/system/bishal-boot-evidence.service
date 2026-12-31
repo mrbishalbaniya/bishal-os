@@ -4,6 +4,9 @@ After=graphical.target
 
 [Service]
 Type=oneshot
+LogsDirectory=bishal-os
+LogsDirectoryMode=0755
+UMask=0022
 ExecStart=/usr/local/bin/bishal-boot-evidence /var/log/bishal-os
 
 [Install]

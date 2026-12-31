@@ -119,17 +119,17 @@ EOF
 
 case "$CMD" in
     list)
-        echo "Profiles: dark (Materia-dark) | light (Materia-light) |"
+        echo "Profiles: dark (Arc-Dark) | light (Arc) |"
         echo "          arc-dark | arc-light | greybird"
         echo "Accents : accent blue|violet|teal|orange|none"
         echo "Icons   : Numix-Circle default; bishal-icons list for modern packs"
         ;;
     dark)
-        apply_profile "Materia-dark" "$(pick_icons Numix-Circle Papirus-Dark elementary-xfce)" \
-            "Materia-dark" 1 "Bishal Dark" "#d7dae0" "#141a2e" "$DARK_PALETTE" "#f08c00" ;;
+        apply_profile "Arc-Dark" "$(pick_icons Numix-Circle Papirus-Dark elementary-xfce)" \
+            "Arc-Dark" 1 "Bishal Dark" "#d7dae0" "#141a2e" "$DARK_PALETTE" "#f08c00" ;;
     light)
-        apply_profile "Materia-light" "$(pick_icons Numix-Circle-Light Papirus elementary-xfce)" \
-            "Materia-light" 0 "Bishal Light" "#232b4d" "#f5f7ff" "$LIGHT_PALETTE" "#3b5bdb" ;;
+        apply_profile "Arc" "$(pick_icons Numix-Circle-Light Papirus elementary-xfce)" \
+            "Arc" 0 "Bishal Light" "#232b4d" "#f5f7ff" "$LIGHT_PALETTE" "#3b5bdb" ;;
     arc-dark)
         apply_profile "Arc-Dark" "$(pick_icons Numix-Circle Papirus-Dark elementary-xfce)" \
             "Arc-Dark" 1 "Bishal Dark" "#d7dae0" "#141a2e" "$DARK_PALETTE" "#f08c00" ;;

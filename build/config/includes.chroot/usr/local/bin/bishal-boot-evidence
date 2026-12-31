@@ -8,6 +8,13 @@
 set -u
 OUT="${1:-/var/log/bishal-os}"
 mkdir -p "$OUT" 2>/dev/null || OUT=/tmp
+# Gate #13 root cause: service (root) creates the file, then a manual
+# run as the desktop user cannot truncate/append the root-owned file
+# (Permission denied). Fall back to /tmp when not writable; the
+# service-created file stays world-readable (chmod below).
+if [ ! -w "$OUT" ] || { [ -e "$OUT/boot-evidence.txt" ] && [ ! -w "$OUT/boot-evidence.txt" ]; }; then
+    OUT=/tmp
+fi
 TXT="$OUT/boot-evidence.txt"
 {
     echo "== Bishal OS boot evidence $(date -Is 2>/dev/null) =="
@@ -25,5 +32,6 @@ VERDICT=unknown
 if [ -n "$USER_S" ]; then
     VERDICT=$(awk -v s="$USER_S" 'BEGIN{print (s < 15) ? "within-budget" : "over-budget"}')
 fi
+chmod 0644 "$TXT" "$OUT/boot-plot.svg" 2>/dev/null || true
 echo "BOOT-EVIDENCE userspace=${USER_S:-?}s budget=15s verdict=$VERDICT file=$TXT" | tee -a "$TXT"
 exit 0

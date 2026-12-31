@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Bishal OS default window manager look: Windows 11-inspired profile
-     (Materia-light xfwm theme, buttons on the right). -->
+     (Arc xfwm theme, buttons on the right). -->
 <channel name="xfwm4" version="1.0">
   <property name="general" type="empty">
-    <property name="theme" type="string" value="Materia-light"/>
+    <property name="theme" type="string" value="Arc"/>
     <property name="button_layout" type="string" value="O|HMC"/>
   </property>
 </channel>

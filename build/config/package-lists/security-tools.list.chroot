@@ -38,7 +38,6 @@ wafw00f
 arjun
 sslscan
 testssl.sh
-mitmproxy
 bettercap
 
 # Password attacks
@@ -66,7 +65,7 @@ dnsenum
 sublist3r
 smbclient
 ldap-utils
-dnsutils
+bind9-dnsutils
 whois
 python3-scapy
 python3-impacket

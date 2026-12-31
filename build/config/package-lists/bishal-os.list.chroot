@@ -12,7 +12,7 @@ network-manager-gnome
 pulseaudio
 pavucontrol
 htop
-neofetch
+fastfetch
 curl
 git
 vim
@@ -52,7 +52,6 @@ apparmor-utils
 # (deb 1.6 MB, installed 21 MB, depends numix-icon-theme). Modern
 # downloadable packs (Tela/Fluent/WhiteSur/Colloid/Candy, not in
 # Bookworm) via bishal-icons, see docs/ICONS.md.
-materia-gtk-theme
 arc-theme
 greybird-gtk-theme
 elementary-xfce-icon-theme
