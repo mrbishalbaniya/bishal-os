@@ -58,7 +58,7 @@ jobs:
         run: |
           mkdir -p build-work && cd build-work
           lb config \
-            --distribution bookworm \
+            --distribution trixie \
             --archive-areas "main contrib non-free non-free-firmware" \
             --debian-installer live \
             --debian-installer-gui true \
