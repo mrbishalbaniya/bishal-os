@@ -3,9 +3,9 @@
 TopRoundness=16
 BottomRoundness=16
 LineWidth=1
-OuterStrokeColor=255;;255;;255;;90
-FillStartColor=246;;246;;246;;185
-FillEndColor=232;;232;;238;;185
+OuterStrokeColor=140;;180;;255;;110
+FillStartColor=18;;26;;54;;205
+FillEndColor=10;;16;;40;;205
 InnerStrokeColor=255;;255;;255;;120
 
 [PlankTheme]
