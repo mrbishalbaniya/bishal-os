@@ -16,7 +16,8 @@
 #
 # Env overrides: GATE_MEM_MB (4096), GATE_CPUS (4),
 #   GATE_TIMEOUT_INSTALL (seconds; default 3600 KVM / 5400 TCG),
-#   OVMF_CODE / OVMF_VARS (firmware paths), QEMU_BIN.
+#   OVMF_CODE / OVMF_VARS (firmware paths), QEMU_BIN,
+#   GATE_SECURE_BOOT=1 (secboot OVMF + MS vars + SMM, fail-closed).
 set -u
 
 ISO="${1:-}"
@@ -53,11 +54,24 @@ sha256sum "$ISO" | tee "$EVIDENCE/iso-sha256.txt"
 find_ovmf() {
     for p in "$@"; do [ -f "$p" ] && { echo "$p"; return; }; done
 }
-OVMF_CODE="${OVMF_CODE:-$(find_ovmf /usr/share/OVMF/OVMF_CODE_4M.fd \
-    /usr/share/OVMF/OVMF_CODE.fd /usr/share/ovmf/OVMF.fd)}"
-OVMF_VARS_SRC="${OVMF_VARS:-$(find_ovmf /usr/share/OVMF/OVMF_VARS_4M.fd \
-    /usr/share/OVMF/OVMF_VARS.fd)}"
-[ -n "$OVMF_CODE" ] && [ -n "$OVMF_VARS_SRC" ] || die "OVMF firmware not found"
+SECURE_BOOT="${GATE_SECURE_BOOT:-0}"
+if [ "$SECURE_BOOT" = "1" ]; then
+    # Secure Boot variant: signed shim chain must load under secboot
+    # firmware with Microsoft keys enrolled (.ms vars). Fail closed:
+    # never fall back to non-secboot firmware and call it a SB pass.
+    OVMF_CODE="${OVMF_CODE:-$(find_ovmf /usr/share/OVMF/OVMF_CODE_4M.secboot.fd \
+        /usr/share/OVMF/OVMF_CODE.secboot.fd)}"
+    OVMF_VARS_SRC="${OVMF_VARS:-$(find_ovmf /usr/share/OVMF/OVMF_VARS_4M.ms.fd \
+        /usr/share/OVMF/OVMF_VARS.ms.fd)}"
+    [ -n "$OVMF_CODE" ] && [ -n "$OVMF_VARS_SRC" ] \
+        || die "Secure Boot OVMF firmware not found (need OVMF_CODE_4M.secboot.fd + OVMF_VARS_4M.ms.fd); not falling back"
+else
+    OVMF_CODE="${OVMF_CODE:-$(find_ovmf /usr/share/OVMF/OVMF_CODE_4M.fd \
+        /usr/share/OVMF/OVMF_CODE.fd /usr/share/ovmf/OVMF.fd)}"
+    OVMF_VARS_SRC="${OVMF_VARS:-$(find_ovmf /usr/share/OVMF/OVMF_VARS_4M.fd \
+        /usr/share/OVMF/OVMF_VARS.fd)}"
+    [ -n "$OVMF_CODE" ] && [ -n "$OVMF_VARS_SRC" ] || die "OVMF firmware not found"
+fi
 cp "$OVMF_VARS_SRC" "$WORK/OVMF_VARS.fd"
 echo "OVMF: $OVMF_CODE"
 
@@ -72,7 +86,9 @@ else
 fi
 echo "Accel: $ACCEL, install timeout: ${TIMEOUT_INSTALL}s"
 
-COMMON=(-machine pc -accel "$ACCEL" -cpu "$CPU" -smp "$CPUS" -m "$MEM"
+MACHINE=pc
+[ "$SECURE_BOOT" = "1" ] && MACHINE="q35,smm=on"
+COMMON=(-machine "$MACHINE" -accel "$ACCEL" -cpu "$CPU" -smp "$CPUS" -m "$MEM"
         -drive "file=$WORK/install-test.qcow2,format=qcow2,if=none,id=disk0,cache=writeback"
         -device virtio-blk-pci,drive=disk0
         -netdev user,id=net0 -device virtio-net-pci,netdev=net0
@@ -86,6 +102,10 @@ COMMON=(-machine pc -accel "$ACCEL" -cpu "$CPU" -smp "$CPUS" -m "$MEM"
         -vga std -display none -rtc base=utc)
 UEFI=(-drive "if=pflash,format=raw,readonly=on,file=$OVMF_CODE"
       -drive "if=pflash,format=raw,file=$WORK/OVMF_VARS.fd")
+if [ "$SECURE_BOOT" = "1" ]; then
+    UEFI+=(-global driver=cfi.pflash01,property=secure,value=on)
+    verdict SECURE-BOOT "ENABLED (secboot OVMF + MS vars + SMM; Phase A ISO shim chain + Phase C installed shim chain are the proof; Phase B direct-kernel install bypasses shim by design and proves nothing about SB)"
+fi
 CDROM=(-drive "file=$ISO,format=raw,if=ide,index=2,media=cdrom,readonly=on,cache=unsafe")
 # Phase B must NOT use the IDE CD-ROM: with OVMF + direct -kernel boot
 # the installer kernel never enumerates the ATAPI device on the PIIX
@@ -347,6 +367,13 @@ if [ "$fail" -eq 0 ]; then
             shot "$WORK/qmp-c.sock" 07-update-test.png \
                 && verdict UPDATE-TEST "captured (07-update-test.png; UPDATE-BEFORE/AFTER versions, see screenshot)" \
                 || verdict UPDATE-TEST "WARN (screenshot failed; installed update unproven)"
+            if [ "$SECURE_BOOT" = "1" ]; then
+                python3 "$QMP_PY" "$WORK/qmp-c.sock" type "mokutil --sb-state; bootctl status 2>/dev/null | grep -i secure; echo SB-TEST-DONE\n" 2>/dev/null || true
+                sleep 15
+                shot "$WORK/qmp-c.sock" 08-secure-boot.png \
+                    && verdict SECURE-BOOT-STATE "captured (08-secure-boot.png; must read SecureBoot enabled, else FAIL)" \
+                    || verdict SECURE-BOOT-STATE "WARN (screenshot failed; SB state unproven)"
+            fi
         else
             cp "$EVIDENCE/05-login-attempt3.png" \
                "$EVIDENCE/05-desktop.png" 2>/dev/null

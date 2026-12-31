@@ -1,12 +1,30 @@
 # Split ISO release — apply via GitHub web UI to
 # .github/workflows/split-iso-release.yml (app token cannot push workflows).
-# Downloads the Build #23 ISO artifact, verifies its SHA-256, splits it
+# Downloads a BOS Build ISO artifact (inputs: run_id + iso_sha256;
+# Build #24 trixie is the current target), verifies its SHA-256, splits it
 # into 3 parts (each < 2 GiB GitHub release-asset limit), proves
 # reassembly, and uploads parts + SHA256SUMS.parts to the prerelease.
 name: Split ISO to prerelease
 
 on:
   workflow_dispatch:
+    inputs:
+      run_id:
+        description: "BOS Build run ID (Build #24 trixie)"
+        required: true
+        type: string
+      iso_sha256:
+        description: "Expected ISO SHA-256 from gate evidence iso-sha256.txt"
+        required: true
+        type: string
+      build_label:
+        description: "e.g. Build #24 (Light, trixie)"
+        required: true
+        type: string
+      gate_label:
+        description: "e.g. Gate #15 PASS (trixie install, login, desktop; signed update proven)"
+        required: true
+        type: string
 
 permissions:
   contents: write
@@ -17,13 +35,13 @@ jobs:
     runs-on: ubuntu-latest
     env:
       GH_TOKEN: ${{ github.token }}
-      RUN_ID: "51328978046"
+      RUN_ID: ${{ inputs.run_id }}
       ARTIFACT: bishal-os-1.0-light-uefi-amd64-iso
       ISO: bishal-os-1.0-light-uefi-amd64.iso
-      ISO_SHA: 54711ba99367f95e698af66b5b168f4f71f32bc3002f2b8a494c93f46314c788
+      ISO_SHA: ${{ inputs.iso_sha256 }}
       TAG: v1.0-light-uefi-prerelease
     steps:
-      - name: Download ISO artifact from Build #23
+      - name: Download ISO artifact from BOS Build
         run: |
           set -eu
           gh run download "$RUN_ID" --repo "$GITHUB_REPOSITORY" \
@@ -65,14 +83,14 @@ jobs:
         run: |
           set -eu
           cat > notes.md <<'EOF'
-          # Bishal OS 1.0 Light UEFI Prerelease — Build #23
+          # Bishal OS 1.0 Light UEFI Prerelease — ${{ inputs.build_label }}
 
-          **Prerelease, NOT READY.** Secure Boot, VirtualBox and physical-hardware tests are still unproven.
+          **Prerelease, NOT READY.** Debian 13 (trixie) base. Secure Boot, VirtualBox and physical-hardware tests are still unproven unless the gate label below says otherwise.
 
-          - Build: BOS Build #23 (Light, commit 71d6739) — https://github.com/mrbishalbaniya/bishal-os/actions/runs/51328978046
-          - Install gate: Gate #13 PASS (install, login, XFCE desktop; installed-system signed update proven: bishal-update not-installed to 1.1) — https://github.com/mrbishalbaniya/bishal-os/actions/runs/51331858990
+          - Build: ${{ inputs.build_label }} — https://github.com/mrbishalbaniya/bishal-os/actions/runs/${{ inputs.run_id }}
+          - Install gate: ${{ inputs.gate_label }}
           - ISO: `bishal-os-1.0-light-uefi-amd64.iso`
-          - ISO SHA-256: `54711ba99367f95e698af66b5b168f4f71f32bc3002f2b8a494c93f46314c788`
+          - ISO SHA-256: `${{ inputs.iso_sha256 }}`
 
           The ISO is larger than GitHub's 2 GiB single-asset limit, so it is split into 3 parts.
           Download all parts plus `SHA256SUMS.parts`, then reassemble:

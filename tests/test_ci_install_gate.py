@@ -248,5 +248,22 @@ for path in (DRAFT, SCRIPT, PRESEED, QMP, DOC):
     check(f"no forbidden names in {os.path.basename(path)}",
           all(word not in text for word in forbidden))
 
+# Secure Boot variant + boot-evidence wait (Gate15 follow-up)
+with open(SCRIPT) as f: gate_text = f.read()
+for needle in ("GATE_SECURE_BOOT", "OVMF_CODE_4M.secboot.fd",
+               "OVMF_VARS_4M.ms.fd", "q35,smm=on",
+               "property=secure,value=on", "not falling back",
+               "mokutil --sb-state", "08-secure-boot.png"):
+    check(f"secure-boot gate has {needle}", needle in gate_text)
+sb_draft = os.path.join(ROOT, "docs/engineering/ci-gate/secure-boot-gate.yml.draft")
+with open(sb_draft) as f: sb_text = f.read()
+check("secure-boot workflow draft sets GATE_SECURE_BOOT=1",
+      "GATE_SECURE_BOOT=1" in sb_text and "BOS Secure Boot Gate" in sb_text)
+be = os.path.join(ROOT, "build/config/includes.chroot/usr/local/bin/bishal-boot-evidence")
+with open(be) as f: be_text = f.read()
+check("boot-evidence waits for bootup finish",
+      "systemd-analyze time >/dev/null" in be_text and "sleep 5" in be_text)
+
 print(f"\n{passed} passed, {failed} failed")
 sys.exit(1 if failed else 0)
+

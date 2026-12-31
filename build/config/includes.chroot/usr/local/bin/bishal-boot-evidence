@@ -16,6 +16,14 @@ if [ ! -w "$OUT" ] || { [ -e "$OUT/boot-evidence.txt" ] && [ ! -w "$OUT/boot-evi
     OUT=/tmp
 fi
 TXT="$OUT/boot-evidence.txt"
+# Gate15: service runs at graphical.target before bootup finishes, so
+# systemd-analyze time is empty and verdict=unknown. Wait (bounded) for
+# bootup to finish before capturing; evidence only, never block forever.
+i=0
+while [ $i -lt 24 ]; do
+    systemd-analyze time >/dev/null 2>&1 && break
+    i=$((i+1)); sleep 5
+done
 {
     echo "== Bishal OS boot evidence $(date -Is 2>/dev/null) =="
     systemd-analyze time 2>&1

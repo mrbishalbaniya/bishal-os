@@ -1,7 +1,10 @@
 # Debian 13 (trixie) rebase — plan and implementation
 
-Date: 2026-12-30. Status: config implemented locally, build+gate proof pending.
-Overall verdict stays NOT READY until a trixie ISO passes the install gate.
+Date: 2026-12-30, updated 2026-12-31. Status: Build #24 trixie ISO, Gate #15 PASS
+(install, login, desktop; installed signed update proven; boot-evidence file
+readable, no Permission denied, verdict unknown because bootup had not
+finished — script now waits bounded for systemd-analyze, proof in next gate).
+Overall verdict stays NOT READY: Secure Boot, VirtualBox, physical unproven.
 
 ## Why
 Debian 13 is the current stable (kernel 6.12, Xfce 4.20). A public 1.0 on
@@ -53,14 +56,16 @@ The other 304 packages exist in trixie unchanged.
 5. BIOS regression install (grub-pc path) on trixie.
 6. Only then update website/prerelease wording from Debian 12 to 13.
 
-## Secure Boot (OVMF) test plan
-- Use OVMF with Secure Boot enabled (OVMF_CODE.secboot.fd + enrolled
-  Microsoft keys, or `virt-fw-vars` to enroll), boot the trixie ISO,
-  confirm shim -> GRUB -> kernel chain loads without verification failure,
-  install, reboot from disk with Secure Boot still on, screenshot greeter
-  and desktop, record `mokutil --sb-state` output in the gate evidence.
-- Fail-closed: any "Verification failed" screen = FAIL, do not disable
-  Secure Boot to make it pass.
+## Secure Boot (OVMF) test — implemented, run pending
+- `GATE_SECURE_BOOT=1 bash scripts/ci-install-gate.sh <iso>`: secboot OVMF
+  (OVMF_CODE_4M.secboot.fd + OVMF_VARS_4M.ms.fd), q35,smm=on, pflash secure
+  property, fail-closed if firmware missing (no non-SB fallback).
+- Proof = Phase A ISO shim chain + Phase C installed shim chain +
+  08-secure-boot.png showing `mokutil --sb-state` = SecureBoot enabled.
+  Phase B direct-kernel install bypasses shim by design, proves nothing.
+- Workflow draft: docs/engineering/ci-gate/secure-boot-gate.yml.draft
+  (apply via GitHub web UI as .github/workflows/secure-boot-gate.yml,
+  dispatch with Build #24 run_id). Any "Verification failed" = FAIL.
 
 ## VirtualBox checklist (blocker: no VirtualBox in sandbox/CI)
 - [ ] Import ISO, EFI on, Secure Boot on, 4 GB RAM, 25 GB disk
