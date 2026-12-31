@@ -2,7 +2,7 @@
 
 ## What this is
 
-A Debian 12 (Bookworm) based live + installable Linux ISO with the XFCE
+A Debian 13 (trixie) based live + installable Linux ISO with the XFCE
 desktop, branded **Bishal OS 1.0 (Sagarmatha)**.
 
 - **ISO file:** `bishal-os-1.0-amd64.iso` (2.2 GB)
@@ -19,9 +19,12 @@ desktop, branded **Bishal OS 1.0 (Sagarmatha)**.
 5. Hard disk: **Create a virtual hard disk now** → **VDI** → **Dynamically
    allocated** → **20 GB**.
 6. Finish, then open **Settings** for the VM:
-   - **System → Motherboard:** leave **Enable EFI** *unchecked* (this
-     ISO boots with BIOS, the VirtualBox default; it does not support
-     EFI boot).
+   - **System → Motherboard:** **Enable EFI** checked (UEFI ISO).
+     Pointing Device: **USB Tablet** (not PS/2 Mouse). Keyboard is
+     PS/2 by default in VirtualBox; do not capture a USB keyboard
+     into the VM. If mouse/keyboard do not respond, click inside
+     the VM window once, check Input → Mouse Integration, and
+     release capture with the Host key (Right Ctrl).
    - **System → Processor:** 2 CPUs, enable **PAE/NX** if offered.
    - **Display → Video Memory:** 128 MB, enable **3D Acceleration**
      if you want it (optional).
@@ -89,8 +92,7 @@ The boot menu (isolinux) offers:
 
 ## 4. Notes and limits
 
-- **BIOS only:** this ISO does not boot with EFI enabled in the VM
-  settings. Keep EFI off (the default).
+- **UEFI:** Enable EFI in VM settings. Pointing Device = USB Tablet.
 - The live session runs entirely from RAM/ISO; changes made live are
   lost on reboot unless you install.
 - The installed system is plain Debian 12 with the Bishal OS branding

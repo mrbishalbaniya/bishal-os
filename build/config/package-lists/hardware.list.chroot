@@ -37,3 +37,14 @@ usbutils
 smartmontools
 fwupd
 alsa-utils
+
+# VirtualBox/VM input (Bishal report 2026-12-31 mouse+keyboard dead):
+# explicit X input drivers, not transitive luck. Guest Additions
+# packages are NOT in Debian 13 stable, so do not list them.
+xserver-xorg-input-libinput
+xserver-xorg-input-evdev
+xserver-xorg-input-mouse
+xserver-xorg-input-kbd
+spice-vdagent
+qemu-guest-agent
+open-vm-tools-desktop
