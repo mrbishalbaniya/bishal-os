@@ -9,6 +9,11 @@ the CI runner needs no Pillow. Signatures calibrated on real frames:
   desktop (UEFI run #9, 13-desktop.png): XFCE panel across the top
     -- ~76% of the top strip is panel grey (33,33,33) and there is
     no centre dialog.
+  greeter, trixie (gate run 52947564920, 03-boot-9.png): LightDM
+    dialog is WHITE, not grey -- ~42.7% of centre pixels near-white
+    (255,255,255), vs 0.1% on desktop frames and 0.0% on
+    GRUB/installer. The grey-only rule classified this clear
+    greeter "unknown" (false FAIL, Phase C never tried login).
   desktop, bottom panel (gate run 51273095428, 05-desktop.png):
     Windows profile puts a near-black panel across the bottom with
     light panel text/icons -- ~2.2% of the bottom 32px strip is
@@ -114,8 +119,13 @@ def frac_light(pixel, x0, x1, y0, y1, step=2):
 
 def classify(path):
     w, h, pixel = read_png_rgb(path)
-    dialog = frac_near(pixel, w // 3, 2 * w // 3, h // 3, 2 * h // 3,
-                       (46, 46, 46))
+    # Bookworm greeter dialog is grey (46,46,46); trixie dialog is
+    # white. Either centre fill is the login dialog.
+    dialog = max(
+        frac_near(pixel, w // 3, 2 * w // 3, h // 3, 2 * h // 3,
+                  (46, 46, 46)),
+        frac_near(pixel, w // 3, 2 * w // 3, h // 3, 2 * h // 3,
+                  (255, 255, 255), tol=12))
     panel = frac_near(pixel, 0, w, 0, max(8, h // 25), (33, 33, 33))
     # Bottom-panel profiles (Windows): light text/icons on the dark
     # bottom panel. Greeter/GRUB/installer bottoms measure 0.000.

@@ -224,7 +224,15 @@ with tempfile.TemporaryDirectory() as td:
     write_png(bottom_desktop, 300, 200,
               lambda x, y: (236, 236, 236) if y >= 184 and x % 40 < 8
               else (4, 5, 12) if y >= 168 else (25, 27, 65))
+    # Gate 52947564920 regression: trixie LightDM dialog is white,
+    # grey-only rule said "unknown" on a clear greeter (false FAIL).
+    trixie_greeter = os.path.join(td, "trixie-greeter.png")
+    write_png(trixie_greeter, 300, 200,
+              lambda x, y: (255, 255, 255) if 100 < x < 200 and 66 < y < 133
+              else (25, 30, 68))
     for name, path, want, rc in (("greeter", greeter, "greeter", 1),
+                                 ("trixie white-dialog greeter",
+                                  trixie_greeter, "greeter", 1),
                                  ("desktop", desktop, "desktop", 0),
                                  ("bottom-panel desktop",
                                   bottom_desktop, "desktop", 0)):
